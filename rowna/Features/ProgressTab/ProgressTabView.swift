@@ -16,7 +16,7 @@ struct ProgressTabView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Group {
             ScrollView {
                 VStack(alignment: .leading, spacing: RW.Space.s4) {
                     switch viewModel.state {

@@ -1,24 +1,162 @@
 import SwiftUI
 
-/// Root navigation: four tabs (Today, Plan, Progress, Settings).
+/// Root navigation: four tabs, each with its own NavigationStack, plus the shared modal flows.
 struct RootView: View {
     @Binding var appearance: SettingsAppearance
+    @State private var router = AppRouter()
+    @AppStorage("didFinishOnboarding") private var didFinishOnboarding = false
 
     var body: some View {
-        TabView {
-            Tab("Hoje", systemImage: "figure.rower") {
-                NavigationStack { TodayView() }
+        @Bindable var router = router
+        TabView(selection: $router.tab) {
+            Tab("Hoje", systemImage: "figure.rower", value: AppTab.today) {
+                NavigationStack(path: $router.todayPath) {
+                    TodayView(
+                        onStartWorkout: { router.startWorkoutFlow(free: false) },
+                        onFreeWorkout: { router.startWorkoutFlow(free: true) },
+                        onOpenSession: { router.push(.sessionDetail) },
+                        onOpenWorkout: { router.push(.workoutDetail) },
+                        onCreatePlan: { router.present(.createPlanCatalog) })
+                    .navigationDestination(for: AppRoute.self) { destination($0) }
+                }
             }
-            Tab("Plano", systemImage: "calendar") {
-                NavigationStack { PlanView() }
+            Tab("Plano", systemImage: "calendar", value: AppTab.plan) {
+                NavigationStack(path: $router.planPath) {
+                    PlanView(
+                        onEditPlan: { router.present(.createPlanCustom) },
+                        onClosedPlans: { router.push(.closedPlans) },
+                        onOpenReference: { router.present(.referencePace) },
+                        onOpenSession: { _ in router.push(.sessionDetail) },
+                        onCreatePlan: { router.present(.createPlanCatalog) })
+                    .navigationDestination(for: AppRoute.self) { destination($0) }
+                }
             }
-            Tab("Progresso", systemImage: "chart.line.uptrend.xyaxis") {
-                ProgressTabView() // already hosts its own NavigationStack
+            Tab("Progresso", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) {
+                NavigationStack(path: $router.progressPath) {
+                    ProgressTabView(
+                        onOpenPersonalBest: { router.push(.personalBest($0)) },
+                        onSeeAllWorkouts: { router.push(.workoutHistory) })
+                    .navigationDestination(for: AppRoute.self) { destination($0) }
+                }
             }
-            Tab("Ajustes", systemImage: "gearshape") {
-                NavigationStack { SettingsView(appearance: $appearance) }
+            Tab("Ajustes", systemImage: "gearshape", value: AppTab.settings) {
+                NavigationStack(path: $router.settingsPath) {
+                    SettingsView(appearance: $appearance,
+                                 onOpen: { open(setting: $0) })
+                    .navigationDestination(for: AppRoute.self) { destination($0) }
+                }
             }
         }
+        .sheet(item: $router.sheet) { sheetContent($0) }
+        .fullScreenCover(isPresented: $router.showWorkout) {
+            WorkoutView(model: router.workout).preferredColorScheme(.dark)
+        }
+        .fullScreenCover(isPresented: .init(get: { !didFinishOnboarding }, set: { _ in })) {
+            OnboardingView(onFinish: {
+                didFinishOnboarding = true
+                router.chain { router.present(.createPlanCatalog) }
+            })
+        }
+    }
+
+    // MARK: Push destinations
+
+    @ViewBuilder private func destination(_ route: AppRoute) -> some View {
+        switch route {
+        case .sessionDetail:
+            SessionDetailView(
+                onStart: { router.startWorkoutFlow(free: false) },
+                onViewWorkout: { router.push(.workoutDetail) },
+                onReschedule: { router.present(.reschedule) },
+                onEdit: { router.present(.sessionEditor) },
+                onSkip: { router.pop() },
+                onRemove: { router.pop() })
+        case .workoutDetail:
+            WorkoutDetailView()
+        case .workoutHistory:
+            WorkoutHistoryView(onSelect: { _ in router.push(.workoutDetail) })
+        case .personalBest(let distance):
+            PersonalBestDetailView(
+                title: distance.rawValue,
+                state: .withHistory(current: PersonalBestDetailMock.current, previous: PersonalBestDetailMock.previous),
+                onOpenWorkout: { _ in router.push(.workoutDetail) })
+        case .closedPlans:
+            ClosedPlansView()
+        case .settings(let setting):
+            settingsDestination(setting)
+        }
+    }
+
+    @ViewBuilder private func settingsDestination(_ setting: SettingsDestination) -> some View {
+        switch setting {
+        case .profileZones: ProfileHRZonesView()
+        case .rower: RowerView()
+        case .voiceCues: VoiceCuesView()
+        case .calendar: CalendarScheduleView()
+        case .backup, .exportImport: BackupView()
+        case .watch:
+            ContentUnavailableView("Apple Watch", systemImage: "applewatch",
+                                   description: Text("O pareamento do Apple Watch ainda não foi implementado."))
+        case .referencePace, .healthPermissions: EmptyView() // handled in `open(setting:)`
+        }
+    }
+
+    private func open(setting: SettingsDestination) {
+        switch setting {
+        case .referencePace: router.present(.referencePace)
+        case .healthPermissions:
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+        default: router.push(.settings(setting))
+        }
+    }
+
+    // MARK: Sheets
+
+    @ViewBuilder private func sheetContent(_ sheet: AppSheet) -> some View {
+        switch sheet {
+        case .workoutPrep(let free):
+            WorkoutPrepView(
+                viewModel: WorkoutPrepViewModel(session: free ? nil : .mock, rower: .connected, watch: .connected(bpm: 62)),
+                onStart: { router.beginWorkout(free: free) },
+                onCancel: { router.dismissSheet() })
+            .presentationDetents([.large])
+        case .reschedule:
+            RescheduleSessionView(
+                onMove: { _ in router.dismissSheet() },
+                onSkip: { router.dismissSheet() },
+                onCancel: { router.dismissSheet() })
+        case .sessionEditor:
+            SessionEditorView(viewModel: editorModel())
+        case .referencePace:
+            ReferencePaceView(viewModel: referencePaceModel())
+        case .createPlanCatalog:
+            CreatePlanCatalogView(
+                onClose: { router.dismissSheet() },
+                onFinish: { router.dismissSheet(); router.tab = .plan })
+        case .createPlanCustom:
+            CreatePlanCustomView(
+                onClose: { router.dismissSheet() },
+                onFinish: { router.dismissSheet(); router.tab = .plan },
+                onEditSession: { _ in router.chain { router.present(.sessionEditor) } })
+        case .workoutSummary:
+            WorkoutSummaryView(
+                onDone: { router.dismissSheet() },
+                onUpdateReferencePace: { router.chain { router.present(.referencePace) } })
+        }
+    }
+
+    private func editorModel() -> SessionEditorViewModel {
+        let vm = SessionEditorViewModel.mock
+        vm.onClose = { router.dismissSheet() }
+        vm.onSave = { _ in router.dismissSheet() }
+        return vm
+    }
+
+    private func referencePaceModel() -> ReferencePaceViewModel {
+        let vm = ReferencePaceViewModel(current: .mock, history: .mock)
+        vm.onClose = { router.dismissSheet() }
+        vm.onScheduleTest = { router.dismissSheet() }
+        return vm
     }
 }
 

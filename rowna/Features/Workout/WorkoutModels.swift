@@ -91,6 +91,8 @@ final class WorkoutViewModel {
     var phase: WorkoutPhase
     var watch: WorkoutWatch
     var showEndConfirm = false
+    /// Called when the user confirms ending the Workout (closes the fullScreenCover).
+    var onEnd: () -> Void = {}
 
     init(sessionName: String? = "Intervalado 4×1000 m", blocks: [WorkoutBlock] = WorkoutViewModel.mockBlocks,
          currentIndex: Int = 3, repetition: (Int, Int)? = (2, 4), elapsed: Double = 1122,
@@ -126,7 +128,7 @@ final class WorkoutViewModel {
 
     func togglePause() { phase = phase == .manualPause ? .running : .manualPause }
     func reconnectRower() { phase = .autoPause; Task { try? await Task.sleep(for: .seconds(1.5)); if phase == .autoPause { phase = .running } } }
-    func end() { phase = .manualPause }
+    func end() { phase = .manualPause; onEnd() }
 
     // MARK: Scenarios (previews / mock)
     static var work: WorkoutViewModel { .init() }

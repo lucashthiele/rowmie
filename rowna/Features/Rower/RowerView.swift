@@ -9,7 +9,7 @@ struct RowerView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Group {
             ScrollView {
                 VStack(alignment: .leading, spacing: RW.Space.s6) {
                     RowerStatusCard(viewModel: viewModel)
