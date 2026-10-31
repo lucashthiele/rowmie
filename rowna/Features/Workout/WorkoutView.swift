@@ -22,6 +22,12 @@ struct WorkoutView: View {
             controls
             if model.phase == .manualPause { pausedOverlay }
         }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(5))
+                model.captureSample()
+            }
+        }
         .confirmationDialog("Encerrar o Treino?", isPresented: $model.showEndConfirm, titleVisibility: .visible) {
             Button("Encerrar Treino", role: .destructive) { model.end() }
             Button("Continuar", role: .cancel) {}

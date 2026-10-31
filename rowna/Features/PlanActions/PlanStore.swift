@@ -58,6 +58,12 @@ final class PlanStore {
         sessions[i].status = .skipped
     }
 
+    /// Marks a Session as done (all work Blocks completed) or partial after its Workout ended.
+    func completeSession(_ id: UUID, partial: Bool) {
+        guard let i = sessions.firstIndex(where: { $0.id == id }) else { return }
+        sessions[i].status = partial ? .partial : .done
+    }
+
     func remove(_ id: UUID) { sessions.removeAll { $0.id == id } }
 
     func move(_ id: UUID, to date: Date) {

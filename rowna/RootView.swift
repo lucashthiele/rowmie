@@ -5,6 +5,7 @@ struct RootView: View {
     @Binding var appearance: SettingsAppearance
     @State private var router = AppRouter()
     @State private var store = PlanStore()
+    @State private var workouts = WorkoutStore()
     @Environment(CloudSession.self) private var cloud
     @AppStorage("didFinishOnboarding") private var didFinishOnboarding = false
 
@@ -14,13 +15,14 @@ struct RootView: View {
             Tab("Hoje", systemImage: "figure.rower", value: AppTab.today) {
                 NavigationStack(path: $router.todayPath) {
                     TodayView(
-                        content: store.todayContent,
+                        content: todayContent(),
                         onStartWorkout: { router.startWorkoutFlow(free: false) },
                         onFreeWorkout: { router.startWorkoutFlow(free: true) },
                         onOpenSession: { router.push(.sessionDetail(store.todaySessionID ?? SessionDetailDate.todayID)) },
-                        onOpenWorkout: { router.push(.workoutDetail(WorkoutDetailData.todayID)) },
+                        onOpenWorkout: { if let id = workouts.records.first?.id { router.push(.workoutDetail(id)) } },
                         onCreatePlan: { router.present(.createPlanCatalog) },
-                        onResumeInterrupted: { router.resumeInterruptedWorkout($0) })
+                        onResumeInterrupted: { _ in resumeInterrupted() },
+                        onEndInterrupted: { endInterrupted() })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
                 }
             }
@@ -41,8 +43,10 @@ struct RootView: View {
             Tab("Progresso", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) {
                 NavigationStack(path: $router.progressPath) {
                     ProgressTabView(
+                        viewModel: ProgressTabViewModel(state: workouts.progressState(plan: store.sessions)),
                         onOpenPersonalBest: { router.push(.personalBest($0)) },
                         onSeeAllWorkouts: { router.push(.workoutHistory) })
+                    .id(workouts.revision)
                     .navigationDestination(for: AppRoute.self) { destination($0) }
                 }
             }
@@ -54,9 +58,14 @@ struct RootView: View {
                 }
             }
         }
-        .task { await store.attach(cloud.store) }
+        .task {
+            wireWorkoutFlow()
+            await store.attach(cloud.store)
+            await workouts.attach(cloud.store)
+        }
         .sheet(item: $router.sheet, onDismiss: { store.clearTransient() }) { sheetContent($0) }
         .environment(store)
+        .environment(workouts)
         .fullScreenCover(isPresented: $router.showWorkout) {
             WorkoutView(model: router.workout).preferredColorScheme(.dark)
         }
@@ -68,6 +77,45 @@ struct RootView: View {
         }
     }
 
+    // MARK: Workouts
+
+    private func todayContent() -> TodayContent {
+        var c = store.todayContent
+        c.interrupted = workouts.interrupted?.interruptedInfo
+        return c
+    }
+
+    /// Connects the Workout flow (router) to the stores. Runs before any Workout can start.
+    private func wireWorkoutFlow() {
+        router.saveCheckpoint = { workouts.saveCheckpoint($0) }
+        router.finishWorkout = { vm in
+            let saved = workouts.add(WorkoutRecord.make(from: vm, sessionID: vm.sessionID, sessionName: vm.sessionName))
+            if let sid = saved.sessionID { store.completeSession(sid, partial: saved.status == .partial) }
+            return saved.id
+        }
+    }
+
+    private func resumeInterrupted() {
+        guard let checkpoint = workouts.interrupted else { return }
+        workouts.markResumed()
+        router.resumeWorkout(from: checkpoint)
+    }
+
+    private func endInterrupted() {
+        guard let checkpoint = workouts.interrupted else { return }
+        let vm = WorkoutViewModel.resumed(from: checkpoint)
+        if let id = router.finishWorkout(vm) { router.presentSummary(recordID: id) }
+    }
+
+    @ViewBuilder private func workoutDetail(_ id: UUID) -> some View {
+        if let record = workouts.record(id) {
+            WorkoutDetailView(data: record.detailData())
+        } else {
+            ContentUnavailableView("Treino não encontrado", systemImage: "figure.rower",
+                                   description: Text("Este Treino não está mais disponível."))
+        }
+    }
+
     // MARK: Push destinations
 
     @ViewBuilder private func destination(_ route: AppRoute) -> some View {
@@ -76,19 +124,19 @@ struct RootView: View {
             SessionDetailView(
                 date: store.detail(for: id) ?? .mock(for: id),
                 onStart: { router.startWorkoutFlow(free: false) },
-                onViewWorkout: { router.push(.workoutDetail(WorkoutDetailData.todayID)) },
+                onViewWorkout: { router.push(.workoutDetail(workouts.records.first { $0.sessionID == id }?.id ?? id)) },
                 onReschedule: { store.reschedulingSessionID = id; router.present(.reschedule) },
                 onEdit: { store.editingSessionID = id; router.present(.sessionEditor) },
                 onSkip: { store.skip(id); router.pop() },
                 onRemove: { store.remove(id); router.pop() })
         case .workoutDetail(let id):
-            WorkoutDetailView(data: .mock(for: id))
+            workoutDetail(id)
         case .workoutHistory:
-            WorkoutHistoryView(onSelect: { router.push(.workoutDetail($0.id)) })
+            WorkoutHistoryView(state: .ready(workouts.historyItems), onSelect: { router.push(.workoutDetail($0.id)) })
         case .personalBest(let distance):
             PersonalBestDetailView(
                 title: distance.rawValue,
-                state: .withHistory(current: PersonalBestDetailMock.current, previous: PersonalBestDetailMock.previous),
+                state: workouts.personalBestState(for: distance),
                 onOpenWorkout: { router.push(.workoutDetail($0.id)) })
         case .closedPlans:
             ClosedPlansView(state: .ready(store.closedPlans))
@@ -129,7 +177,7 @@ struct RootView: View {
         case .workoutPrep(let free):
             WorkoutPrepView(
                 viewModel: WorkoutPrepViewModel(session: free ? nil : .mock, rower: .connected, watch: .connected(bpm: 62)),
-                onStart: { router.beginWorkout(free: free) },
+                onStart: { router.beginWorkout(free: free, sessionID: free ? nil : store.todaySessionID, sessionName: free ? nil : store.todaySessionID.flatMap { store.session($0)?.fullName }) },
                 onCancel: { router.dismissSheet() })
             .presentationDetents([.large])
         case .reschedule:
@@ -152,6 +200,7 @@ struct RootView: View {
                 onEditSession: { _ in router.chain { router.present(.sessionEditor) } })
         case .workoutSummary:
             WorkoutSummaryView(
+                data: router.summaryRecordID.flatMap { workouts.record($0) }?.summaryData() ?? WorkoutSummaryData.empty,
                 onDone: { router.dismissSheet() },
                 onUpdateReferencePace: { router.chain { router.present(.referencePace) } })
         }
