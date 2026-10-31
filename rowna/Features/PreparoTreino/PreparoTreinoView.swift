@@ -159,11 +159,11 @@ struct PreparoTreinoView: View {
 }
 
 #Preview("Escuro · conectado") {
-    PreparoTreinoView(viewModel: .init(rower: .connected, watch: .connected(bpm: 72)))
+    PreparoTreinoView(viewModel: .init(session: .mock, rower: .connected, watch: .connected(bpm: 72)))
         .preferredColorScheme(.dark)
 }
 #Preview("Claro · procurando") {
-    PreparoTreinoView(viewModel: .init(rower: .searching, watch: .connecting))
+    PreparoTreinoView(viewModel: .init(session: .mock, rower: .searching, watch: .connecting))
         .preferredColorScheme(.light)
 }
 #Preview("Escuro · Remadora em uso, Treino livre") {
@@ -171,7 +171,7 @@ struct PreparoTreinoView: View {
         .preferredColorScheme(.dark)
 }
 #Preview("Claro · não encontrada, XXL") {
-    PreparoTreinoView(viewModel: .init(rower: .notFound, watch: .disconnected))
+    PreparoTreinoView(viewModel: .init(session: .mock, rower: .notFound, watch: .disconnected))
         .preferredColorScheme(.light)
         .dynamicTypeSize(.accessibility3)
 }

@@ -63,7 +63,7 @@ final class PreparoTreinoViewModel {
     var rower: PreparoTreinoRowerState
     var watch: PreparoTreinoWatchState
 
-    init(session: PreparoTreinoSession? = .mock,
+    init(session: PreparoTreinoSession?,
          rower: PreparoTreinoRowerState = .searching,
          watch: PreparoTreinoWatchState = .connecting) {
         self.session = session
