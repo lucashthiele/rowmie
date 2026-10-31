@@ -13,6 +13,8 @@ final class WorkoutStore {
     @ObservationIgnored private var hasLiveCheckpoint = false
     /// Bumped on every change; lets views that snapshot state at init (Progress) rebuild.
     private(set) var revision = 0
+    /// False until saved Workouts have been restored (drives the skeleton loaders).
+    private(set) var isLoaded = false
     var saveError: String?
 
     @ObservationIgnored var persistence: (any DocumentStore)?
@@ -33,7 +35,7 @@ final class WorkoutStore {
     func attach(_ store: any DocumentStore) async {
         persistence = store
         isRestoring = true
-        defer { isRestoring = false; revision += 1 }
+        defer { isRestoring = false; revision += 1; isLoaded = true }
         do {
             let loaded = try await store.loadAll(WorkoutRecord.self, in: CloudCollection.workouts)
             // Keep anything recorded while loading was in flight.

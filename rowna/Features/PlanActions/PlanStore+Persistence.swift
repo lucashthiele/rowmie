@@ -17,7 +17,7 @@ extension PlanStore {
     func attach(_ store: any DocumentStore) async {
         persistence = store
         isRestoring = true
-        defer { isRestoring = false }
+        defer { isRestoring = false; setLoaded() }
         do {
             if let snapshot = try await store.load(PlanSnapshot.self, from: Self.snapshotRef) {
                 restore(snapshot)

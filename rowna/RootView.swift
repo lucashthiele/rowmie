@@ -14,6 +14,7 @@ struct RootView: View {
         TabView(selection: $router.tab) {
             Tab("Hoje", systemImage: "figure.rower", value: AppTab.today) {
                 NavigationStack(path: $router.todayPath) {
+                    if !store.isLoaded { TodaySkeleton() } else {
                     TodayView(
                         content: todayContent(),
                         onStartWorkout: { router.startWorkoutFlow(free: false) },
@@ -24,10 +25,12 @@ struct RootView: View {
                         onResumeInterrupted: { _ in resumeInterrupted() },
                         onEndInterrupted: { endInterrupted() })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
+                    }
                 }
             }
             Tab("Plano", systemImage: "calendar", value: AppTab.plan) {
                 NavigationStack(path: $router.planPath) {
+                    if !(store.isLoaded && athlete.isLoaded) { PlanSkeleton() } else {
                     PlanView(
                         state: athlete.applyingReference(to: store.planState),
                         onEditPlan: { router.push(.planEditor) },
@@ -38,31 +41,38 @@ struct RootView: View {
                         onOpenSession: { router.push(.sessionDetail($0)) },
                         onCreatePlan: { router.present(.createPlanCatalog) })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
+                    }
                 }
             }
             Tab("Progresso", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) {
                 NavigationStack(path: $router.progressPath) {
+                    if !(store.isLoaded && workouts.isLoaded) { ProgressSkeleton() } else {
                     ProgressTabView(
                         viewModel: ProgressTabViewModel(state: workouts.progressState(plan: store.sessions)),
                         onOpenPersonalBest: { router.push(.personalBest($0)) },
                         onSeeAllWorkouts: { router.push(.workoutHistory) })
                     .id(workouts.revision)
                     .navigationDestination(for: AppRoute.self) { destination($0) }
+                    }
                 }
             }
             Tab("Ajustes", systemImage: "gearshape", value: AppTab.settings) {
                 NavigationStack(path: $router.settingsPath) {
+                    if !athlete.isLoaded { SettingsSkeleton() } else {
                     SettingsView(state: athlete.settingsState(), appearance: $athlete.appearance,
                                  onOpen: { open(setting: $0) })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
+                    }
                 }
             }
         }
         .task {
             wireWorkoutFlow()
-            await store.attach(cloud.store)
-            await athlete.attach(cloud.store)
-            await workouts.attach(cloud.store)
+            // Load the three stores concurrently so the skeletons are shown for one round trip, not three.
+            async let plan: Void = store.attach(cloud.store)
+            async let profile: Void = athlete.attach(cloud.store)
+            async let history: Void = workouts.attach(cloud.store)
+            _ = await (plan, profile, history)
         }
         .sheet(item: $router.sheet, onDismiss: { store.clearTransient() }) { sheetContent($0) }
         .environment(store)

@@ -19,6 +19,8 @@ final class PlanStore {
     @ObservationIgnored var saveTask: Task<Void, Never>?
     /// Last persistence error, surfaced so the UI can show a non-blocking notice.
     var saveError: String?
+    /// False until the saved state has been restored (drives the skeleton loaders).
+    private(set) var isLoaded = false
 
     /// Session targeted by the Editor / Reschedule sheets (cleared when the sheet is dismissed).
     var editingSessionID: UUID?
@@ -44,6 +46,8 @@ final class PlanStore {
     func replaceAll(plan: PlanActionsPlan?, sessions: [PlanActionsSession], closedPlans: [ClosedPlansPlan]) {
         self.plan = plan; self.sessions = sessions; self.closedPlans = closedPlans
     }
+
+    func setLoaded() { isLoaded = true }
 
     func clearTransient() { editingSessionID = nil; reschedulingSessionID = nil }
 
