@@ -7,6 +7,7 @@ enum AppRoute: Hashable {
     case workoutHistory
     case personalBest(ProgressTabPersonalBestDistance)
     case closedPlans
+    case planEditor
     case settings(SettingsDestination)
 }
 

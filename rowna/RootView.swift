@@ -23,7 +23,7 @@ struct RootView: View {
             Tab("Plano", systemImage: "calendar", value: AppTab.plan) {
                 NavigationStack(path: $router.planPath) {
                     PlanView(
-                        onEditPlan: { router.present(.createPlanCustom) },
+                        onEditPlan: { router.push(.planEditor) },
                         onClosedPlans: { router.push(.closedPlans) },
                         onOpenReference: { router.present(.referencePace) },
                         onOpenSession: { _ in router.push(.sessionDetail) },
@@ -82,6 +82,10 @@ struct RootView: View {
                 onOpenWorkout: { _ in router.push(.workoutDetail) })
         case .closedPlans:
             ClosedPlansView()
+        case .planEditor:
+            PlanEditorView(
+                onEditSession: { _ in router.present(.sessionEditor) },
+                onSaved: { router.pop() })
         case .settings(let setting):
             settingsDestination(setting)
         }
