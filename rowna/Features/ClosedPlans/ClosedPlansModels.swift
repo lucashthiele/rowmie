@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-enum ClosedPlansReason: String {
+enum ClosedPlansReason: String, Codable {
     case completed, closed
     var label: String { self == .completed ? "Concluído" : "Encerrado" }
     var symbol: String { self == .completed ? "checkmark.circle" : "xmark.circle" }
@@ -9,7 +9,7 @@ enum ClosedPlansReason: String {
     var bg: Color { self == .completed ? RW.Palette.positiveSoft : RW.Palette.surface2 }
 }
 
-enum ClosedPlansSessionStatus {
+enum ClosedPlansSessionStatus: String, Codable {
     case completed, partial, skipped
     var label: String {
         switch self { case .completed: "Realizada"; case .partial: "Parcial"; case .skipped: "Pulada" }
@@ -25,21 +25,21 @@ enum ClosedPlansSessionStatus {
     }
 }
 
-struct ClosedPlansSession: Identifiable {
-    let id = UUID()
+struct ClosedPlansSession: Identifiable, Codable {
+    var id = UUID()
     let name: String
     let date: Date
     let status: ClosedPlansSessionStatus
 }
 
-struct ClosedPlansWeek: Identifiable {
+struct ClosedPlansWeek: Identifiable, Codable {
     let id: Int
     let sessions: [ClosedPlansSession]
     var title: String { "Semana \(id)" }
 }
 
-struct ClosedPlansPlan: Identifiable {
-    let id = UUID()
+struct ClosedPlansPlan: Identifiable, Codable {
+    var id = UUID()
     let name: String
     let start: Date
     let end: Date

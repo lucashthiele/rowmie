@@ -10,6 +10,9 @@
       "Base",
     ],
   },
+  "packages": [
+    { "kind": "remote", "repository": "https://github.com/firebase/firebase-ios-sdk", "version": { "up-to-next-major-version": "12.0.0" } },
+  ],
   "files": [
     { "kind": "folder", "path": "rowna", "target-membership": [ "rowna" ] },
     { "kind": "folder", "path": "rowna Watch", "target-membership": [ "rowna Watch" ] },
@@ -30,6 +33,7 @@
       "id": "A0E6008230964EC800A2CA5D",
       "product": "Products/rowna.app",
       "product-type": "application",
+      "package-product-members": [ { "package": "firebase-ios-sdk", "build-phase": { "build-phase": "frameworks" }, "product-name": "FirebaseCore" }, { "package": "firebase-ios-sdk", "build-phase": { "build-phase": "frameworks" }, "product-name": "FirebaseAuth" }, { "package": "firebase-ios-sdk", "build-phase": { "build-phase": "frameworks" }, "product-name": "FirebaseFirestore" } ],
       "build-phases": [
         "compile-sources",
         "frameworks",

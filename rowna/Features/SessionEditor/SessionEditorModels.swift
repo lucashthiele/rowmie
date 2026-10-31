@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum SessionEditorKind: String, CaseIterable, Identifiable {
+enum SessionEditorKind: String, CaseIterable, Identifiable, Codable {
     case warmup, work, rest, cooldown
     var id: String { rawValue }
 
@@ -31,7 +31,7 @@ enum SessionEditorKind: String, CaseIterable, Identifiable {
     }
 }
 
-enum SessionEditorDuration: Equatable {
+enum SessionEditorDuration: Equatable, Codable {
     case time(seconds: Int)
     case distance(meters: Int)
 
@@ -51,14 +51,14 @@ enum SessionEditorDuration: Equatable {
     var byDistance: Bool { if case .distance = self { true } else { false } }
 }
 
-enum SessionEditorTarget: Equatable {
+enum SessionEditorTarget: Equatable, Codable {
     /// Offset in seconds per 500 m over the Reference Pace (range).
     case pace(from: Double, to: Double)
     case strokeRate(from: Int, to: Int)
     case heartRateZone(Int)
 }
 
-struct SessionEditorBlock: Identifiable, Equatable {
+struct SessionEditorBlock: Identifiable, Equatable, Codable {
     var id = UUID()
     var kind: SessionEditorKind
     var duration: SessionEditorDuration
@@ -67,7 +67,7 @@ struct SessionEditorBlock: Identifiable, Equatable {
 }
 
 /// List item: standalone Block or "N×" Repeat of Blocks.
-enum SessionEditorItem: Identifiable, Equatable {
+enum SessionEditorItem: Identifiable, Equatable, Codable {
     case block(SessionEditorBlock)
     case repeatGroup(id: UUID, times: Int, blocks: [SessionEditorBlock])
 
@@ -120,7 +120,7 @@ enum SessionEditorFormat {
     }
 }
 
-struct SessionEditorDraft: Equatable {
+struct SessionEditorDraft: Equatable, Codable {
     var name: String
     var date: Date
     var timeOfDay: Date

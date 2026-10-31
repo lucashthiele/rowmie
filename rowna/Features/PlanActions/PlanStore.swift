@@ -6,10 +6,17 @@ import Observation
 @MainActor
 @Observable
 final class PlanStore {
-    private(set) var plan: PlanActionsPlan?
-    private(set) var sessions: [PlanActionsSession]
-    private(set) var closedPlans: [ClosedPlansPlan]
+    private(set) var plan: PlanActionsPlan? { didSet { scheduleSave() } }
+    private(set) var sessions: [PlanActionsSession] { didSet { scheduleSave() } }
+    private(set) var closedPlans: [ClosedPlansPlan] { didSet { scheduleSave() } }
     let today: Date
+
+    // Persistence (see PlanStore+Persistence.swift)
+    @ObservationIgnored var persistence: (any DocumentStore)?
+    @ObservationIgnored var isRestoring = false
+    @ObservationIgnored var saveTask: Task<Void, Never>?
+    /// Last persistence error, surfaced so the UI can show a non-blocking notice.
+    var saveError: String?
 
     /// Session targeted by the Editor / Reschedule sheets (cleared when the sheet is dismissed).
     var editingSessionID: UUID?
@@ -26,6 +33,10 @@ final class PlanStore {
     private var cal: Calendar { Cal.cal }
 
     func session(_ id: UUID) -> PlanActionsSession? { sessions.first { $0.id == id } }
+
+    func replaceAll(plan: PlanActionsPlan?, sessions: [PlanActionsSession], closedPlans: [ClosedPlansPlan]) {
+        self.plan = plan; self.sessions = sessions; self.closedPlans = closedPlans
+    }
 
     func clearTransient() { editingSessionID = nil; reschedulingSessionID = nil }
 

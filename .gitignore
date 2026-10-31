@@ -47,3 +47,6 @@ node_modules/
 .vscode/
 *.swp
 .claude/settings.local.json
+
+# Firebase client config (per-developer; the app falls back to local-only storage without it)
+GoogleService-Info.plist

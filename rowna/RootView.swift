@@ -5,6 +5,7 @@ struct RootView: View {
     @Binding var appearance: SettingsAppearance
     @State private var router = AppRouter()
     @State private var store = PlanStore()
+    @Environment(CloudSession.self) private var cloud
     @AppStorage("didFinishOnboarding") private var didFinishOnboarding = false
 
     var body: some View {
@@ -53,6 +54,7 @@ struct RootView: View {
                 }
             }
         }
+        .task { await store.attach(cloud.store) }
         .sheet(item: $router.sheet, onDismiss: { store.clearTransient() }) { sheetContent($0) }
         .environment(store)
         .fullScreenCover(isPresented: $router.showWorkout) {
@@ -192,8 +194,8 @@ struct RootView: View {
 }
 
 #Preview("Dark") {
-    RootView(appearance: .constant(.dark)).preferredColorScheme(.dark)
+    RootView(appearance: .constant(.dark)).environment(CloudSession()).preferredColorScheme(.dark)
 }
 #Preview("Light") {
-    RootView(appearance: .constant(.light)).preferredColorScheme(.light)
+    RootView(appearance: .constant(.light)).environment(CloudSession()).preferredColorScheme(.light)
 }

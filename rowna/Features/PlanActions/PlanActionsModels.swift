@@ -3,7 +3,7 @@ import Foundation
 // MARK: - In-memory models for the Plan actions (PlanActions prefix to avoid collisions)
 
 /// Shape of a Session: drives the Session Profile, summary and default Blocks.
-enum PlanActionsShape: Equatable {
+enum PlanActionsShape: Equatable, Codable {
     case intervals(reps: Int, meters: Int)
     case steady(minutes: Int)
     case test
@@ -27,11 +27,11 @@ enum PlanActionsShape: Equatable {
     }
 }
 
-enum PlanActionsStatus: Equatable {
+enum PlanActionsStatus: String, Equatable, Codable {
     case pending, done, partial, skipped
 }
 
-struct PlanActionsSession: Identifiable, Equatable {
+struct PlanActionsSession: Identifiable, Equatable, Codable {
     let id: UUID
     var date: Date
     var shape: PlanActionsShape
@@ -50,7 +50,7 @@ struct PlanActionsSession: Identifiable, Equatable {
     var fullName: String { summary.isEmpty ? title : "\(title) \(summary)" }
 }
 
-struct PlanActionsPlan {
+struct PlanActionsPlan: Codable {
     var name: String
     var goal: String
     var start: Date

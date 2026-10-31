@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Local models for the Plan screen (Plan prefix to avoid collisions)
 
-enum PlanPhase: CaseIterable {
+enum PlanPhase: String, CaseIterable, Codable {
     case base, build, recovery, peak, taper
 
     var name: String {
@@ -133,7 +133,7 @@ struct PlanWeekChip: Identifiable {
     let isPast: Bool
 }
 
-struct PlanReferencePace {
+struct PlanReferencePace: Codable {
     let pace: String
     let detail: String
 }
