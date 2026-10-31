@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Perfil da Sessão (barras: largura = duração, altura = intensidade, cor = tipo).
-struct PreparoTreinoProfile: View {
-    let blocks: [PreparoTreinoBlock]
+/// Session profile (bars: width = duration, height = intensity, color = kind).
+struct WorkoutPrepProfile: View {
+    let blocks: [WorkoutPrepBlock]
     let label: String
     var height: CGFloat = 56
 
@@ -25,8 +25,8 @@ struct PreparoTreinoProfile: View {
     }
 }
 
-/// Pílula de conexão com ação de reconectar.
-struct PreparoTreinoPill: View {
+/// Connection pill with a reconnect action.
+struct WorkoutPrepPill: View {
     enum Kind { case connected, connecting, disconnected }
 
     let device: String
@@ -86,8 +86,8 @@ struct PreparoTreinoPill: View {
     }
 }
 
-/// Aviso/dica em cartão com ícone.
-struct PreparoTreinoNotice: View {
+/// Notice/tip card with an icon.
+struct WorkoutPrepNotice: View {
     let symbol: String
     let tint: Color
     let soft: Color

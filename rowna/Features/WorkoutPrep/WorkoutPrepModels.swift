@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum PreparoTreinoBlockKind {
+enum WorkoutPrepBlockKind {
     case warmup, work, rest, cooldown
 
     var color: Color {
@@ -21,57 +21,57 @@ enum PreparoTreinoBlockKind {
     }
 }
 
-struct PreparoTreinoBlock: Identifiable {
+struct WorkoutPrepBlock: Identifiable {
     let id = UUID()
-    let kind: PreparoTreinoBlockKind
+    let kind: WorkoutPrepBlockKind
     let seconds: Int
 }
 
-struct PreparoTreinoSession {
+struct WorkoutPrepSession {
     let name: String
     let summary: String
     let instruction: String
-    let blocks: [PreparoTreinoBlock]
+    let blocks: [WorkoutPrepBlock]
     let accessibilityProfile: String
 
-    static let mock = PreparoTreinoSession(
+    static let mock = WorkoutPrepSession(
         name: "Intervalado 4×1000 m",
         summary: "4 × 1000 m · 44 min",
         instruction: "Remadora na resistência 6",
-        blocks: [PreparoTreinoBlock(kind: .warmup, seconds: 600)]
+        blocks: [WorkoutPrepBlock(kind: .warmup, seconds: 600)]
             + (0..<4).flatMap { _ in
-                [PreparoTreinoBlock(kind: .work, seconds: 255), PreparoTreinoBlock(kind: .rest, seconds: 180)]
+                [WorkoutPrepBlock(kind: .work, seconds: 255), WorkoutPrepBlock(kind: .rest, seconds: 180)]
             }
-            + [PreparoTreinoBlock(kind: .cooldown, seconds: 480)],
+            + [WorkoutPrepBlock(kind: .cooldown, seconds: 480)],
         accessibilityProfile: "Aquecimento 10 min, 4 vezes 1000 m trabalho e 3 min descanso, desaquecimento 8 min"
     )
 }
 
-enum PreparoTreinoRowerState: Equatable {
+enum WorkoutPrepRowerState: Equatable {
     case searching, connecting, connected, notFound, inUse, disconnected
 }
 
-enum PreparoTreinoWatchState: Equatable {
+enum WorkoutPrepWatchState: Equatable {
     case connecting, connected(bpm: Int), disconnected, appNotOpen
 }
 
 @MainActor
 @Observable
-final class PreparoTreinoViewModel {
-    /// nil = Treino livre.
-    var session: PreparoTreinoSession?
-    var rower: PreparoTreinoRowerState
-    var watch: PreparoTreinoWatchState
+final class WorkoutPrepViewModel {
+    /// nil = Free Workout.
+    var session: WorkoutPrepSession?
+    var rower: WorkoutPrepRowerState
+    var watch: WorkoutPrepWatchState
 
-    init(session: PreparoTreinoSession?,
-         rower: PreparoTreinoRowerState = .searching,
-         watch: PreparoTreinoWatchState = .connecting) {
+    init(session: WorkoutPrepSession?,
+         rower: WorkoutPrepRowerState = .searching,
+         watch: WorkoutPrepWatchState = .connecting) {
         self.session = session
         self.rower = rower
         self.watch = watch
     }
 
-    /// "Começar" exige a Remadora; o Watch é opcional.
+    /// "Start" requires the Rower; the Watch is optional.
     var canStart: Bool { rower == .connected }
 
     var watchIsOptionalNote: String? {

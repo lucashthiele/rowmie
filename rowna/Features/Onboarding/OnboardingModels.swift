@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Passos do Onboarding (docs/telas.md, tela 1).
+/// Onboarding steps (docs/telas.md, screen 1).
 enum OnboardingStep: Int, CaseIterable {
     case welcome, health, hrProfile, rower, calendar, referencePace, firstPlan
 
@@ -15,7 +15,7 @@ enum OnboardingReferenceChoice: Equatable {
     case testSession, manualTime
 }
 
-/// Zona de FC calculada por reserva de FC (Karvonen).
+/// Heart Rate Zone computed from heart rate reserve (Karvonen).
 struct OnboardingHRZone: Identifiable {
     let id: Int          // 1...5
     let lower: Int

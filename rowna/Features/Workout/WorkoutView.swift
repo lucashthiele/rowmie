@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Tela 4. Treino — sempre escuro; o chamador aplica `.preferredColorScheme(.dark)` no fullScreenCover.
-struct TreinoView: View {
-    @State var model: TreinoViewModel
+/// Screen 4. Workout — always dark; the caller applies `.preferredColorScheme(.dark)` on the fullScreenCover.
+struct WorkoutView: View {
+    @State var model: WorkoutViewModel
     @State private var endProgress = false
 
-    init(model: TreinoViewModel) { _model = State(initialValue: model) }
+    init(model: WorkoutViewModel) { _model = State(initialValue: model) }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -30,30 +30,30 @@ struct TreinoView: View {
         }
     }
 
-    // MARK: Topo
+    // MARK: Top bar
     private var topBar: some View {
         VStack(spacing: RW.Space.s2) {
             HStack {
-                TreinoConnectionPill(name: "Remadora", symbol: "figure.rower", ok: model.phase != .rowerLost,
+                WorkoutConnectionPill(name: "Remadora", symbol: "figure.rower", ok: model.phase != .rowerLost,
                                      detail: model.phase == .rowerLost ? "toque para reconectar" : nil,
                                      action: model.phase == .rowerLost ? { model.reconnectRower() } : nil)
-                TreinoConnectionPill(name: "Watch", symbol: "applewatch", ok: model.watch == .connected)
+                WorkoutConnectionPill(name: "Watch", symbol: "applewatch", ok: model.watch == .connected)
                 Spacer(minLength: 0)
-                Text(TreinoFormat.clock(model.elapsed)).font(.headline).monospacedDigit()
-                    .accessibilityLabel("Tempo total \(TreinoFormat.clock(model.elapsed))")
+                Text(WorkoutFormat.clock(model.elapsed)).font(.headline).monospacedDigit()
+                    .accessibilityLabel("Tempo total \(WorkoutFormat.clock(model.elapsed))")
             }
             if model.phase == .autoPause {
-                TreinoBanner(symbol: "pause.circle", text: "Pausa automática · retoma no próximo golpe",
+                WorkoutBanner(symbol: "pause.circle", text: "Pausa automática · retoma no próximo golpe",
                              tint: RW.Palette.caution, soft: RW.Palette.cautionSoft)
             }
             if model.phase == .rowerLost {
-                TreinoBanner(symbol: "wifi.exclamationmark", text: "Remadora desconectada · Treino em pausa, distância preservada",
+                WorkoutBanner(symbol: "wifi.exclamationmark", text: "Remadora desconectada · Treino em pausa, distância preservada",
                              tint: RW.Palette.danger, soft: RW.Palette.dangerSoft)
             }
         }
     }
 
-    // MARK: Treino com Blocos
+    // MARK: Workout with Blocks
     @ViewBuilder private var structuredContent: some View {
         if let block = model.current {
             VStack(spacing: RW.Space.s3) {
@@ -62,7 +62,7 @@ struct TreinoView: View {
                     Spacer()
                     Text("Bloco \(model.currentIndex + 1) de \(model.blocks.count)").font(.footnote).foregroundStyle(RW.Palette.ink2)
                 }
-                TreinoProfile(blocks: model.blocks, currentIndex: model.currentIndex)
+                WorkoutProfile(blocks: model.blocks, currentIndex: model.currentIndex)
             }
             switch block.kind {
             case .rest: restHero
@@ -74,7 +74,7 @@ struct TreinoView: View {
                 HStack {
                     Text("A seguir").font(.subheadline).foregroundStyle(RW.Palette.ink2)
                     Spacer()
-                    Text("**\(next.kind.title)** · \(TreinoFormat.clock(Double(next.seconds)))").font(.subheadline)
+                    Text("**\(next.kind.title)** · \(WorkoutFormat.clock(Double(next.seconds)))").font(.subheadline)
                 }
                 .padding(.horizontal, RW.Space.s1)
                 .accessibilityElement(children: .combine)
@@ -82,21 +82,21 @@ struct TreinoView: View {
         }
     }
 
-    private func blockTitle(_ b: TreinoBlock) -> String {
+    private func blockTitle(_ b: WorkoutBlock) -> String {
         guard let r = model.repetition, b.kind == .work || b.kind == .rest else { return b.kind.title }
         return "\(b.kind.title) · \(r.index) de \(r.total)"
     }
 
-    private func paceHero(_ block: TreinoBlock) -> some View {
+    private func paceHero(_ block: WorkoutBlock) -> some View {
         VStack(spacing: RW.Space.s2) {
             Text("Pace /500 m").metricLabel()
-            Text(TreinoFormat.pace(model.pace)).metricHero()
+            Text(WorkoutFormat.pace(model.pace)).metricHero()
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .accessibilityLabel("Pace \(TreinoFormat.pace(model.pace))")
+                .accessibilityLabel("Pace \(WorkoutFormat.pace(model.pace))")
             if let target = model.target {
-                if let state = model.paceState { TreinoTargetState(state: state, target: target) }
-                TreinoPaceIndicator(pace: model.pace, target: target)
+                if let state = model.paceState { WorkoutTargetState(state: state, target: target) }
+                WorkoutPaceIndicator(pace: model.pace, target: target)
             }
         }
         .padding(.top, RW.Space.s2)
@@ -105,17 +105,17 @@ struct TreinoView: View {
     private var restHero: some View {
         VStack(spacing: RW.Space.s2) {
             Text("Descanso").metricLabel()
-            Text(TreinoFormat.clock(model.restCountdown)).metricHero()
+            Text(WorkoutFormat.clock(model.restCountdown)).metricHero()
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .accessibilityLabel("Restam \(TreinoFormat.clock(model.restCountdown))")
+                .accessibilityLabel("Restam \(WorkoutFormat.clock(model.restCountdown))")
             Label("Pausa automática desativada", systemImage: "pause.slash")
                 .font(.footnote).foregroundStyle(RW.Palette.ink2)
         }
         .padding(.top, RW.Space.s2)
     }
 
-    @ViewBuilder private func blockMetrics(_ block: TreinoBlock) -> some View {
+    @ViewBuilder private func blockMetrics(_ block: WorkoutBlock) -> some View {
         let hrEmphasis = block.kind == .warmup || block.kind == .cooldown
         VStack(spacing: RW.Space.s3) {
             if block.kind != .rest {
@@ -130,22 +130,22 @@ struct TreinoView: View {
                     Spacer()
                     VStack(alignment: .trailing) {
                         Text("Bloco").metricLabel()
-                        Text(TreinoFormat.clock(model.blockSeconds)).metricLG()
+                        Text(WorkoutFormat.clock(model.blockSeconds)).metricLG()
                     }
                 }
                 .rwCard()
                 .accessibilityElement(children: .combine)
             }
-            let hr = TreinoMetricTile(label: "FC", value: model.effectiveHeartRate.map(String.init), unit: "bpm",
+            let hr = WorkoutMetricTile(label: "FC", value: model.effectiveHeartRate.map(String.init), unit: "bpm",
                                       footnote: model.watch == .lost ? "Watch desconectado" : nil) {
-                TreinoHRZoneBar(zone: model.effectiveZone, dimmed: model.watch == .lost, tall: hrEmphasis)
+                WorkoutHRZoneBar(zone: model.effectiveZone, dimmed: model.watch == .lost, tall: hrEmphasis)
                     .padding(.top, RW.Space.s1)
             }
             if block.kind == .rest || hrEmphasis {
                 hr
             } else {
                 HStack(alignment: .top, spacing: RW.Space.s3) {
-                    TreinoMetricTile(label: "Stroke rate", value: model.strokeRate.map(String.init), unit: "spm",
+                    WorkoutMetricTile(label: "Stroke rate", value: model.strokeRate.map(String.init), unit: "spm",
                                      footnote: model.strokeTarget.map { "alvo \($0.lowerBound)–\($0.upperBound)" })
                     hr
                 }
@@ -153,31 +153,31 @@ struct TreinoView: View {
         }
     }
 
-    // MARK: Treino livre
+    // MARK: Free Workout
     private var freeContent: some View {
         VStack(spacing: RW.Space.s4) {
             VStack(spacing: RW.Space.s2) {
                 Text("Pace /500 m").metricLabel()
-                Text(TreinoFormat.pace(model.pace)).metricHero()
+                Text(WorkoutFormat.pace(model.pace)).metricHero()
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             .padding(.top, RW.Space.s2)
             .accessibilityElement(children: .combine)
             HStack(alignment: .top, spacing: RW.Space.s3) {
-                TreinoMetricTile(label: "Distância", value: model.distance.map(String.init), unit: "m")
-                TreinoMetricTile(label: "Tempo", value: TreinoFormat.clock(model.elapsed))
+                WorkoutMetricTile(label: "Distância", value: model.distance.map(String.init), unit: "m")
+                WorkoutMetricTile(label: "Tempo", value: WorkoutFormat.clock(model.elapsed))
             }
             HStack(alignment: .top, spacing: RW.Space.s3) {
-                TreinoMetricTile(label: "Stroke rate", value: model.strokeRate.map(String.init), unit: "spm")
-                TreinoMetricTile(label: "FC", value: model.effectiveHeartRate.map(String.init), unit: "bpm") {
-                    TreinoHRZoneBar(zone: model.effectiveZone, dimmed: model.watch == .lost).padding(.top, RW.Space.s1)
+                WorkoutMetricTile(label: "Stroke rate", value: model.strokeRate.map(String.init), unit: "spm")
+                WorkoutMetricTile(label: "FC", value: model.effectiveHeartRate.map(String.init), unit: "bpm") {
+                    WorkoutHRZoneBar(zone: model.effectiveZone, dimmed: model.watch == .lost).padding(.top, RW.Space.s1)
                 }
             }
         }
     }
 
-    // MARK: Controles
+    // MARK: Controls
     @ViewBuilder private var controls: some View {
         if model.phase != .manualPause {
             HStack(spacing: RW.Space.s3) {
@@ -220,7 +220,7 @@ struct TreinoView: View {
     }
 }
 
-/// "Encerrar": pressão longa de 1 s (VoiceOver: ação direta).
+/// "End": 1 s long press (VoiceOver: direct action).
 private struct EndHoldButton: View {
     @Binding var progress: Bool
     let onConfirm: () -> Void
@@ -253,14 +253,14 @@ private struct EndHoldButton: View {
 }
 
 // MARK: Previews
-#Preview("Trabalho · escuro") { TreinoView(model: .work).preferredColorScheme(.dark) }
-#Preview("Trabalho · claro") { TreinoView(model: .work).preferredColorScheme(.light) }
-#Preview("Descanso") { TreinoView(model: .rest).preferredColorScheme(.dark) }
-#Preview("Aquecimento") { TreinoView(model: .warmup).preferredColorScheme(.dark) }
-#Preview("Sem Alvo de pace") { TreinoView(model: .noPaceTarget).preferredColorScheme(.dark) }
-#Preview("Treino livre") { TreinoView(model: .free).preferredColorScheme(.dark) }
-#Preview("Pausa manual") { TreinoView(model: .manualPause).preferredColorScheme(.dark) }
-#Preview("Pausa automática") { TreinoView(model: .autoPause).preferredColorScheme(.dark) }
-#Preview("Remadora desconectada") { TreinoView(model: .rowerLost).preferredColorScheme(.dark) }
-#Preview("Watch desconectado") { TreinoView(model: .watchLost).preferredColorScheme(.dark) }
-#Preview("Dynamic Type XXXL") { TreinoView(model: .work).preferredColorScheme(.dark).dynamicTypeSize(.accessibility3) }
+#Preview("Work · dark") { WorkoutView(model: .work).preferredColorScheme(.dark) }
+#Preview("Work · light") { WorkoutView(model: .work).preferredColorScheme(.light) }
+#Preview("Rest") { WorkoutView(model: .rest).preferredColorScheme(.dark) }
+#Preview("Warmup") { WorkoutView(model: .warmup).preferredColorScheme(.dark) }
+#Preview("No pace Target") { WorkoutView(model: .noPaceTarget).preferredColorScheme(.dark) }
+#Preview("Free Workout") { WorkoutView(model: .free).preferredColorScheme(.dark) }
+#Preview("Manual pause") { WorkoutView(model: .manualPause).preferredColorScheme(.dark) }
+#Preview("Auto-pause") { WorkoutView(model: .autoPause).preferredColorScheme(.dark) }
+#Preview("Rower disconnected") { WorkoutView(model: .rowerLost).preferredColorScheme(.dark) }
+#Preview("Watch disconnected") { WorkoutView(model: .watchLost).preferredColorScheme(.dark) }
+#Preview("Dynamic Type XXXL") { WorkoutView(model: .work).preferredColorScheme(.dark).dynamicTypeSize(.accessibility3) }
