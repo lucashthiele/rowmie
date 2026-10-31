@@ -66,7 +66,9 @@ struct RootView: View {
                 }
             }
         }
-        .task {
+        .task(id: cloud.mode == .connecting) {
+            // Wait for sign-in (or the local fallback) to decide which store backs the app.
+            guard cloud.mode != .connecting else { return }
             wireWorkoutFlow()
             // Load the three stores concurrently so the skeletons are shown for one round trip, not three.
             async let plan: Void = store.attach(cloud.store)

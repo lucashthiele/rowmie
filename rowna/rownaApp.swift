@@ -13,17 +13,11 @@ struct rownaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if cloud.mode == .connecting {
-                    ProgressView().controlSize(.large).frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(RW.Palette.bg)
-                } else {
-                    RootView()
-                        .environment(cloud)
-                        .environment(athlete)
-                }
-            }
-            .preferredColorScheme(scheme)
+            // Shown immediately: tabs render skeletons until `CloudSession` is ready and the stores have restored.
+            RootView()
+                .environment(cloud)
+                .environment(athlete)
+                .preferredColorScheme(scheme)
             .task { await cloud.bootstrap() }
         }
     }
