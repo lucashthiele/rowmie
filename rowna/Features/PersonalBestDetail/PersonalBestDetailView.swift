@@ -1,66 +1,66 @@
 import SwiftUI
 
-// MARK: Modelos locais
+// MARK: Local models
 
-struct DetalheRecordeMarca: Identifiable, Hashable {
+struct PersonalBestDetailMark: Identifiable, Hashable {
     let id = UUID()
-    let valor: String        // "1:48,2" ou "7.912 m"
-    let data: Date
-    let treinoOrigem: String
+    let value: String        // "1:48,2" ou "7.912 m"
+    let date: Date
+    let sourceWorkout: String
 }
 
-enum DetalheRecordeEstado {
-    case comHistorico(atual: DetalheRecordeMarca, anteriores: [DetalheRecordeMarca])
-    case semAnteriores(atual: DetalheRecordeMarca)
-    case naoRegistrado
+enum PersonalBestDetailState {
+    case withHistory(current: PersonalBestDetailMark, previous: [PersonalBestDetailMark])
+    case noPrevious(current: PersonalBestDetailMark)
+    case notRecorded
 }
 
 // MARK: View
 
-struct DetalheRecordeView: View {
-    let titulo: String       // "2000 m"
-    var estado: DetalheRecordeEstado
-    var onAbrirTreino: (DetalheRecordeMarca) -> Void = { _ in }
+struct PersonalBestDetailView: View {
+    let title: String       // "2000 m"
+    var state: PersonalBestDetailState
+    var onOpenWorkout: (PersonalBestDetailMark) -> Void = { _ in }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: RW.Space.s6) {
-                switch estado {
-                case .comHistorico(let atual, let anteriores):
-                    hero(atual)
-                    linhaDoTempo(atual: atual, anteriores: anteriores)
-                case .semAnteriores(let atual):
-                    hero(atual)
-                    DetalheRecordeAviso(icon: "clock.arrow.circlepath",
-                                        texto: "Ainda não há marcas anteriores. Quando você bater este Recorde pessoal, a marca atual entra na linha do tempo.")
-                case .naoRegistrado:
-                    vazio
+                switch state {
+                case .withHistory(let current, let previous):
+                    hero(current)
+                    timeline(current: current, previous: previous)
+                case .noPrevious(let current):
+                    hero(current)
+                    PersonalBestDetailNotice(icon: "clock.arrow.circlepath",
+                                        text: "Ainda não há marcas anteriores. Quando você bater este Recorde pessoal, a marca atual entra na linha do tempo.")
+                case .notRecorded:
+                    emptyState
                 }
             }
             .padding(.horizontal, RW.Space.s4)
             .padding(.vertical, RW.Space.s4)
         }
         .background(RW.Palette.bg)
-        .navigationTitle(titulo)
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func hero(_ m: DetalheRecordeMarca) -> some View {
+    private func hero(_ m: PersonalBestDetailMark) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
             Text("Melhor marca").metricLabel()
-            Text(m.valor)
+            Text(m.value)
                 .metricXL()
                 .foregroundStyle(RW.Palette.ink)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
-            Text(m.data.formatted(.dateTime.day().month(.wide).year()))
+            Text(m.date.formatted(.dateTime.day().month(.wide).year()))
                 .font(.subheadline)
                 .foregroundStyle(RW.Palette.ink2)
-            Button { onAbrirTreino(m) } label: {
+            Button { onOpenWorkout(m) } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: RW.Space.s1) {
                         Text("Treino de origem").font(.footnote).foregroundStyle(RW.Palette.ink2)
-                        Text(m.treinoOrigem).font(.headline).foregroundStyle(RW.Palette.ink)
+                        Text(m.sourceWorkout).font(.headline).foregroundStyle(RW.Palette.ink)
                     }
                     Spacer()
                     Image(systemName: "chevron.right").foregroundStyle(RW.Palette.ink3)
@@ -77,15 +77,15 @@ struct DetalheRecordeView: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func linhaDoTempo(atual: DetalheRecordeMarca, anteriores: [DetalheRecordeMarca]) -> some View {
+    private func timeline(current: PersonalBestDetailMark, previous: [PersonalBestDetailMark]) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
             Text("Linha do tempo").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                let todas = [atual] + anteriores
-                ForEach(Array(todas.enumerated()), id: \.element.id) { i, m in
-                    DetalheRecordeLinha(marca: m, atual: i == 0, ultima: i == todas.count - 1) {
-                        onAbrirTreino(m)
+                let all = [current] + previous
+                ForEach(Array(all.enumerated()), id: \.element.id) { i, m in
+                    PersonalBestDetailRow(mark: m, isCurrent: i == 0, isLast: i == all.count - 1) {
+                        onOpenWorkout(m)
                     }
                 }
             }
@@ -93,7 +93,7 @@ struct DetalheRecordeView: View {
         }
     }
 
-    private var vazio: some View {
+    private var emptyState: some View {
         VStack(spacing: RW.Space.s3) {
             Text("—").metricXL().foregroundStyle(RW.Palette.ink3)
                 .accessibilityLabel("Sem marca registrada")
@@ -101,7 +101,7 @@ struct DetalheRecordeView: View {
                 .accessibilityHidden(true)
             Text("Recorde ainda não registrado")
                 .font(.headline).foregroundStyle(RW.Palette.ink)
-            Text("Complete um Treino de \(titulo) e sua melhor marca aparece aqui.")
+            Text("Complete um Treino de \(title) e sua melhor marca aparece aqui.")
                 .font(.subheadline).foregroundStyle(RW.Palette.ink2)
                 .multilineTextAlignment(.center)
         }
@@ -113,60 +113,60 @@ struct DetalheRecordeView: View {
 
 // MARK: Sub-views
 
-private struct DetalheRecordeLinha: View {
-    let marca: DetalheRecordeMarca
-    let atual: Bool
-    let ultima: Bool
-    let acao: () -> Void
+private struct PersonalBestDetailRow: View {
+    let mark: PersonalBestDetailMark
+    let isCurrent: Bool
+    let isLast: Bool
+    let action: () -> Void
 
     var body: some View {
-        Button(action: acao) {
+        Button(action: action) {
             HStack(alignment: .top, spacing: RW.Space.s3) {
                 VStack(spacing: 0) {
                     Circle()
-                        .fill(atual ? RW.Palette.accent : RW.Palette.ink3)
+                        .fill(isCurrent ? RW.Palette.accent : RW.Palette.ink3)
                         .frame(width: 12, height: 12)
                         .padding(.top, RW.Space.s1)
-                    if !ultima {
+                    if !isLast {
                         Rectangle().fill(RW.Palette.separator).frame(width: 2).frame(maxHeight: .infinity)
                     }
                 }
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: RW.Space.s1) {
                     HStack {
-                        Text(marca.valor).metricMD()
-                            .foregroundStyle(atual ? RW.Palette.accent : RW.Palette.ink)
-                        if atual {
+                        Text(mark.value).metricMD()
+                            .foregroundStyle(isCurrent ? RW.Palette.accent : RW.Palette.ink)
+                        if isCurrent {
                             Text("Atual").font(.caption.weight(.semibold))
                                 .foregroundStyle(RW.Palette.onAccent)
                                 .padding(.horizontal, RW.Space.s2).padding(.vertical, 2)
                                 .background(RW.Palette.accent, in: .capsule)
                         }
                     }
-                    Text(marca.data.formatted(.dateTime.day().month(.abbreviated).year()))
+                    Text(mark.date.formatted(.dateTime.day().month(.abbreviated).year()))
                         .font(.footnote).foregroundStyle(RW.Palette.ink2)
-                    Text(marca.treinoOrigem).font(.footnote).foregroundStyle(RW.Palette.ink2)
+                    Text(mark.sourceWorkout).font(.footnote).foregroundStyle(RW.Palette.ink2)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.bottom, ultima ? 0 : RW.Space.s4)
+            .padding(.bottom, isLast ? 0 : RW.Space.s4)
             .frame(minHeight: RW.Size.tap)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(atual ? "Marca atual" : "Marca anterior"): \(marca.valor), \(marca.data.formatted(date: .long, time: .omitted)), \(marca.treinoOrigem)")
+        .accessibilityLabel("\(isCurrent ? "Marca atual" : "Marca anterior"): \(mark.value), \(mark.date.formatted(date: .long, time: .omitted)), \(mark.sourceWorkout)")
         .accessibilityHint("Abre o Treino de origem")
     }
 }
 
-private struct DetalheRecordeAviso: View {
+private struct PersonalBestDetailNotice: View {
     let icon: String
-    let texto: String
+    let text: String
     var body: some View {
         HStack(alignment: .top, spacing: RW.Space.s3) {
             Image(systemName: icon).foregroundStyle(RW.Palette.info).accessibilityHidden(true)
-            Text(texto).font(.subheadline).foregroundStyle(RW.Palette.ink)
+            Text(text).font(.subheadline).foregroundStyle(RW.Palette.ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(RW.Space.s4)
@@ -175,38 +175,38 @@ private struct DetalheRecordeAviso: View {
     }
 }
 
-// MARK: Mock e prévias
+// MARK: Mock and previews
 
-enum DetalheRecordeMock {
-    private static func d(_ dias: Int) -> Date { Calendar.current.date(byAdding: .day, value: -dias, to: .now)! }
-    static let atual = DetalheRecordeMarca(valor: "7:12,4", data: d(9), treinoOrigem: "Intervalado 8×500 m")
-    static let anteriores = [
-        DetalheRecordeMarca(valor: "7:21,0", data: d(75), treinoOrigem: "Teste de 2000 m"),
-        DetalheRecordeMarca(valor: "7:34,8", data: d(160), treinoOrigem: "Limiar 3×10 min"),
-        DetalheRecordeMarca(valor: "7:49,1", data: d(300), treinoOrigem: "Treino livre"),
+enum PersonalBestDetailMock {
+    private static func d(_ days: Int) -> Date { Calendar.current.date(byAdding: .day, value: -days, to: .now)! }
+    static let current = PersonalBestDetailMark(value: "7:12,4", date: d(9), sourceWorkout: "Intervalado 8×500 m")
+    static let previous = [
+        PersonalBestDetailMark(value: "7:21,0", date: d(75), sourceWorkout: "Teste de 2000 m"),
+        PersonalBestDetailMark(value: "7:34,8", date: d(160), sourceWorkout: "Limiar 3×10 min"),
+        PersonalBestDetailMark(value: "7:49,1", date: d(300), sourceWorkout: "Treino livre"),
     ]
 }
 
-#Preview("Escuro") {
+#Preview("Dark") {
     NavigationStack {
-        DetalheRecordeView(titulo: "2000 m",
-                           estado: .comHistorico(atual: DetalheRecordeMock.atual, anteriores: DetalheRecordeMock.anteriores))
+        PersonalBestDetailView(title: "2000 m",
+                           state: .withHistory(current: PersonalBestDetailMock.current, previous: PersonalBestDetailMock.previous))
     }.preferredColorScheme(.dark)
 }
 
-#Preview("Claro") {
+#Preview("Light") {
     NavigationStack {
-        DetalheRecordeView(titulo: "2000 m",
-                           estado: .comHistorico(atual: DetalheRecordeMock.atual, anteriores: DetalheRecordeMock.anteriores))
+        PersonalBestDetailView(title: "2000 m",
+                           state: .withHistory(current: PersonalBestDetailMock.current, previous: PersonalBestDetailMock.previous))
     }.preferredColorScheme(.light)
 }
 
-#Preview("Sem anteriores") {
-    NavigationStack { DetalheRecordeView(titulo: "500 m", estado: .semAnteriores(atual: DetalheRecordeMock.atual)) }
+#Preview("No previous") {
+    NavigationStack { PersonalBestDetailView(title: "500 m", state: .noPrevious(current: PersonalBestDetailMock.current)) }
         .preferredColorScheme(.dark)
 }
 
-#Preview("Não registrado, acessibilidade") {
-    NavigationStack { DetalheRecordeView(titulo: "5000 m", estado: .naoRegistrado) }
+#Preview("Not recorded, accessibility") {
+    NavigationStack { PersonalBestDetailView(title: "5000 m", state: .notRecorded) }
         .preferredColorScheme(.dark).dynamicTypeSize(.accessibility3)
 }

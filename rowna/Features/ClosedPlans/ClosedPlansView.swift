@@ -1,24 +1,24 @@
 import SwiftUI
 
-/// Tela 14 — lista de Planos encerrados. Presumir `NavigationStack` no pai.
-struct PlanosEncerradosView: View {
-    var state: PlanosEncerradosState = .ready(PlanosEncerradosMock.planos)
+/// Screen 14 — list of closed Plans. Assumes a `NavigationStack` in the parent.
+struct ClosedPlansView: View {
+    var state: ClosedPlansState = .ready(ClosedPlansMock.plans)
     var onRetry: () -> Void = {}
 
     var body: some View {
         Group {
             switch state {
-            case .loading: PlanosEncerradosLoading()
+            case .loading: ClosedPlansLoading()
             case .error:
-                PlanosEncerradosMessage(icon: "exclamationmark.triangle", title: "Não foi possível carregar",
+                ClosedPlansMessage(icon: "exclamationmark.triangle", title: "Não foi possível carregar",
                                         message: "Tente novamente em instantes.", retryTitle: "Tentar de novo", onRetry: onRetry)
-            case .ready(let planos):
-                if planos.isEmpty {
-                    PlanosEncerradosMessage(icon: "archivebox", title: "Nenhum Plano encerrado",
+            case .ready(let plans):
+                if plans.isEmpty {
+                    ClosedPlansMessage(icon: "archivebox", title: "Nenhum Plano encerrado",
                                             message: "Planos concluídos ou encerrados aparecerão aqui.")
                 } else {
-                    List(planos) { plano in
-                        NavigationLink { PlanosEncerradosDetalheView(plano: plano) } label: { PlanosEncerradosRow(plano: plano) }
+                    List(plans) { plan in
+                        NavigationLink { ClosedPlansDetailView(plan: plan) } label: { ClosedPlansRow(plan: plan) }
                             .listRowBackground(RW.Palette.surface)
                     }
                     .listStyle(.insetGrouped)
@@ -32,82 +32,82 @@ struct PlanosEncerradosView: View {
     }
 }
 
-struct PlanosEncerradosRow: View {
-    let plano: PlanosEncerradosPlano
+struct ClosedPlansRow: View {
+    let plan: ClosedPlansPlan
 
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(plano.name).font(.headline).foregroundStyle(RW.Palette.ink)
+                Text(plan.name).font(.headline).foregroundStyle(RW.Palette.ink)
                 Spacer(minLength: RW.Space.s2)
-                PlanosEncerradosMotivoBadge(motivo: plano.motivo)
+                ClosedPlansReasonBadge(reason: plan.reason)
             }
-            Text(PlanosEncerradosFormat.period(plano.start, plano.end))
+            Text(ClosedPlansFormat.period(plan.start, plan.end))
                 .font(.footnote).foregroundStyle(RW.Palette.ink2)
             HStack(spacing: RW.Space.s2) {
                 Text("Aderência").metricLabel()
-                Text("\(plano.percent)%").metricMD().foregroundStyle(RW.Palette.ink)
+                Text("\(plan.percent)%").metricMD().foregroundStyle(RW.Palette.ink)
             }
         }
         .padding(.vertical, RW.Space.s1)
         .frame(minHeight: RW.Size.tap, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(plano.name), \(PlanosEncerradosFormat.period(plano.start, plano.end)), \(plano.motivo.label), Aderência \(plano.percent) por cento")
+        .accessibilityLabel("\(plan.name), \(ClosedPlansFormat.period(plan.start, plan.end)), \(plan.reason.label), Aderência \(plan.percent) por cento")
         .accessibilityHint("Abre o detalhe do Plano")
     }
 }
 
-struct PlanosEncerradosMotivoBadge: View {
-    let motivo: PlanosEncerradosMotivo
+struct ClosedPlansReasonBadge: View {
+    let reason: ClosedPlansReason
     var body: some View {
-        Label(motivo.label, systemImage: motivo.symbol)
+        Label(reason.label, systemImage: reason.symbol)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(motivo.fg)
+            .foregroundStyle(reason.fg)
             .padding(.horizontal, 10).frame(minHeight: 24)
-            .background(motivo.bg, in: Capsule())
+            .background(reason.bg, in: Capsule())
     }
 }
 
-/// Detalhe somente leitura: semanas, Sessões e status. Sem ação de reativar na v1.
-struct PlanosEncerradosDetalheView: View {
-    let plano: PlanosEncerradosPlano
+/// Read-only detail: weeks, Sessions and status. No reactivate action in v1.
+struct ClosedPlansDetailView: View {
+    let plan: ClosedPlansPlan
 
     var body: some View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: RW.Space.s2) {
                     Text("Aderência final").metricLabel()
-                    Text("\(plano.percent)%").metricXL().foregroundStyle(RW.Palette.ink)
+                    Text("\(plan.percent)%").metricXL().foregroundStyle(RW.Palette.ink)
                     HStack {
-                        PlanosEncerradosMotivoBadge(motivo: plano.motivo)
-                        Text(PlanosEncerradosFormat.period(plano.start, plano.end))
+                        ClosedPlansReasonBadge(reason: plan.reason)
+                        Text(ClosedPlansFormat.period(plan.start, plan.end))
                             .font(.footnote).foregroundStyle(RW.Palette.ink2)
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Aderência final \(plano.percent) por cento, \(plano.motivo.label), \(PlanosEncerradosFormat.period(plano.start, plano.end))")
+                .accessibilityLabel("Aderência final \(plan.percent) por cento, \(plan.reason.label), \(ClosedPlansFormat.period(plan.start, plan.end))")
                 .listRowBackground(RW.Palette.surface)
             }
-            ForEach(plano.semanas) { semana in
-                Section(semana.title) {
-                    ForEach(semana.sessoes) { s in
+            ForEach(plan.weeks) { week in
+                Section(week.title) {
+                    ForEach(week.sessions) { s in
                         HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: RW.Space.s1) {
                                 Text(s.name).font(.body).foregroundStyle(RW.Palette.ink)
-                                Text(PlanosEncerradosFormat.day.string(from: s.date))
+                                Text(ClosedPlansFormat.day.string(from: s.date))
                                     .font(.footnote).foregroundStyle(RW.Palette.ink2)
                             }
                             Spacer(minLength: RW.Space.s2)
                             Label(s.status.label, systemImage: s.status.symbol)
                                 .font(.footnote.weight(.semibold))
-                                .strikethrough(s.status == .pulada)
+                                .strikethrough(s.status == .skipped)
                                 .foregroundStyle(s.status.fg)
                                 .padding(.horizontal, 10).frame(minHeight: 24)
                                 .background(s.status.bg, in: Capsule())
                         }
                         .frame(minHeight: RW.Size.tap)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(s.name), \(PlanosEncerradosFormat.day.string(from: s.date)), \(s.status.label)")
+                        .accessibilityLabel("\(s.name), \(ClosedPlansFormat.day.string(from: s.date)), \(s.status.label)")
                         .listRowBackground(RW.Palette.surface)
                     }
                 }
@@ -116,12 +116,12 @@ struct PlanosEncerradosDetalheView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(RW.Palette.bg)
-        .navigationTitle(plano.name)
+        .navigationTitle(plan.name)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
-struct PlanosEncerradosLoading: View {
+struct ClosedPlansLoading: View {
     var body: some View {
         VStack(spacing: RW.Space.s3) {
             ProgressView()
@@ -132,7 +132,7 @@ struct PlanosEncerradosLoading: View {
     }
 }
 
-struct PlanosEncerradosMessage: View {
+struct ClosedPlansMessage: View {
     let icon: String, title: String, message: String
     var retryTitle: String? = nil
     var onRetry: () -> Void = {}
@@ -152,19 +152,19 @@ struct PlanosEncerradosMessage: View {
     }
 }
 
-#Preview("Escuro") {
-    NavigationStack { PlanosEncerradosView() }.preferredColorScheme(.dark)
+#Preview("Dark") {
+    NavigationStack { ClosedPlansView() }.preferredColorScheme(.dark)
 }
-#Preview("Claro") {
-    NavigationStack { PlanosEncerradosView() }.preferredColorScheme(.light)
+#Preview("Light") {
+    NavigationStack { ClosedPlansView() }.preferredColorScheme(.light)
 }
-#Preview("Vazio") {
-    NavigationStack { PlanosEncerradosView(state: .ready([])) }.preferredColorScheme(.dark)
+#Preview("Empty") {
+    NavigationStack { ClosedPlansView(state: .ready([])) }.preferredColorScheme(.dark)
 }
-#Preview("Erro") {
-    NavigationStack { PlanosEncerradosView(state: .error) }.preferredColorScheme(.dark)
+#Preview("Error") {
+    NavigationStack { ClosedPlansView(state: .error) }.preferredColorScheme(.dark)
 }
-#Preview("Detalhe") {
-    NavigationStack { PlanosEncerradosDetalheView(plano: PlanosEncerradosMock.planos[1]) }
+#Preview("Detail") {
+    NavigationStack { ClosedPlansDetailView(plan: ClosedPlansMock.plans[1]) }
         .preferredColorScheme(.dark).dynamicTypeSize(.accessibility2)
 }
