@@ -1,19 +1,19 @@
 import SwiftUI
 
-struct HistoricoTreinosView: View {
-    var state: HistoricoTreinosState = .ready(HistoricoTreinosMock.items)
-    var onSelect: (HistoricoTreinosItem) -> Void = { _ in }
+struct WorkoutHistoryView: View {
+    var state: WorkoutHistoryState = .ready(WorkoutHistoryMock.items)
+    var onSelect: (WorkoutHistoryItem) -> Void = { _ in }
 
-    @State private var filter: HistoricoTreinosFilter = .todos
+    @State private var filter: WorkoutHistoryFilter = .all
 
     var body: some View {
         Group {
             switch state {
             case .loading:
-                HistoricoTreinosLoading()
+                WorkoutHistoryLoading()
             case .ready(let all):
                 if all.isEmpty {
-                    HistoricoTreinosEmpty(
+                    WorkoutHistoryEmpty(
                         icon: "figure.rower",
                         title: "Nenhum Treino ainda",
                         message: "Seus Treinos concluídos, inclusive os Treinos livres, aparecerão aqui.")
@@ -27,19 +27,19 @@ struct HistoricoTreinosView: View {
         .navigationBarTitleDisplayMode(.large)
     }
 
-    private func content(_ all: [HistoricoTreinosItem]) -> some View {
+    private func content(_ all: [WorkoutHistoryItem]) -> some View {
         let filtered = all.filter {
             switch filter {
-            case .todos: true
-            case .sessao: !$0.isFree
-            case .livre: $0.isFree
+            case .all: true
+            case .session: !$0.isFree
+            case .free: $0.isFree
             }
         }
-        let months = HistoricoTreinosFormat.months(from: filtered)
+        let months = WorkoutHistoryFormat.months(from: filtered)
         return List {
             Section {
                 Picker("Filtro", selection: $filter) {
-                    ForEach(HistoricoTreinosFilter.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(WorkoutHistoryFilter.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
@@ -47,9 +47,9 @@ struct HistoricoTreinosView: View {
             }
             if filtered.isEmpty {
                 Section {
-                    HistoricoTreinosEmpty(
-                        icon: filter == .livre ? "infinity" : "calendar",
-                        title: filter == .livre ? "Nenhum Treino livre" : "Nenhum Treino de Sessão",
+                    WorkoutHistoryEmpty(
+                        icon: filter == .free ? "infinity" : "calendar",
+                        title: filter == .free ? "Nenhum Treino livre" : "Nenhum Treino de Sessão",
                         message: "Mude o filtro para ver os outros Treinos.")
                     .listRowBackground(Color.clear)
                 }
@@ -57,7 +57,7 @@ struct HistoricoTreinosView: View {
             ForEach(months) { month in
                 Section(month.title) {
                     ForEach(month.items) { item in
-                        Button { onSelect(item) } label: { HistoricoTreinosRow(item: item) }
+                        Button { onSelect(item) } label: { WorkoutHistoryRow(item: item) }
                             .buttonStyle(.plain)
                             .listRowBackground(RW.Palette.surface)
                     }
@@ -69,16 +69,16 @@ struct HistoricoTreinosView: View {
     }
 }
 
-struct HistoricoTreinosRow: View {
-    let item: HistoricoTreinosItem
+struct WorkoutHistoryRow: View {
+    let item: WorkoutHistoryItem
 
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(HistoricoTreinosFormat.dayFormatter.string(from: item.date))
+                Text(WorkoutHistoryFormat.dayFormatter.string(from: item.date))
                     .font(.footnote).foregroundStyle(RW.Palette.ink2)
                 Spacer(minLength: RW.Space.s2)
-                HistoricoTreinosBadge(status: item.status)
+                WorkoutHistoryBadge(status: item.status)
             }
             if item.isFree {
                 Label("Treino livre", systemImage: "infinity")
@@ -87,9 +87,9 @@ struct HistoricoTreinosRow: View {
                 Text(item.sessionName ?? "").font(.headline).foregroundStyle(RW.Palette.ink)
             }
             HStack(spacing: RW.Space.s4) {
-                metric(HistoricoTreinosFormat.distance(item.distanceMeters))
-                metric(HistoricoTreinosFormat.duration(item.durationSeconds))
-                metric(HistoricoTreinosFormat.pace(item.paceSeconds))
+                metric(WorkoutHistoryFormat.distance(item.distanceMeters))
+                metric(WorkoutHistoryFormat.duration(item.durationSeconds))
+                metric(WorkoutHistoryFormat.pace(item.paceSeconds))
             }
         }
         .padding(.vertical, RW.Space.s1)
@@ -108,19 +108,19 @@ struct HistoricoTreinosRow: View {
     private var a11y: String {
         let name = item.sessionName ?? "Treino livre"
         let secs = item.durationSeconds
-        return "\(HistoricoTreinosFormat.dayFormatter.string(from: item.date)), \(name), \(item.status.label), "
+        return "\(WorkoutHistoryFormat.dayFormatter.string(from: item.date)), \(name), \(item.status.label), "
             + "\(item.distanceMeters) metros, \(secs / 60) minutos e \(secs % 60) segundos, "
             + "pace médio \(item.paceSeconds / 60) minutos e \(item.paceSeconds % 60) segundos por 500 metros"
     }
 }
 
-struct HistoricoTreinosBadge: View {
-    let status: HistoricoTreinosStatus
+struct WorkoutHistoryBadge: View {
+    let status: WorkoutHistoryStatus
 
     var body: some View {
         Label(status.label, systemImage: status.symbol)
             .font(.footnote.weight(.semibold))
-            .strikethrough(status == .pulada)
+            .strikethrough(status == .skipped)
             .foregroundStyle(status.fg)
             .padding(.horizontal, 10)
             .frame(minHeight: 24)
@@ -128,22 +128,22 @@ struct HistoricoTreinosBadge: View {
     }
 }
 
-extension HistoricoTreinosStatus {
+extension WorkoutHistoryStatus {
     var label: String {
-        switch self { case .realizada: "Realizada"; case .parcial: "Parcial"; case .pulada: "Pulada" }
+        switch self { case .completed: "Realizada"; case .partial: "Parcial"; case .skipped: "Pulada" }
     }
     var symbol: String {
-        switch self { case .realizada: "checkmark"; case .parcial: "circle.lefthalf.filled"; case .pulada: "minus" }
+        switch self { case .completed: "checkmark"; case .partial: "circle.lefthalf.filled"; case .skipped: "minus" }
     }
     var fg: Color {
-        switch self { case .realizada: RW.Palette.positive; case .parcial: RW.Palette.caution; case .pulada: RW.Palette.ink3 }
+        switch self { case .completed: RW.Palette.positive; case .partial: RW.Palette.caution; case .skipped: RW.Palette.ink3 }
     }
     var bg: Color {
-        switch self { case .realizada: RW.Palette.positiveSoft; case .parcial: RW.Palette.cautionSoft; case .pulada: RW.Palette.surface2 }
+        switch self { case .completed: RW.Palette.positiveSoft; case .partial: RW.Palette.cautionSoft; case .skipped: RW.Palette.surface2 }
     }
 }
 
-struct HistoricoTreinosEmpty: View {
+struct WorkoutHistoryEmpty: View {
     let icon: String, title: String, message: String
 
     var body: some View {
@@ -159,7 +159,7 @@ struct HistoricoTreinosEmpty: View {
     }
 }
 
-struct HistoricoTreinosLoading: View {
+struct WorkoutHistoryLoading: View {
     var body: some View {
         VStack(spacing: RW.Space.s3) {
             ProgressView()
@@ -170,16 +170,16 @@ struct HistoricoTreinosLoading: View {
     }
 }
 
-#Preview("Escuro") {
-    NavigationStack { HistoricoTreinosView() }.preferredColorScheme(.dark)
+#Preview("Dark") {
+    NavigationStack { WorkoutHistoryView() }.preferredColorScheme(.dark)
 }
-#Preview("Claro") {
-    NavigationStack { HistoricoTreinosView() }.preferredColorScheme(.light)
+#Preview("Light") {
+    NavigationStack { WorkoutHistoryView() }.preferredColorScheme(.light)
 }
-#Preview("Vazio") {
-    NavigationStack { HistoricoTreinosView(state: .ready([])) }.preferredColorScheme(.dark)
+#Preview("Empty") {
+    NavigationStack { WorkoutHistoryView(state: .ready([])) }.preferredColorScheme(.dark)
 }
-#Preview("Carregando · texto grande") {
-    NavigationStack { HistoricoTreinosView(state: .loading) }
+#Preview("Loading · large text") {
+    NavigationStack { WorkoutHistoryView(state: .loading) }
         .preferredColorScheme(.dark).dynamicTypeSize(.accessibility3)
 }
