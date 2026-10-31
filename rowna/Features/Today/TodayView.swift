@@ -10,6 +10,8 @@ struct TodayView: View {
     var onOpenWorkout: () -> Void = {}
     var onCreatePlan: () -> Void = {}
     var onResumeInterrupted: (InterruptedWorkoutInfo) -> Void = { _ in }
+    /// Called when the user ends the interrupted Workout from the banner (after it is saved).
+    var onEndInterrupted: () -> Void = {}
     @State private var interruptedModel: InterruptedWorkoutViewModel?
 
     init(content: TodayContent = TodayMock.pending,
@@ -18,9 +20,11 @@ struct TodayView: View {
          onOpenSession: @escaping () -> Void = {},
          onOpenWorkout: @escaping () -> Void = {},
          onCreatePlan: @escaping () -> Void = {},
-         onResumeInterrupted: @escaping (InterruptedWorkoutInfo) -> Void = { _ in }) {
+         onResumeInterrupted: @escaping (InterruptedWorkoutInfo) -> Void = { _ in },
+         onEndInterrupted: @escaping () -> Void = {}) {
         self.content = content
         self.onResumeInterrupted = onResumeInterrupted
+        self.onEndInterrupted = onEndInterrupted
         self.onStartWorkout = onStartWorkout
         self.onFreeWorkout = onFreeWorkout
         self.onOpenSession = onOpenSession
@@ -49,7 +53,7 @@ struct TodayView: View {
         }
         .background(RW.Palette.bg.ignoresSafeArea())
         .animation(.default, value: interruptedModel?.phase)
-        .task { setUpInterruptedBanner() }
+        .task(id: content.interrupted) { setUpInterruptedBanner() }
     }
 
     private func setUpInterruptedBanner() {
@@ -63,6 +67,7 @@ struct TodayView: View {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(1200))  // let "Treino encerrado" show
                 hideInterrupted()
+                onEndInterrupted()
             }
         }
         interruptedModel = vm

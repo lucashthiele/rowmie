@@ -94,6 +94,13 @@ final class WorkoutViewModel {
     /// Called when the user confirms ending the Workout (closes the fullScreenCover).
     var onEnd: () -> Void = {}
 
+    // Recording (see WorkoutRecords/)
+    var samples: [WorkoutRecordSample] = []
+    var startedAt = Date()
+    var sessionID: UUID?
+    /// Called after every captured sample so the Workout can be checkpointed.
+    var onCheckpoint: (WorkoutViewModel) -> Void = { _ in }
+
     init(sessionName: String? = "Intervalado 4×1000 m", blocks: [WorkoutBlock] = WorkoutViewModel.mockBlocks,
          currentIndex: Int = 3, repetition: (Int, Int)? = (2, 4), elapsed: Double = 1122,
          pace: Double? = 127.3, target: WorkoutPaceTarget? = .init(fast: 126, slow: 128),

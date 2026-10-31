@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: Local models
 
 struct PersonalBestDetailMark: Identifiable, Hashable {
-    let id = UUID()
+    var id = UUID()
     let value: String        // "1:48,2" ou "7.912 m"
     let date: Date
     let sourceWorkout: String

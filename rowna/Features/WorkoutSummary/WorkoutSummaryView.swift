@@ -33,7 +33,7 @@ struct WorkoutSummaryView: View {
                     if let time = data.testTime { testCard(time) }
                     if data.showsTargets { chart }
                     if !data.blocks.isEmpty { blocksList }
-                    zones
+                    if !data.zones.isEmpty { zones }
                     if let r = data.personalBest { personalBest(r) }
                 }
                 .padding(.horizontal, RW.Space.s4)
