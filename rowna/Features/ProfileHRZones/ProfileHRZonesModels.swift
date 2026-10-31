@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Source of a profile value.
-enum ProfileHRZonesSource: Equatable {
+enum ProfileHRZonesSource: String, Codable, Equatable {
     case health, manual, missing
 }
 
@@ -11,7 +11,7 @@ enum ProfileHRZonesHealthStatus: Equatable {
 }
 
 /// How the maximum heart rate is obtained.
-enum ProfileHRZonesMaxMode: String, CaseIterable, Identifiable {
+enum ProfileHRZonesMaxMode: String, Codable, CaseIterable, Identifiable {
     case heartRate, age
     var id: String { rawValue }
     var title: String { self == .heartRate ? "FC máxima" : "Idade" }
@@ -45,7 +45,7 @@ struct ProfileHRZonesZone: Identifiable, Equatable {
 }
 
 /// Editable profile data. nil values = not provided.
-struct ProfileHRZonesProfile: Equatable {
+struct ProfileHRZonesProfile: Codable, Equatable {
     var restingHR: Int?
     var restingSource: ProfileHRZonesSource
     var maxHR: Int?

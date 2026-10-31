@@ -2,14 +2,14 @@ import SwiftUI
 
 /// Root navigation: four tabs, each with its own NavigationStack, plus the shared modal flows.
 struct RootView: View {
-    @Binding var appearance: SettingsAppearance
     @State private var router = AppRouter()
     @State private var store = PlanStore()
     @Environment(CloudSession.self) private var cloud
-    @AppStorage("didFinishOnboarding") private var didFinishOnboarding = false
+    @Environment(AthleteStore.self) private var athlete
 
     var body: some View {
         @Bindable var router = router
+        @Bindable var athlete = athlete
         TabView(selection: $router.tab) {
             Tab("Hoje", systemImage: "figure.rower", value: AppTab.today) {
                 NavigationStack(path: $router.todayPath) {
@@ -27,7 +27,7 @@ struct RootView: View {
             Tab("Plano", systemImage: "calendar", value: AppTab.plan) {
                 NavigationStack(path: $router.planPath) {
                     PlanView(
-                        state: store.planState,
+                        state: athlete.applyingReference(to: store.planState),
                         onEditPlan: { router.push(.planEditor) },
                         onChangeDays: { router.present(.changeDays) },
                         onEndPlan: { store.endPlan() },
@@ -48,21 +48,21 @@ struct RootView: View {
             }
             Tab("Ajustes", systemImage: "gearshape", value: AppTab.settings) {
                 NavigationStack(path: $router.settingsPath) {
-                    SettingsView(appearance: $appearance,
+                    SettingsView(state: athlete.settingsState(), appearance: $athlete.appearance,
                                  onOpen: { open(setting: $0) })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
                 }
             }
         }
         .task { await store.attach(cloud.store) }
+        .task { await athlete.attach(cloud.store) }
         .sheet(item: $router.sheet, onDismiss: { store.clearTransient() }) { sheetContent($0) }
         .environment(store)
         .fullScreenCover(isPresented: $router.showWorkout) {
             WorkoutView(model: router.workout).preferredColorScheme(.dark)
         }
-        .fullScreenCover(isPresented: .init(get: { !didFinishOnboarding }, set: { _ in })) {
+        .fullScreenCover(isPresented: .init(get: { athlete.isLoaded && !athlete.didFinishOnboarding }, set: { _ in })) {
             OnboardingView(onFinish: {
-                didFinishOnboarding = true
                 router.chain { router.present(.createPlanCatalog) }
             })
         }
@@ -103,10 +103,13 @@ struct RootView: View {
 
     @ViewBuilder private func settingsDestination(_ setting: SettingsDestination) -> some View {
         switch setting {
-        case .profileZones: ProfileHRZonesView()
+        case .profileZones:
+            ProfileHRZonesView(
+                state: .ready(health: athlete.profile == nil ? .denied : .authorized, profile: athlete.profileForEditing),
+                onSave: { athlete.saveProfile($0); router.pop() })
         case .rower: RowerView()
-        case .voiceCues: VoiceCuesView()
-        case .calendar: CalendarScheduleView()
+        case .voiceCues: VoiceCuesView(state: athlete.voiceCues, onChange: { athlete.voiceCues = $0 })
+        case .calendar: CalendarScheduleView(state: athlete.calendar.state, onChange: { athlete.setCalendar($0) })
         case .backup, .exportImport: BackupView()
         case .watch: WatchPairingView()
         case .referencePace, .healthPermissions: EmptyView() // handled in `open(setting:)`
@@ -186,7 +189,9 @@ struct RootView: View {
     }
 
     private func referencePaceModel() -> ReferencePaceViewModel {
-        let vm = ReferencePaceViewModel(current: .mock, history: .mock)
+        let athlete = athlete
+        let vm = ReferencePaceViewModel(current: athlete.referencePaceCurrent, history: athlete.referencePaceHistory,
+                                        save: { await athlete.saveReferencePace(time2000: $0) })
         vm.onClose = { router.dismissSheet() }
         vm.onScheduleTest = { router.dismissSheet() }
         return vm
@@ -194,8 +199,8 @@ struct RootView: View {
 }
 
 #Preview("Dark") {
-    RootView(appearance: .constant(.dark)).environment(CloudSession()).preferredColorScheme(.dark)
+    RootView().environment(CloudSession()).environment(AthleteStore()).preferredColorScheme(.dark)
 }
 #Preview("Light") {
-    RootView(appearance: .constant(.light)).environment(CloudSession()).preferredColorScheme(.light)
+    RootView().environment(CloudSession()).environment(AthleteStore()).preferredColorScheme(.light)
 }

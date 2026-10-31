@@ -1,13 +1,13 @@
 import Foundation
 
 /// Periodic summary interval.
-enum VoiceCuesSummaryInterval: Int, CaseIterable, Identifiable, Equatable {
+enum VoiceCuesSummaryInterval: Int, Codable, CaseIterable, Identifiable, Equatable {
     case min5 = 5, min10 = 10, min15 = 15
     var id: Int { rawValue }
     var label: String { "A cada \(rawValue) min" }
 }
 
-struct VoiceCuesState: Equatable {
+struct VoiceCuesState: Codable, Equatable {
     var enabled = true
     var blockChange = true
     var countdown = true

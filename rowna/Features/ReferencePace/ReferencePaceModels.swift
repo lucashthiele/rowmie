@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Source of the current Reference Pace.
-enum ReferencePaceSource: Equatable {
+enum ReferencePaceSource: String, Codable, Equatable {
     case testSession
     case manual
 
@@ -74,7 +74,7 @@ enum ReferencePacePhase: Equatable {
 final class ReferencePaceViewModel {
     private(set) var phase: ReferencePacePhase
     private(set) var current: ReferencePaceCurrent?
-    let history: [ReferencePacePoint]
+    private(set) var history: [ReferencePacePoint]
     let example: ReferencePaceExampleSession
     var manualText = ""
     private(set) var newTime: Double?
@@ -120,7 +120,9 @@ final class ReferencePaceViewModel {
         guard let t = newTime else { return }
         phase = .saving
         if await save(t) {
-            current = ReferencePaceCurrent(time2000: t, date: .now, source: .manual)
+            let now = Date.now
+            current = ReferencePaceCurrent(time2000: t, date: now, source: .manual)
+            history.append(ReferencePacePoint(date: now, paceSeconds: t / 4))
             phase = .showing
         } else {
             phase = .error
