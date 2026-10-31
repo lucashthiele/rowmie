@@ -1,17 +1,21 @@
-//
-//  rownaApp.swift
-//  rowna
-//
-//  Created by Lucas Henrique Thiele on 31/10/26.
-//
-
 import SwiftUI
 
 @main
 struct rownaApp: App {
+    @AppStorage("appearance") private var appearance: SettingsAppearance = .dark
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView(appearance: $appearance)
+                .preferredColorScheme(scheme)
+        }
+    }
+
+    private var scheme: ColorScheme? {
+        switch appearance {
+        case .dark: .dark
+        case .light: .light
+        case .system: nil
         }
     }
 }
