@@ -142,6 +142,7 @@ struct RootView: View {
             ClosedPlansView(state: .ready(store.closedPlans))
         case .planEditor:
             PlanEditorView(
+                viewModel: store.planEditorModel(),
                 onEditSession: { _ in router.present(.sessionEditor) },
                 onSaved: { router.pop() })
         case .settings(let setting):
@@ -194,10 +195,23 @@ struct RootView: View {
             ReferencePaceView(viewModel: referencePaceModel())
         case .createPlanCatalog:
             CreatePlanCatalogView(
+                hasPlanActive: store.plan != nil,
+                paceReferenceSeconds: store.referencePaceSeconds,
+                onCreate: { vm in
+                    guard let template = vm.template else { return }
+                    store.createCatalogPlan(template: template, weekdays: vm.days, date: vm.date,
+                                            referenceSeconds: vm.paceEffective, startsWithTest: vm.startsWithSessionTest)
+                },
                 onClose: { router.dismissSheet() },
                 onFinish: { router.dismissSheet(); router.tab = .plan })
         case .createPlanCustom:
             CreatePlanCustomView(
+                hasPlanActive: store.plan != nil,
+                paceReferenceSeconds: store.referencePaceSeconds,
+                onCreate: { vm in
+                    store.createCustomPlan(name: vm.name, goal: vm.goal, start: vm.start, weeks: vm.weeks,
+                                           referenceSeconds: vm.paceReferenceSeconds, includeTest: vm.testActive)
+                },
                 onClose: { router.dismissSheet() },
                 onFinish: { router.dismissSheet(); router.tab = .plan },
                 onEditSession: { _ in router.chain { router.present(.sessionEditor) } })

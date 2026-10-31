@@ -13,7 +13,7 @@ extension PlanStore {
     static let snapshotRef = DocumentRef(collection: CloudCollection.plan, id: "current")
 
     /// Connects the store to persistence and restores the saved state.
-    /// First launch (nothing saved yet) keeps the in-memory seed and persists it.
+    /// First launch (nothing saved yet) keeps the empty state (no active Plan) and persists it.
     func attach(_ store: any DocumentStore) async {
         persistence = store
         isRestoring = true

@@ -10,10 +10,13 @@ struct CreatePlanCustomView: View {
     var onEditSession: (CreatePlanCustomSession) -> Void = { _ in }
 
     init(hasPlanActive: Bool = false, paceReferenceSeconds: Int? = nil, simulateError: Bool = false,
+         onCreate: @escaping (CreatePlanCustomViewModel) -> Void = { _ in },
          onClose: @escaping () -> Void = {}, onFinish: @escaping () -> Void = {},
          onEditSession: @escaping (CreatePlanCustomSession) -> Void = { _ in }) {
-        _vm = State(initialValue: CreatePlanCustomViewModel(
-            hasPlanActive: hasPlanActive, paceReferenceSeconds: paceReferenceSeconds, simulateError: simulateError))
+        let model = CreatePlanCustomViewModel(
+            hasPlanActive: hasPlanActive, paceReferenceSeconds: paceReferenceSeconds, simulateError: simulateError)
+        model.onCreate = onCreate
+        _vm = State(initialValue: model)
         self.onClose = onClose
         self.onFinish = onFinish
         self.onEditSession = onEditSession

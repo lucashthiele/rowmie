@@ -87,6 +87,9 @@ final class CreatePlanCustomViewModel {
 
     static let limitWeeks = 24
 
+    /// Commits the Plan to the PlanStore (wired by the host); called before `onFinish`.
+    var onCreate: (CreatePlanCustomViewModel) -> Void = { _ in }
+
     init(hasPlanActive: Bool = false, paceReferenceSeconds: Int? = nil, simulateError: Bool = false) {
         self.hasPlanActive = hasPlanActive
         self.paceReferenceSeconds = paceReferenceSeconds
@@ -170,6 +173,7 @@ final class CreatePlanCustomViewModel {
             state = .error("Não foi possível salvar o Plano. Seus dados continuam aqui — tente de novo.")
         } else {
             state = .editing
+            onCreate(self)
             onFinish()
         }
     }

@@ -7,10 +7,13 @@ struct CreatePlanCatalogView: View {
     var onFinish: () -> Void = {}
 
     init(hasPlanActive: Bool = true, paceReferenceSeconds: Int? = nil, calendarEnabled: Bool = true,
+         onCreate: @escaping (CreatePlanCatalogViewModel) -> Void = { _ in },
          onClose: @escaping () -> Void = {}, onFinish: @escaping () -> Void = {}) {
-        _vm = State(initialValue: CreatePlanCatalogViewModel(hasPlanActive: hasPlanActive,
-                                                              paceReferenceSeconds: paceReferenceSeconds,
-                                                              calendarEnabled: calendarEnabled))
+        let model = CreatePlanCatalogViewModel(hasPlanActive: hasPlanActive,
+                                               paceReferenceSeconds: paceReferenceSeconds,
+                                               calendarEnabled: calendarEnabled)
+        model.onCreate = onCreate
+        _vm = State(initialValue: model)
         self.onClose = onClose
         self.onFinish = onFinish
     }
