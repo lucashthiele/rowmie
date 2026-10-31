@@ -1,6 +1,6 @@
 import Foundation
 
-enum SettingsAppearance: String, CaseIterable, Identifiable {
+enum SettingsAppearance: String, Codable, CaseIterable, Identifiable {
     case dark, light, system
     var id: String { rawValue }
     var title: String {

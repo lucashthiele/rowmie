@@ -3,6 +3,7 @@ import SwiftUI
 /// Screen 1. Onboarding. `onFinish` leads to the Create Plan — Catalog flow (screen 9).
 struct OnboardingView: View {
     @State private var vm = OnboardingViewModel()
+    @Environment(AthleteStore.self) private var athlete: AthleteStore?
     var onFinish: () -> Void = {}
 
     var body: some View {
@@ -22,6 +23,16 @@ struct OnboardingView: View {
                 .padding(.vertical, RW.Space.s4)
         }
         .background(RW.Palette.bg.ignoresSafeArea())
+    }
+
+    /// Persists what the Onboarding collected (no-op in previews, where there is no AthleteStore).
+    private func finish() async {
+        let minutes = Calendar.current.dateComponents([.hour, .minute], from: vm.eventTime)
+        await athlete?.completeOnboarding(
+            restingHR: vm.restingHR, maxHR: vm.maxHR, age: Int(vm.ageText), useAge: vm.useAge,
+            fromHealth: vm.hrFromHealth, publishCalendar: vm.calendar == .granted,
+            eventMinutes: (minutes.hour ?? 6) * 60 + (minutes.minute ?? 30),
+            referenceTime2000: vm.referenceChoice == .manualTime ? Double(vm.manualMinutes * 60 + vm.manualSeconds) : nil)
     }
 
     private var topBar: some View {
@@ -85,7 +96,9 @@ struct OnboardingView: View {
             case .referencePace:
                 OnboardingPrimaryButton(title: "Continuar") { vm.next() }
             case .firstPlan:
-                OnboardingPrimaryButton(title: "Criar Plano", symbol: "calendar") { onFinish() }
+                OnboardingPrimaryButton(title: "Criar Plano", symbol: "calendar") {
+                    Task { await finish(); onFinish() }
+                }
             }
         }
     }
