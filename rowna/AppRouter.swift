@@ -98,4 +98,9 @@ final class AppRouter {
         workout.onEnd = { [weak self] in self?.chain { self?.sheet = .workoutSummary } }
         chain { [weak self] in self?.showWorkout = true }
     }
+
+    /// Reopens the Workout cover for a Session interrupted at the previous launch.
+    func resumeInterruptedWorkout(_ info: InterruptedWorkoutInfo) {
+        beginWorkout(free: info.sessionName == nil)
+    }
 }

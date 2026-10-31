@@ -16,7 +16,8 @@ struct RootView: View {
                         onFreeWorkout: { router.startWorkoutFlow(free: true) },
                         onOpenSession: { router.push(.sessionDetail(SessionDetailDate.todayID)) },
                         onOpenWorkout: { router.push(.workoutDetail(WorkoutDetailData.todayID)) },
-                        onCreatePlan: { router.present(.createPlanCatalog) })
+                        onCreatePlan: { router.present(.createPlanCatalog) },
+                        onResumeInterrupted: { router.resumeInterruptedWorkout($0) })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
                 }
             }

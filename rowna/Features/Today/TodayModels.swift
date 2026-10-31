@@ -89,6 +89,8 @@ struct TodayContent {
     var dateText: String
     var state: TodayState
     var suggestion: TodaySuggestion?
+    /// Workout left open at the last launch; the oldest banner, so it takes precedence over `suggestion`.
+    var interrupted: InterruptedWorkoutInfo?
     var week: [TodayWeekDay]
     var adherence: String
     var showsWeek: Bool
@@ -158,22 +160,22 @@ enum TodayMock {
 
     static let pending = TodayContent(
         dateText: "sábado, 31 de outubro", state: .pending(intervals),
-        suggestion: missed, week: week, adherence: "1 de 3 realizadas", showsWeek: true)
+        suggestion: missed, interrupted: .mock, week: week, adherence: "1 de 3 realizadas", showsWeek: true)
     static let test = TodayContent(
         dateText: "sábado, 31 de outubro", state: .test(test2000),
-        suggestion: nil, week: week, adherence: "0 de 1 realizadas", showsWeek: true)
+        suggestion: nil, interrupted: nil, week: week, adherence: "0 de 1 realizadas", showsWeek: true)
     static let rest = TodayContent(
         dateText: "domingo, 1 de novembro",
         state: .rest(TodayNextSession(title: "Rodagem 30 min", when: "terça, 3 de novembro")),
-        suggestion: nil, week: week, adherence: "2 de 3 realizadas", showsWeek: true)
+        suggestion: nil, interrupted: nil, week: week, adherence: "2 de 3 realizadas", showsWeek: true)
     static let done = TodayContent(
         dateText: "sábado, 31 de outubro", state: .done(intervals),
-        suggestion: nil, week: week, adherence: "2 de 3 realizadas", showsWeek: true)
+        suggestion: nil, interrupted: nil, week: week, adherence: "2 de 3 realizadas", showsWeek: true)
     static let noPlan = TodayContent(
         dateText: "sábado, 31 de outubro", state: .noPlan,
-        suggestion: nil, week: [], adherence: "", showsWeek: false)
+        suggestion: nil, interrupted: nil, week: [], adherence: "", showsWeek: false)
     static let completed = TodayContent(
         dateText: "sábado, 31 de outubro",
         state: .planCompleted(TodayPlanSummary(name: "Primeiros 2000 m", weeks: 8, adherence: "21 de 24 realizadas")),
-        suggestion: nil, week: [], adherence: "", showsWeek: false)
+        suggestion: nil, interrupted: nil, week: [], adherence: "", showsWeek: false)
 }
