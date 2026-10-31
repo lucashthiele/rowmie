@@ -2,7 +2,7 @@
 
 App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do Runna: planos de treino por semana, execução guiada com métricas ao vivo e histórico de progresso.
 
-> Projeto pessoal, em fase de planejamento/protótipo. A v1 não tem backend, login nem nuvem.
+> Projeto pessoal, em fase de protótipo. Os dados persistem no Firebase (Firestore + login anônimo); sem o `GoogleService-Info.plist` o app roda em modo local ([ADR 0004](docs/adr/0004-firebase-como-persistencia.md)).
 
 ## Principais recursos (v1)
 
@@ -16,7 +16,7 @@ App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do
 ## Stack
 
 - SwiftUI, iOS 18+
-- SwiftData (armazenamento local)
+- Firebase: Cloud Firestore + Auth anônimo (persistência, com cache offline); fallback local em JSON
 - CoreBluetooth (FTMS), HealthKit, EventKit
 - Distribuição via Xcode com conta Apple gratuita (reinstalação a cada 7 dias)
 
@@ -41,6 +41,15 @@ App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do
 1. Abra `rowna.xcodeproj` no Xcode.
 2. Selecione seu iPhone como destino e configure seu Apple ID em *Signing & Capabilities*.
 3. Rode o app (⌘R). Com conta gratuita, reinstale a cada 7 dias.
+
+## Firebase
+
+1. No [console do Firebase](https://console.firebase.google.com), crie um projeto e adicione um app iOS com o bundle id `com.lucashthiele.rowna`.
+2. Baixe o `GoogleService-Info.plist` e coloque em `rowna/` (o arquivo é ignorado pelo git).
+3. *Authentication → Sign-in method*: ative **Anônimo**.
+4. *Firestore Database*: crie o banco (modo produção) e publique `firebase/firestore.rules`.
+
+Sem o plist, o app roda em modo local (arquivos JSON no aparelho). Os dados ficam em `users/{uid}/…`.
 
 ## Código e idioma
 

@@ -16,6 +16,6 @@ O app é de uso pessoal e era local-only. Com a distribuição por conta Apple g
 
 ## Consequências
 
-- O uid anônimo vive no Keychain do iPhone; desinstalar o app (ou trocar de aparelho) perde o acesso aos dados. Mitigação futura: vincular uma credencial (e-mail, Google) à conta anônima.
+- O uid anônimo fica no Keychain do iPhone. Ele costuma sobreviver a uma reinstalação, mas não há garantia, e trocar de aparelho gera outro uid (os dados antigos ficam inacessíveis). Mitigação futura: vincular uma credencial (e-mail, Google) à conta anônima.
 - O Backup em JSON no app Arquivos continua no escopo como exportação independente do Firebase.
 - Os dados de saúde (FC, treinos) passam a sair do aparelho para a nuvem do usuário.
