@@ -7,14 +7,18 @@ struct TodayView: View {
     var onOpenSession: () -> Void = {}
     var onOpenWorkout: () -> Void = {}
     var onCreatePlan: () -> Void = {}
+    var onResumeInterrupted: (InterruptedWorkoutInfo) -> Void = { _ in }
+    @State private var interruptedModel: InterruptedWorkoutViewModel?
 
     init(content: TodayContent = TodayMock.pending,
          onStartWorkout: @escaping () -> Void = {},
          onFreeWorkout: @escaping () -> Void = {},
          onOpenSession: @escaping () -> Void = {},
          onOpenWorkout: @escaping () -> Void = {},
-         onCreatePlan: @escaping () -> Void = {}) {
+         onCreatePlan: @escaping () -> Void = {},
+         onResumeInterrupted: @escaping (InterruptedWorkoutInfo) -> Void = { _ in }) {
         _content = State(initialValue: content)
+        self.onResumeInterrupted = onResumeInterrupted
         self.onStartWorkout = onStartWorkout
         self.onFreeWorkout = onFreeWorkout
         self.onOpenSession = onOpenSession
@@ -26,7 +30,10 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: RW.Space.s5) {
                 header
-                if let s = content.suggestion {
+                // At most one banner, oldest first: the interrupted Workout wins over suggestions.
+                if let vm = interruptedModel {
+                    InterruptedWorkoutBanner(viewModel: vm)
+                } else if let s = content.suggestion {
                     TodaySuggestionBanner(suggestion: s, onPrimary: dismissSuggestion, onSecondary: dismissSuggestion)
                         .transition(.opacity.combined(with: .move(edge: .top)))
                 }
@@ -39,6 +46,28 @@ struct TodayView: View {
             .padding(.bottom, RW.Space.s6)
         }
         .background(RW.Palette.bg.ignoresSafeArea())
+        .animation(.default, value: interruptedModel?.phase)
+        .task { setUpInterruptedBanner() }
+    }
+
+    private func setUpInterruptedBanner() {
+        guard interruptedModel == nil, let info = content.interrupted else { return }
+        let vm = InterruptedWorkoutViewModel(info: info, saveToHealth: {
+            try? await Task.sleep(for: .milliseconds(600))  // mock Apple Health write
+            return true
+        })
+        vm.onResume = { hideInterrupted(); onResumeInterrupted(info) }
+        vm.onEnded = {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(1200))  // let "Treino encerrado" show
+                hideInterrupted()
+            }
+        }
+        interruptedModel = vm
+    }
+
+    private func hideInterrupted() {
+        withAnimation { interruptedModel = nil; content.interrupted = nil }
     }
 
     private func dismissSuggestion() {
