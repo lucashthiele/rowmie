@@ -94,9 +94,7 @@ struct RootView: View {
         case .voiceCues: VoiceCuesView()
         case .calendar: CalendarScheduleView()
         case .backup, .exportImport: BackupView()
-        case .watch:
-            ContentUnavailableView("Apple Watch", systemImage: "applewatch",
-                                   description: Text("O pareamento do Apple Watch ainda não foi implementado."))
+        case .watch: WatchPairingView()
         case .referencePace, .healthPermissions: EmptyView() // handled in `open(setting:)`
         }
     }
