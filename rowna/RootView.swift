@@ -14,8 +14,8 @@ struct RootView: View {
                     TodayView(
                         onStartWorkout: { router.startWorkoutFlow(free: false) },
                         onFreeWorkout: { router.startWorkoutFlow(free: true) },
-                        onOpenSession: { router.push(.sessionDetail) },
-                        onOpenWorkout: { router.push(.workoutDetail) },
+                        onOpenSession: { router.push(.sessionDetail(SessionDetailDate.todayID)) },
+                        onOpenWorkout: { router.push(.workoutDetail(WorkoutDetailData.todayID)) },
                         onCreatePlan: { router.present(.createPlanCatalog) })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
                 }
@@ -26,7 +26,7 @@ struct RootView: View {
                         onEditPlan: { router.present(.createPlanCustom) },
                         onClosedPlans: { router.push(.closedPlans) },
                         onOpenReference: { router.present(.referencePace) },
-                        onOpenSession: { _ in router.push(.sessionDetail) },
+                        onOpenSession: { router.push(.sessionDetail($0)) },
                         onCreatePlan: { router.present(.createPlanCatalog) })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
                 }
@@ -63,23 +63,24 @@ struct RootView: View {
 
     @ViewBuilder private func destination(_ route: AppRoute) -> some View {
         switch route {
-        case .sessionDetail:
+        case .sessionDetail(let id):
             SessionDetailView(
+                date: .mock(for: id),
                 onStart: { router.startWorkoutFlow(free: false) },
-                onViewWorkout: { router.push(.workoutDetail) },
+                onViewWorkout: { router.push(.workoutDetail(WorkoutDetailData.todayID)) },
                 onReschedule: { router.present(.reschedule) },
                 onEdit: { router.present(.sessionEditor) },
                 onSkip: { router.pop() },
                 onRemove: { router.pop() })
-        case .workoutDetail:
-            WorkoutDetailView()
+        case .workoutDetail(let id):
+            WorkoutDetailView(data: .mock(for: id))
         case .workoutHistory:
-            WorkoutHistoryView(onSelect: { _ in router.push(.workoutDetail) })
+            WorkoutHistoryView(onSelect: { router.push(.workoutDetail($0.id)) })
         case .personalBest(let distance):
             PersonalBestDetailView(
                 title: distance.rawValue,
                 state: .withHistory(current: PersonalBestDetailMock.current, previous: PersonalBestDetailMock.previous),
-                onOpenWorkout: { _ in router.push(.workoutDetail) })
+                onOpenWorkout: { router.push(.workoutDetail($0.id)) })
         case .closedPlans:
             ClosedPlansView()
         case .settings(let setting):

@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Destinations pushed onto a tab's NavigationStack.
 enum AppRoute: Hashable {
-    case sessionDetail
-    case workoutDetail
+    case sessionDetail(UUID)
+    case workoutDetail(UUID)
     case workoutHistory
     case personalBest(ProgressTabPersonalBestDistance)
     case closedPlans
