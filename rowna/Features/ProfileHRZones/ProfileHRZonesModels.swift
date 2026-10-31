@@ -1,23 +1,23 @@
 import SwiftUI
 
-/// Origem de um valor do perfil.
-enum PerfilZonasFCSource: Equatable {
+/// Source of a profile value.
+enum ProfileHRZonesSource: Equatable {
     case health, manual, missing
 }
 
-/// Estado da permissão do Apple Health.
-enum PerfilZonasFCHealthStatus: Equatable {
+/// Apple Health permission status.
+enum ProfileHRZonesHealthStatus: Equatable {
     case authorized, denied, loading
 }
 
-/// Como a FC máxima é obtida.
-enum PerfilZonasFCMaxMode: String, CaseIterable, Identifiable {
+/// How the maximum heart rate is obtained.
+enum ProfileHRZonesMaxMode: String, CaseIterable, Identifiable {
     case heartRate, age
     var id: String { rawValue }
     var title: String { self == .heartRate ? "FC máxima" : "Idade" }
 }
 
-struct PerfilZonasFCZone: Identifiable, Equatable {
+struct ProfileHRZonesZone: Identifiable, Equatable {
     let n: Int
     let low: Int
     let high: Int
@@ -44,18 +44,18 @@ struct PerfilZonasFCZone: Identifiable, Equatable {
     var range: String { "\(low)–\(high) bpm" }
 }
 
-/// Dados editáveis do perfil. Valores nil = não informado.
-struct PerfilZonasFCProfile: Equatable {
+/// Editable profile data. nil values = not provided.
+struct ProfileHRZonesProfile: Equatable {
     var restingHR: Int?
-    var restingSource: PerfilZonasFCSource
+    var restingSource: ProfileHRZonesSource
     var maxHR: Int?
-    var maxSource: PerfilZonasFCSource
+    var maxSource: ProfileHRZonesSource
     var age: Int?
     var weightKg: Double?
-    var weightSource: PerfilZonasFCSource
-    var maxMode: PerfilZonasFCMaxMode = .heartRate
+    var weightSource: ProfileHRZonesSource
+    var maxMode: ProfileHRZonesMaxMode = .heartRate
 
-    /// FC máxima efetiva: informada, ou estimada pela idade (220 − idade).
+    /// Effective maximum heart rate: provided, or estimated from age (220 − age).
     var effectiveMaxHR: Int? {
         switch maxMode {
         case .heartRate: maxHR
@@ -63,7 +63,7 @@ struct PerfilZonasFCProfile: Equatable {
         }
     }
 
-    /// Erro de validação, se os valores não permitem calcular as Zonas de FC.
+    /// Validation error, if the values do not allow computing the Heart Rate Zones.
     var validationMessage: String? {
         guard let rest = restingHR, let max = effectiveMaxHR else {
             return "Informe a FC de repouso e a FC máxima (ou a idade) para calcular as Zonas de FC."
@@ -74,33 +74,33 @@ struct PerfilZonasFCProfile: Equatable {
         return nil
     }
 
-    /// Zonas pela reserva de FC (Karvonen): 50–60 %, 60–70 %, 70–80 %, 80–90 %, 90–100 %.
-    var zones: [PerfilZonasFCZone] {
+    /// Zones by heart rate reserve (Karvonen): 50–60 %, 60–70 %, 70–80 %, 80–90 %, 90–100 %.
+    var zones: [ProfileHRZonesZone] {
         guard validationMessage == nil, let rest = restingHR, let max = effectiveMaxHR else { return [] }
         let reserve = Double(max - rest)
         func bpm(_ p: Double) -> Int { rest + Int((reserve * p).rounded()) }
         return (1...5).map { n in
             let lo = 0.4 + 0.1 * Double(n)
-            return PerfilZonasFCZone(n: n, low: bpm(lo) + (n == 1 ? 0 : 1), high: bpm(lo + 0.1))
+            return ProfileHRZonesZone(n: n, low: bpm(lo) + (n == 1 ? 0 : 1), high: bpm(lo + 0.1))
         }
     }
 }
 
-enum PerfilZonasFCState: Equatable {
-    case ready(health: PerfilZonasFCHealthStatus, profile: PerfilZonasFCProfile)
+enum ProfileHRZonesState: Equatable {
+    case ready(health: ProfileHRZonesHealthStatus, profile: ProfileHRZonesProfile)
 }
 
-enum PerfilZonasFCMock {
-    static let health = PerfilZonasFCState.ready(health: .authorized, profile: PerfilZonasFCProfile(
+enum ProfileHRZonesMock {
+    static let health = ProfileHRZonesState.ready(health: .authorized, profile: ProfileHRZonesProfile(
         restingHR: 54, restingSource: .health, maxHR: 188, maxSource: .health,
         age: 34, weightKg: 72.4, weightSource: .health))
-    static let manual = PerfilZonasFCState.ready(health: .authorized, profile: PerfilZonasFCProfile(
+    static let manual = ProfileHRZonesState.ready(health: .authorized, profile: ProfileHRZonesProfile(
         restingHR: 52, restingSource: .manual, maxHR: 190, maxSource: .manual,
         age: 34, weightKg: 72.4, weightSource: .health))
-    static let denied = PerfilZonasFCState.ready(health: .denied, profile: PerfilZonasFCProfile(
+    static let denied = ProfileHRZonesState.ready(health: .denied, profile: ProfileHRZonesProfile(
         restingHR: nil, restingSource: .missing, maxHR: nil, maxSource: .missing,
         age: nil, weightKg: nil, weightSource: .missing))
-    static let loading = PerfilZonasFCState.ready(health: .loading, profile: PerfilZonasFCProfile(
+    static let loading = ProfileHRZonesState.ready(health: .loading, profile: ProfileHRZonesProfile(
         restingHR: nil, restingSource: .missing, maxHR: nil, maxSource: .missing,
         age: nil, weightKg: nil, weightSource: .missing))
 }

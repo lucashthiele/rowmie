@@ -1,15 +1,15 @@
 import SwiftUI
 
-struct AjustesView: View {
-    var state: AjustesState = AjustesMock.normal
-    @Binding var appearance: AjustesAppearance
-    var onOpen: (AjustesDestination) -> Void = { _ in }
+struct SettingsView: View {
+    var state: SettingsState = SettingsMock.normal
+    @Binding var appearance: SettingsAppearance
+    var onOpen: (SettingsDestination) -> Void = { _ in }
     var onReinstall: () -> Void = {}
     var onOpenSystemSettings: () -> Void = {}
 
-    init(state: AjustesState = AjustesMock.normal,
-         appearance: Binding<AjustesAppearance> = .constant(.dark),
-         onOpen: @escaping (AjustesDestination) -> Void = { _ in },
+    init(state: SettingsState = SettingsMock.normal,
+         appearance: Binding<SettingsAppearance> = .constant(.dark),
+         onOpen: @escaping (SettingsDestination) -> Void = { _ in },
          onReinstall: @escaping () -> Void = {},
          onOpenSystemSettings: @escaping () -> Void = {}) {
         self.state = state
@@ -36,7 +36,7 @@ struct AjustesView: View {
         .navigationTitle("Ajustes")
     }
 
-    // MARK: Seções
+    // MARK: Sections
 
     private var noBackupBanner: some View {
         Section {
@@ -117,7 +117,7 @@ struct AjustesView: View {
     private var appearanceSection: some View {
         Section("Aparência") {
             Picker("Tema", selection: $appearance) {
-                ForEach(AjustesAppearance.allCases) { Text($0.title).tag($0) }
+                ForEach(SettingsAppearance.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.inline)
             .labelsHidden()
@@ -139,7 +139,7 @@ struct AjustesView: View {
         }
     }
 
-    // MARK: Auxiliares
+    // MARK: Helpers
 
     private var expiryText: String {
         switch state.daysUntilExpiry {
@@ -167,7 +167,7 @@ struct AjustesView: View {
             .foregroundStyle(RW.Palette.ink3).accessibilityHidden(true)
     }
 
-    private func row(_ title: String, detail: String?, symbol: String, _ dest: AjustesDestination,
+    private func row(_ title: String, detail: String?, symbol: String, _ dest: SettingsDestination,
                      detailColor: Color = RW.Palette.ink2) -> some View {
         Button { onOpen(dest) } label: {
             HStack(spacing: RW.Space.s2) {
@@ -186,20 +186,20 @@ struct AjustesView: View {
     }
 }
 
-private struct AjustesPreviewHost: View {
-    var state: AjustesState
-    @State var appearance: AjustesAppearance = .dark
+private struct SettingsPreviewHost: View {
+    var state: SettingsState
+    @State var appearance: SettingsAppearance = .dark
     var body: some View {
-        NavigationStack { AjustesView(state: state, appearance: $appearance) }
+        NavigationStack { SettingsView(state: state, appearance: $appearance) }
     }
 }
 
-#Preview("Escuro") { AjustesPreviewHost(state: AjustesMock.normal).preferredColorScheme(.dark) }
-#Preview("Claro") { AjustesPreviewHost(state: AjustesMock.normal).preferredColorScheme(.light) }
-#Preview("Sem backup, expirando") {
-    AjustesPreviewHost(state: AjustesMock.empty).preferredColorScheme(.dark)
+#Preview("Dark") { SettingsPreviewHost(state: SettingsMock.normal).preferredColorScheme(.dark) }
+#Preview("Light") { SettingsPreviewHost(state: SettingsMock.normal).preferredColorScheme(.light) }
+#Preview("No backup, expiring") {
+    SettingsPreviewHost(state: SettingsMock.empty).preferredColorScheme(.dark)
 }
-#Preview("Health negado, 1 dia") {
-    AjustesPreviewHost(state: AjustesMock.expiring).preferredColorScheme(.dark)
+#Preview("Health denied, 1 day") {
+    SettingsPreviewHost(state: SettingsMock.expiring).preferredColorScheme(.dark)
         .dynamicTypeSize(.accessibility3)
 }

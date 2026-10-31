@@ -1,18 +1,18 @@
 import SwiftUI
 
-/// Tela 25 — App do Apple Watch (sensor). Uma tela: estado, FC atual e "Parar".
-/// Sem Blocos, Alvos nem controles de treino. Compila no iOS e no watchOS (sem UIKit).
+/// Screen 25 — Apple Watch app (sensor). Single screen: state, current heart rate and "Parar".
+/// No Blocks, Targets or workout controls. Builds on iOS and watchOS (no UIKit).
 struct AppleWatchView: View {
-    var state: AppleWatchState = .enviando(bpm: 148)
-    var onParar: () -> Void = {}
+    var state: AppleWatchState = .sending(bpm: 148)
+    var onStop: () -> Void = {}
 
     var body: some View {
         VStack(spacing: AppleWatchTheme.s2) {
             AppleWatchStatusLabel(state: state)
             AppleWatchHeartRate(state: state)
             Spacer(minLength: 0)
-            if state.mostraParar {
-                Button(role: .destructive, action: onParar) {
+            if state.showsStop {
+                Button(role: .destructive, action: onStop) {
                     Text("Parar").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
@@ -27,49 +27,49 @@ struct AppleWatchView: View {
 }
 
 extension AppleWatchState {
-    var titulo: String {
+    var title: String {
         switch self {
-        case .aguardando: "Aguardando o iPhone"
-        case .enviando: "Enviando FC"
-        case .semConexao: "Sem conexão com o iPhone"
-        case .semPermissao: "Sem permissão de FC"
+        case .waiting: "Aguardando o iPhone"
+        case .sending: "Enviando FC"
+        case .noConnection: "Sem conexão com o iPhone"
+        case .noPermission: "Sem permissão de FC"
         }
     }
-    var icone: String {
+    var icon: String {
         switch self {
-        case .aguardando: "iphone.gen3.radiowaves.left.and.right"
-        case .enviando: "dot.radiowaves.up.forward"
-        case .semConexao: "iphone.slash"
-        case .semPermissao: "heart.slash"
+        case .waiting: "iphone.gen3.radiowaves.left.and.right"
+        case .sending: "dot.radiowaves.up.forward"
+        case .noConnection: "iphone.slash"
+        case .noPermission: "heart.slash"
         }
     }
-    var cor: Color {
+    var tint: Color {
         switch self {
-        case .aguardando: AppleWatchTheme.ink2
-        case .enviando: AppleWatchTheme.positive
-        case .semConexao: AppleWatchTheme.caution
-        case .semPermissao: AppleWatchTheme.danger
+        case .waiting: AppleWatchTheme.ink2
+        case .sending: AppleWatchTheme.positive
+        case .noConnection: AppleWatchTheme.caution
+        case .noPermission: AppleWatchTheme.danger
         }
     }
     var bpm: Int? {
         switch self {
-        case .enviando(let b), .semConexao(let b): b
+        case .sending(let b), .noConnection(let b): b
         default: nil
         }
     }
-    /// "Parar" de segurança só quando há sessão em andamento.
-    var mostraParar: Bool {
+    /// Safety "Stop" only when a session is in progress.
+    var showsStop: Bool {
         switch self {
-        case .enviando, .semConexao: true
+        case .sending, .noConnection: true
         default: false
         }
     }
-    var orientacao: String? {
+    var guidance: String? {
         switch self {
-        case .aguardando: "Inicie o treino no iPhone."
-        case .semConexao: "A FC será reenviada ao reconectar."
-        case .semPermissao: "Permita a FC em Ajustes do iPhone."
-        case .enviando(let b): b == nil ? "Ajuste o relógio ao pulso." : nil
+        case .waiting: "Inicie o treino no iPhone."
+        case .noConnection: "A FC será reenviada ao reconectar."
+        case .noPermission: "Permita a FC em Ajustes do iPhone."
+        case .sending(let b): b == nil ? "Ajuste o relógio ao pulso." : nil
         }
     }
 }
@@ -77,12 +77,12 @@ extension AppleWatchState {
 struct AppleWatchStatusLabel: View {
     let state: AppleWatchState
     var body: some View {
-        Label(state.titulo, systemImage: state.icone)
+        Label(state.title, systemImage: state.icon)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(state.cor)
+            .foregroundStyle(state.tint)
             .multilineTextAlignment(.center)
             .minimumScaleFactor(0.8)
-            .accessibilityLabel(state.titulo)
+            .accessibilityLabel(state.title)
     }
 }
 
@@ -100,8 +100,8 @@ struct AppleWatchHeartRate: View {
                     .minimumScaleFactor(0.6).lineLimit(1)
                 Text("bpm").font(.footnote.weight(.semibold)).foregroundStyle(AppleWatchTheme.ink2)
             }
-            if let texto = state.orientacao {
-                Text(texto).font(.caption2).foregroundStyle(AppleWatchTheme.ink2).multilineTextAlignment(.center)
+            if let text = state.guidance {
+                Text(text).font(.caption2).foregroundStyle(AppleWatchTheme.ink2).multilineTextAlignment(.center)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -109,8 +109,8 @@ struct AppleWatchHeartRate: View {
     }
 }
 
-#Preview("Enviando — escuro") { AppleWatchView(state: .enviando(bpm: 148)).preferredColorScheme(.dark) }
-#Preview("Enviando — claro") { AppleWatchView(state: .enviando(bpm: 148)).preferredColorScheme(.light) }
-#Preview("Aguardando — escuro") { AppleWatchView(state: .aguardando).preferredColorScheme(.dark) }
-#Preview("Sem conexão — claro") { AppleWatchView(state: .semConexao(bpm: 152)).preferredColorScheme(.light) }
-#Preview("Sem permissão — escuro") { AppleWatchView(state: .semPermissao).preferredColorScheme(.dark) }
+#Preview("Sending — dark") { AppleWatchView(state: .sending(bpm: 148)).preferredColorScheme(.dark) }
+#Preview("Sending — light") { AppleWatchView(state: .sending(bpm: 148)).preferredColorScheme(.light) }
+#Preview("Waiting — dark") { AppleWatchView(state: .waiting).preferredColorScheme(.dark) }
+#Preview("No connection — light") { AppleWatchView(state: .noConnection(bpm: 152)).preferredColorScheme(.light) }
+#Preview("No permission — dark") { AppleWatchView(state: .noPermission).preferredColorScheme(.dark) }

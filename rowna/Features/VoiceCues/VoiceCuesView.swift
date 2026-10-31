@@ -1,15 +1,15 @@
 import SwiftUI
 import AVFoundation
 
-struct AvisosVozView: View {
-    @State private var state: AvisosVozState
+struct VoiceCuesView: View {
+    @State private var state: VoiceCuesState
     @State private var speaking = false
-    var onChange: (AvisosVozState) -> Void
+    var onChange: (VoiceCuesState) -> Void
     var onPlaySample: (() -> Void)?
     @State private var synthesizer = AVSpeechSynthesizer()
 
-    init(state: AvisosVozState = AvisosVozMock.on,
-         onChange: @escaping (AvisosVozState) -> Void = { _ in },
+    init(state: VoiceCuesState = VoiceCuesMock.on,
+         onChange: @escaping (VoiceCuesState) -> Void = { _ in },
          onPlaySample: (() -> Void)? = nil) {
         _state = State(initialValue: state)
         self.onChange = onChange
@@ -54,7 +54,7 @@ struct AvisosVozView: View {
             typeToggle("Resumo periódico", "Distância, tempo e Pace médio.", $state.periodicSummary)
             if state.periodicSummary {
                 Picker("Intervalo do resumo", selection: $state.summaryInterval) {
-                    ForEach(AvisosVozSummaryInterval.allCases) { Text($0.label).tag($0) }
+                    ForEach(VoiceCuesSummaryInterval.allCases) { Text($0.label).tag($0) }
                 }
                 .frame(minHeight: RW.Size.tap)
                 .listRowBackground(RW.Palette.surface)
@@ -124,12 +124,12 @@ struct AvisosVozView: View {
     }
 }
 
-#Preview("Escuro") {
-    NavigationStack { AvisosVozView(state: AvisosVozMock.summary) }.preferredColorScheme(.dark)
+#Preview("Dark") {
+    NavigationStack { VoiceCuesView(state: VoiceCuesMock.summary) }.preferredColorScheme(.dark)
 }
-#Preview("Claro") {
-    NavigationStack { AvisosVozView() }.preferredColorScheme(.light)
+#Preview("Light") {
+    NavigationStack { VoiceCuesView() }.preferredColorScheme(.light)
 }
-#Preview("Desligado") {
-    NavigationStack { AvisosVozView(state: AvisosVozMock.off) }.preferredColorScheme(.dark)
+#Preview("Off") {
+    NavigationStack { VoiceCuesView(state: VoiceCuesMock.off) }.preferredColorScheme(.dark)
 }
