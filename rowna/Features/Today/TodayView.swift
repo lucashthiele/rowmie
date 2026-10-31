@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct TodayView: View {
-    @State private var content: TodayContent
+    private let content: TodayContent
+    @State private var suggestionDismissed = false
+    @State private var interruptedDismissed = false
     var onStartWorkout: () -> Void = {}
     var onFreeWorkout: () -> Void = {}
     var onOpenSession: () -> Void = {}
@@ -17,7 +19,7 @@ struct TodayView: View {
          onOpenWorkout: @escaping () -> Void = {},
          onCreatePlan: @escaping () -> Void = {},
          onResumeInterrupted: @escaping (InterruptedWorkoutInfo) -> Void = { _ in }) {
-        _content = State(initialValue: content)
+        self.content = content
         self.onResumeInterrupted = onResumeInterrupted
         self.onStartWorkout = onStartWorkout
         self.onFreeWorkout = onFreeWorkout
@@ -33,7 +35,7 @@ struct TodayView: View {
                 // At most one banner, oldest first: the interrupted Workout wins over suggestions.
                 if let vm = interruptedModel {
                     InterruptedWorkoutBanner(viewModel: vm)
-                } else if let s = content.suggestion {
+                } else if let s = content.suggestion, !suggestionDismissed {
                     TodaySuggestionBanner(suggestion: s, onPrimary: dismissSuggestion, onSecondary: dismissSuggestion)
                         .transition(.opacity.combined(with: .move(edge: .top)))
                 }
@@ -51,7 +53,7 @@ struct TodayView: View {
     }
 
     private func setUpInterruptedBanner() {
-        guard interruptedModel == nil, let info = content.interrupted else { return }
+        guard interruptedModel == nil, !interruptedDismissed, let info = content.interrupted else { return }
         let vm = InterruptedWorkoutViewModel(info: info, saveToHealth: {
             try? await Task.sleep(for: .milliseconds(600))  // mock Apple Health write
             return true
@@ -67,11 +69,11 @@ struct TodayView: View {
     }
 
     private func hideInterrupted() {
-        withAnimation { interruptedModel = nil; content.interrupted = nil }
+        withAnimation { interruptedModel = nil; interruptedDismissed = true }
     }
 
     private func dismissSuggestion() {
-        withAnimation { content.suggestion = nil }
+        withAnimation { suggestionDismissed = true }
     }
 
     // MARK: Header

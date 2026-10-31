@@ -13,8 +13,8 @@
   "files": [
     { "kind": "folder", "path": "rowna", "target-membership": [ "rowna" ] },
     { "kind": "folder", "path": "rowna Watch", "target-membership": [ "rowna Watch" ] },
-    { "kind": "file-reference", "path": "rowna/Features/AppleWatch/AppleWatchView.swift", "target-membership": [ "rowna Watch/compile-sources" ] },
-    { "kind": "file-reference", "path": "rowna/Features/AppleWatch/AppleWatchModels.swift", "target-membership": [ "rowna Watch/compile-sources" ] },
+    { "path": "rowna/Features/AppleWatch/AppleWatchView.swift", "target-membership": [ "rowna Watch/compile-sources" ] },
+    { "path": "rowna/Features/AppleWatch/AppleWatchModels.swift", "target-membership": [ "rowna Watch/compile-sources" ] },
     {
       "kind": "group",
       "name": "Products",
@@ -63,8 +63,7 @@
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
       },
-    },
-    {
+    }, {
       "name": "rowna Watch",
       "id": "A0E6008230964EC800A2CA6C",
       "product": "Products/rowna Watch.app",

@@ -198,7 +198,7 @@ extension SessionDetailDate {
         return .intervals
     }
 
-    private static func fromPlanRow(_ row: PlanSessionRow, week: Int) -> SessionDetailDate {
+    static func fromPlanRow(_ row: PlanSessionRow, week: Int) -> SessionDetailDate {
         var d: SessionDetailDate = row.status == .test ? .test : .intervals
         let month = row.dayNumber >= 20 ? "out" : "nov"
         d.date = "\(weekdayNames[row.weekday] ?? row.weekday), \(row.dayNumber) \(month)"

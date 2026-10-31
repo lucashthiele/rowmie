@@ -106,7 +106,7 @@ enum PlanStatus {
 }
 
 struct PlanSessionRow: Identifiable {
-    let id = UUID()
+    var id = UUID()
     let dayNumber: Int
     let weekday: String      // "ter"
     let title: String
