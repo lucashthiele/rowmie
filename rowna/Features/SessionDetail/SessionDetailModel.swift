@@ -173,3 +173,73 @@ extension SessionDetailDate {
 
     static let testNoReference = { var d = test; d.paceReference = nil; return d }()
 }
+
+// MARK: - Lookup by identity (mock)
+
+extension SessionDetailDate {
+    /// Well-known id for the Session shown on Today.
+    static let todayID = UUID(uuidString: "00000000-0000-0000-0000-0000000000A1")!
+
+    private static let weekdayNames = [
+        "seg": "segunda", "ter": "terça", "qua": "quarta", "qui": "quinta",
+        "sex": "sexta", "sáb": "sábado", "dom": "domingo",
+    ]
+
+    /// Mock Session for a tapped item: a Plan row id, or `todayID`. Unknown ids fall back to `.intervals`.
+    static func mock(for id: UUID) -> SessionDetailDate {
+        if id == todayID { return .intervals }
+        let groups = [PlanMock.active, PlanMock.continuous].flatMap { state -> [PlanWeekGroup] in
+            if case .active(let plan) = state { plan.groups } else { [] }
+        }
+        for group in groups {
+            guard let row = group.rows.first(where: { $0.id == id }) else { continue }
+            return fromPlanRow(row, week: group.number)
+        }
+        return .intervals
+    }
+
+    private static func fromPlanRow(_ row: PlanSessionRow, week: Int) -> SessionDetailDate {
+        var d: SessionDetailDate = row.status == .test ? .test : .intervals
+        let month = row.dayNumber >= 20 ? "out" : "nov"
+        d.date = "\(weekdayNames[row.weekday] ?? row.weekday), \(row.dayNumber) \(month)"
+        d.week = "Semana \(week)"
+        d.title = row.summary.isEmpty ? row.title : "\(row.title) \(row.summary)"
+        switch row.status {
+        case .done: d.status = .done
+        case .partial: d.status = .partial
+        case .skipped: d.status = .skipped
+        default: d.status = .pending
+        }
+        let numbers = row.summary.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+        if row.status != .test, row.title == "Rodagem", let minutes = numbers.first {
+            d.items = [
+                .block(block(.warmup, "Aquecimento", "FC Z1", "5:00", 300)),
+                .block(block(.work, "Trabalho · \(minutes) min", "FC Z2 · 18–20 spm", "\(minutes):00", Double(minutes * 60))),
+                .block(block(.cooldown, "Desaquecimento", "FC Z1", "5:00", 300)),
+            ]
+            d.duration = "≈ \(minutes + 10) min"
+            d.distance = "\((minutes + 10) * 150) m"
+            d.distanceWork = "\(minutes * 150) m"
+        } else if row.status != .test, numbers.count >= 2 {
+            let reps = numbers[0], meters = numbers[1]
+            let workSeconds = Double(meters) / 500 * 127
+            d.items = [
+                .block(block(.warmup, "Aquecimento", "Pace 2:24 · ref +20 s", "10:00", 600)),
+                .repeatGroup(times: reps, blocks: [
+                    block(.work, "Trabalho · \(meters) m", "Pace 2:06–2:08 · 24–26 spm", "≈ \(clock(workSeconds))", workSeconds),
+                    block(.rest, "Descanso · 2:00", "Remada leve", "2:00", 120),
+                ]),
+                .block(block(.cooldown, "Desaquecimento", "FC Z1–Z2", "8:00", 480)),
+            ]
+            let total = 1080 + Double(reps) * (workSeconds + 120)
+            d.duration = "≈ \(Int(total / 60)) min"
+            d.distance = "\(reps * meters + 3000) m"
+            d.distanceWork = "\(reps * meters) m"
+        }
+        return d
+    }
+
+    private static func clock(_ seconds: Double) -> String {
+        String(format: "%d:%02d", Int(seconds) / 60, Int(seconds) % 60)
+    }
+}

@@ -155,3 +155,43 @@ struct WorkoutDetailData {
         return d
     }
 }
+
+// MARK: - Lookup by identity (mock)
+
+extension WorkoutDetailData {
+    /// Well-known id for the Workout shown on Today.
+    static let todayID = UUID(uuidString: "00000000-0000-0000-0000-0000000000B1")!
+
+    /// Mock Workout for a tapped item: a history item id, a Personal Best mark id, or `todayID`.
+    static func mock(for id: UUID) -> WorkoutDetailData {
+        if id == todayID { return .mock(.standard) }
+        if let item = WorkoutHistoryMock.items.first(where: { $0.id == id }) {
+            var d = named(item.sessionName, date: item.date)
+            d.metrics[0] = .init(label: "Tempo", value: WorkoutHistoryFormat.duration(item.durationSeconds))
+            d.metrics[1] = .init(label: "Distância", value: String(item.distanceMeters), unit: "m")
+            d.metrics[2] = .init(label: "Pace médio", value: String(format: "%d:%02d", item.paceSeconds / 60, item.paceSeconds % 60))
+            if item.status == .partial { d.statusLabel = "Parcial" }
+            return d
+        }
+        let marks = [PersonalBestDetailMock.current] + PersonalBestDetailMock.previous
+        if let mark = marks.first(where: { $0.id == id }) {
+            return named(mark.sourceWorkout, date: mark.date)
+        }
+        return .mock(.standard)
+    }
+
+    private static func named(_ name: String?, date: Date) -> WorkoutDetailData {
+        var d = WorkoutDetailData.mock(name == nil ? .free : .standard)
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "pt_BR")
+        f.dateFormat = "EEEE, d 'de' MMM. · HH:mm"
+        d.date = f.string(from: date).capitalized
+        guard let name else { return d }
+        d.session = name
+        if !name.localizedCaseInsensitiveContains("interval") {
+            d.blocks = []
+            d.showsTargets = false
+        }
+        return d
+    }
+}
