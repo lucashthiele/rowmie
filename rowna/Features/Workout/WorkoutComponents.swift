@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Perfil da Sessão: concluídos a 35 %, atual com anel, futuros plenos.
-struct TreinoProfile: View {
-    let blocks: [TreinoBlock]
+/// Session profile: completed at 35 %, current with a ring, upcoming at full strength.
+struct WorkoutProfile: View {
+    let blocks: [WorkoutBlock]
     let currentIndex: Int
 
     var body: some View {
@@ -27,8 +27,8 @@ struct TreinoProfile: View {
     }
 }
 
-/// Pílula de conexão (ícone + texto, nunca só cor).
-struct TreinoConnectionPill: View {
+/// Connection pill (icon + text, never color alone).
+struct WorkoutConnectionPill: View {
     let name: String
     let symbol: String
     let ok: Bool
@@ -55,10 +55,10 @@ struct TreinoConnectionPill: View {
     }
 }
 
-/// Pace atual vs faixa do Alvo (mais rápido à esquerda).
-struct TreinoPaceIndicator: View {
+/// Current pace vs the Target range (faster on the left).
+struct WorkoutPaceIndicator: View {
     let pace: Double?
-    let target: TreinoPaceTarget
+    let target: WorkoutPaceTarget
 
     var body: some View {
         let span = target.slow - target.fast
@@ -85,14 +85,14 @@ struct TreinoPaceIndicator: View {
             .font(.caption).foregroundStyle(RW.Palette.ink3)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Faixa do Alvo \(TreinoFormat.paceShort(target.fast)) a \(TreinoFormat.paceShort(target.slow))")
+        .accessibilityLabel("Faixa do Alvo \(WorkoutFormat.paceShort(target.fast)) a \(WorkoutFormat.paceShort(target.slow))")
     }
 }
 
-/// Estado do pace em relação ao Alvo.
-struct TreinoTargetState: View {
-    let state: TreinoViewModel.PaceState
-    let target: TreinoPaceTarget
+/// Pace state relative to the Target.
+struct WorkoutTargetState: View {
+    let state: WorkoutViewModel.PaceState
+    let target: WorkoutPaceTarget
 
     var body: some View {
         let (symbol, text, tint, soft): (String, String, Color, Color) = switch state {
@@ -100,7 +100,7 @@ struct TreinoTargetState: View {
         case .slow: ("tortoise.fill", "Lento", RW.Palette.caution, RW.Palette.cautionSoft)
         case .fast: ("hare.fill", "Rápido", RW.Palette.info, RW.Palette.infoSoft)
         }
-        Label("\(text) · \(TreinoFormat.paceShort(target.fast))–\(TreinoFormat.paceShort(target.slow))", systemImage: symbol)
+        Label("\(text) · \(WorkoutFormat.paceShort(target.fast))–\(WorkoutFormat.paceShort(target.slow))", systemImage: symbol)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(tint)
             .padding(.horizontal, RW.Space.s3).padding(.vertical, RW.Space.s1)
@@ -108,8 +108,8 @@ struct TreinoTargetState: View {
     }
 }
 
-/// Barra de Zonas de FC: a zona ativa fica alta.
-struct TreinoHRZoneBar: View {
+/// Heart Rate Zone bar: the active zone is tall.
+struct WorkoutHRZoneBar: View {
     let zone: Int?
     var dimmed = false
     var tall = false
@@ -132,8 +132,8 @@ struct TreinoHRZoneBar: View {
     }
 }
 
-/// Tile de métrica; valor nil mostra "—".
-struct TreinoMetricTile<Extra: View>: View {
+/// Metric tile; a nil value shows "—".
+struct WorkoutMetricTile<Extra: View>: View {
     let label: String
     let value: String?
     var unit: String?
@@ -157,14 +157,14 @@ struct TreinoMetricTile<Extra: View>: View {
     }
 }
 
-extension TreinoMetricTile where Extra == EmptyView {
+extension WorkoutMetricTile where Extra == EmptyView {
     init(label: String, value: String?, unit: String? = nil, footnote: String? = nil) {
         self.init(label: label, value: value, unit: unit, footnote: footnote) { EmptyView() }
     }
 }
 
-/// Faixa informativa (Pausa automática etc.).
-struct TreinoBanner: View {
+/// Informational banner (Auto-pause etc.).
+struct WorkoutBanner: View {
     let symbol: String
     let text: String
     let tint: Color

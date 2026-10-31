@@ -1,9 +1,9 @@
 import SwiftUI
 
-// MARK: - Perfil da Sessão
+// MARK: - Session profile
 
-struct HojeSessionProfile: View {
-    let blocks: [HojeBlock]
+struct TodaySessionProfile: View {
+    let blocks: [TodayBlock]
     var height: CGFloat = 56
 
     var body: some View {
@@ -28,10 +28,10 @@ struct HojeSessionProfile: View {
     }
 }
 
-// MARK: - Alvo
+// MARK: - Target
 
-struct HojeTargetChip: View {
-    let target: HojeTarget
+struct TodayTargetChip: View {
+    let target: TodayTarget
     var body: some View {
         HStack(spacing: 6) {
             Text(target.name).foregroundStyle(RW.Palette.ink2).fontWeight(.medium)
@@ -44,9 +44,9 @@ struct HojeTargetChip: View {
     }
 }
 
-// MARK: - Selo de status
+// MARK: - Status badge
 
-struct HojeStatusBadge: View {
+struct TodayStatusBadge: View {
     enum Kind { case done, test }
     let kind: Kind
 
@@ -64,10 +64,10 @@ struct HojeStatusBadge: View {
     }
 }
 
-// MARK: - Banner de sugestão
+// MARK: - Suggestion banner
 
-struct HojeSuggestionBanner: View {
-    let suggestion: HojeSuggestion
+struct TodaySuggestionBanner: View {
+    let suggestion: TodaySuggestion
     let onPrimary: () -> Void
     let onSecondary: () -> Void
 
@@ -108,10 +108,10 @@ struct HojeSuggestionBanner: View {
     }
 }
 
-// MARK: - Faixa da semana
+// MARK: - Week strip
 
-struct HojeWeekStrip: View {
-    let days: [HojeWeekDay]
+struct TodayWeekStrip: View {
+    let days: [TodayWeekDay]
 
     var body: some View {
         HStack(spacing: 0) {
@@ -134,7 +134,7 @@ struct HojeWeekStrip: View {
         .padding(.vertical, RW.Space.s2)
     }
 
-    @ViewBuilder private func marker(_ m: HojeDayMarker) -> some View {
+    @ViewBuilder private func marker(_ m: TodayDayMarker) -> some View {
         switch m {
         case .none: Color.clear.frame(width: 8, height: 8)
         case .done: Circle().fill(RW.Palette.positive).frame(width: 8, height: 8)
@@ -145,7 +145,7 @@ struct HojeWeekStrip: View {
         }
     }
 
-    private static func label(for day: HojeWeekDay) -> String {
+    private static func label(for day: TodayWeekDay) -> String {
         let status: String
         switch day.marker {
         case .none: status = "descanso"

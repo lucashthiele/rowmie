@@ -1,14 +1,14 @@
 import SwiftUI
 
-struct HojeView: View {
-    @State private var content: HojeContent
+struct TodayView: View {
+    @State private var content: TodayContent
     var onStartWorkout: () -> Void = {}
     var onFreeWorkout: () -> Void = {}
     var onOpenSession: () -> Void = {}
     var onOpenWorkout: () -> Void = {}
     var onCreatePlan: () -> Void = {}
 
-    init(content: HojeContent = HojeMock.pending,
+    init(content: TodayContent = TodayMock.pending,
          onStartWorkout: @escaping () -> Void = {},
          onFreeWorkout: @escaping () -> Void = {},
          onOpenSession: @escaping () -> Void = {},
@@ -27,7 +27,7 @@ struct HojeView: View {
             VStack(alignment: .leading, spacing: RW.Space.s5) {
                 header
                 if let s = content.suggestion {
-                    HojeSuggestionBanner(suggestion: s, onPrimary: dismissSuggestion, onSecondary: dismissSuggestion)
+                    TodaySuggestionBanner(suggestion: s, onPrimary: dismissSuggestion, onSecondary: dismissSuggestion)
                         .transition(.opacity.combined(with: .move(edge: .top)))
                 }
                 mainCard
@@ -45,7 +45,7 @@ struct HojeView: View {
         withAnimation { content.suggestion = nil }
     }
 
-    // MARK: Cabeçalho
+    // MARK: Header
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -55,7 +55,7 @@ struct HojeView: View {
         }
     }
 
-    // MARK: Card principal
+    // MARK: Main card
 
     @ViewBuilder private var mainCard: some View {
         switch content.state {
@@ -68,14 +68,14 @@ struct HojeView: View {
         }
     }
 
-    private func sessionCard(_ s: HojeSession, done: Bool) -> some View {
+    private func sessionCard(_ s: TodaySession, done: Bool) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s4) {
             Button(action: onOpenSession) {
                 VStack(alignment: .leading, spacing: RW.Space.s4) {
                     if done {
-                        HojeStatusBadge(kind: .done)
+                        TodayStatusBadge(kind: .done)
                     } else if s.isTest {
-                        HojeStatusBadge(kind: .test)
+                        TodayStatusBadge(kind: .test)
                     } else {
                         Text(s.eyebrow).font(.footnote.weight(.semibold)).textCase(.uppercase)
                             .foregroundStyle(RW.Palette.accent)
@@ -85,10 +85,10 @@ struct HojeView: View {
                             .multilineTextAlignment(.leading)
                         Text("\(s.duration) · \(s.distance)").font(.subheadline).foregroundStyle(RW.Palette.ink2)
                     }
-                    HojeSessionProfile(blocks: s.blocks)
+                    TodaySessionProfile(blocks: s.blocks)
                         .opacity(done ? 0.5 : 1)
                     FlowRow(spacing: RW.Space.s2) {
-                        ForEach(s.targets) { HojeTargetChip(target: $0) }
+                        ForEach(s.targets) { TodayTargetChip(target: $0) }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -117,7 +117,7 @@ struct HojeView: View {
         .rwCard(RW.Radius.lg, padding: RW.Space.s5)
     }
 
-    private func restCard(_ next: HojeNextSession) -> some View {
+    private func restCard(_ next: TodayNextSession) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
             Label("Dia de descanso", systemImage: "moon.zzz")
                 .font(.footnote.weight(.semibold)).textCase(.uppercase)
@@ -150,7 +150,7 @@ struct HojeView: View {
         .rwCard(RW.Radius.lg, padding: RW.Space.s5)
     }
 
-    private func completedCard(_ p: HojePlanSummary) -> some View {
+    private func completedCard(_ p: TodayPlanSummary) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s4) {
             Label("Plano concluído", systemImage: "flag.checkered")
                 .font(.footnote.weight(.semibold)).textCase(.uppercase)
@@ -170,7 +170,7 @@ struct HojeView: View {
         .rwCard(RW.Radius.lg, padding: RW.Space.s5)
     }
 
-    // MARK: Semana
+    // MARK: Week
 
     private var weekSection: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
@@ -178,7 +178,7 @@ struct HojeView: View {
                 HStack(alignment: .firstTextBaseline) { weekTitle; Spacer(); adherenceText }
                 VStack(alignment: .leading, spacing: RW.Space.s1) { weekTitle; adherenceText }
             }
-            HojeWeekStrip(days: content.week)
+            TodayWeekStrip(days: content.week)
                 .rwCard(RW.Radius.md, padding: RW.Space.s2)
         }
     }
@@ -200,7 +200,7 @@ struct HojeView: View {
     }
 }
 
-// MARK: - Auxiliares privados
+// MARK: - Private helpers
 
 private struct TrailingIconLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -208,7 +208,7 @@ private struct TrailingIconLabelStyle: LabelStyle {
     }
 }
 
-/// Quebra itens em linhas quando não cabem (Dynamic Type grande).
+/// Wraps items onto new lines when they do not fit (large Dynamic Type).
 private struct FlowRow: Layout {
     var spacing: CGFloat
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -235,13 +235,13 @@ private struct FlowRow: Layout {
 
 // MARK: - Previews
 
-#Preview("Pendente · escuro") { HojeView(content: HojeMock.pending).preferredColorScheme(.dark) }
-#Preview("Pendente · claro") { HojeView(content: HojeMock.pending).preferredColorScheme(.light) }
-#Preview("Sessão de teste · escuro") { HojeView(content: HojeMock.test).preferredColorScheme(.dark) }
-#Preview("Descanso · escuro") { HojeView(content: HojeMock.rest).preferredColorScheme(.dark) }
-#Preview("Realizada · claro") { HojeView(content: HojeMock.done).preferredColorScheme(.light) }
-#Preview("Sem Plano · escuro") { HojeView(content: HojeMock.noPlan).preferredColorScheme(.dark) }
-#Preview("Plano concluído · claro") { HojeView(content: HojeMock.completed).preferredColorScheme(.light) }
-#Preview("Dynamic Type XXXL · escuro") {
-    HojeView(content: HojeMock.pending).preferredColorScheme(.dark).dynamicTypeSize(.accessibility3)
+#Preview("Pending · dark") { TodayView(content: TodayMock.pending).preferredColorScheme(.dark) }
+#Preview("Pending · light") { TodayView(content: TodayMock.pending).preferredColorScheme(.light) }
+#Preview("Test Session · dark") { TodayView(content: TodayMock.test).preferredColorScheme(.dark) }
+#Preview("Rest · dark") { TodayView(content: TodayMock.rest).preferredColorScheme(.dark) }
+#Preview("Done · light") { TodayView(content: TodayMock.done).preferredColorScheme(.light) }
+#Preview("No Plan · dark") { TodayView(content: TodayMock.noPlan).preferredColorScheme(.dark) }
+#Preview("Plan completed · light") { TodayView(content: TodayMock.completed).preferredColorScheme(.light) }
+#Preview("Dynamic Type XXXL · dark") {
+    TodayView(content: TodayMock.pending).preferredColorScheme(.dark).dynamicTypeSize(.accessibility3)
 }

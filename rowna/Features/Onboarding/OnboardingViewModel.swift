@@ -5,7 +5,7 @@ import Observation
 final class OnboardingViewModel {
     var step: OnboardingStep = .welcome
 
-    // Permissões (mock; a integração real vem depois).
+    // Permissions (mock; the real integration comes later).
     var health: OnboardingPermission = .undetermined
     var bluetooth: OnboardingPermission = .undetermined
     var calendar: OnboardingPermission = .undetermined
@@ -13,17 +13,17 @@ final class OnboardingViewModel {
     var rowerFound = false
     var isSearchingRower = false
 
-    // Perfil de FC
+    // Heart rate profile
     var restingHR = 60
     var maxHR = 190
     var ageText = ""
     var useAge = false
     var hrFromHealth = false
 
-    // Calendário
+    // Calendar
     var eventTime = Calendar.current.date(from: DateComponents(hour: 6, minute: 30)) ?? .now
 
-    // Pace de referência
+    // Reference Pace
     var referenceChoice: OnboardingReferenceChoice = .testSession
     var manualMinutes = 8
     var manualSeconds = 0

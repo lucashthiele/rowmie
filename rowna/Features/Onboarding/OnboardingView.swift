@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tela 1. Onboarding. `onFinish` leva ao fluxo Criar Plano — Catálogo (tela 9).
+/// Screen 1. Onboarding. `onFinish` leads to the Create Plan — Catalog flow (screen 9).
 struct OnboardingView: View {
     @State private var vm = OnboardingViewModel()
     var onFinish: () -> Void = {}

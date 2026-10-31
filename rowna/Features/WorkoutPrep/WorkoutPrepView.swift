@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Tela 3 — Preparo do Treino (sheet a partir de Hoje/Sessão).
-struct PreparoTreinoView: View {
-    @State private var viewModel: PreparoTreinoViewModel
+/// Screen 3 — Workout Prep (sheet presented from Today/Session).
+struct WorkoutPrepView: View {
+    @State private var viewModel: WorkoutPrepViewModel
     private let onStart: () -> Void
     private let onCancel: () -> Void
 
-    init(viewModel: PreparoTreinoViewModel,
+    init(viewModel: WorkoutPrepViewModel,
          onStart: @escaping () -> Void = {}, onCancel: @escaping () -> Void = {}) {
         _viewModel = State(initialValue: viewModel)
         self.onStart = onStart
@@ -30,7 +30,7 @@ struct PreparoTreinoView: View {
         .animation(.default, value: viewModel.watch)
     }
 
-    // MARK: Cabeçalho
+    // MARK: Header
 
     private var header: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
@@ -41,7 +41,7 @@ struct PreparoTreinoView: View {
                 .accessibilityAddTraits(.isHeader)
             if let s = viewModel.session {
                 Text(s.summary).font(.subheadline).foregroundStyle(RW.Palette.ink2)
-                PreparoTreinoProfile(blocks: s.blocks, label: s.accessibilityProfile)
+                WorkoutPrepProfile(blocks: s.blocks, label: s.accessibilityProfile)
                 HStack(spacing: RW.Space.s2) {
                     Image(systemName: "dial.medium").accessibilityHidden(true)
                     Text(s.instruction)
@@ -58,19 +58,19 @@ struct PreparoTreinoView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: Conexões
+    // MARK: Connections
 
     private var connections: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
             Text("Conexões").metricLabel().accessibilityAddTraits(.isHeader)
-            PreparoTreinoPill(device: "Remadora", symbol: "figure.rower", kind: rowerKind,
+            WorkoutPrepPill(device: "Remadora", symbol: "figure.rower", kind: rowerKind,
                               detail: rowerDetail, action: viewModel.reconnectRower)
-            PreparoTreinoPill(device: "Apple Watch", symbol: "applewatch", kind: watchKind,
+            WorkoutPrepPill(device: "Apple Watch", symbol: "applewatch", kind: watchKind,
                               detail: watchDetail, action: viewModel.reconnectWatch)
         }
     }
 
-    private var rowerKind: PreparoTreinoPill.Kind {
+    private var rowerKind: WorkoutPrepPill.Kind {
         switch viewModel.rower {
         case .connected: .connected
         case .searching, .connecting: .connecting
@@ -87,7 +87,7 @@ struct PreparoTreinoView: View {
         case .disconnected: "toque para reconectar"
         }
     }
-    private var watchKind: PreparoTreinoPill.Kind {
+    private var watchKind: WorkoutPrepPill.Kind {
         switch viewModel.watch {
         case .connected: .connected
         case .connecting: .connecting
@@ -103,23 +103,23 @@ struct PreparoTreinoView: View {
         }
     }
 
-    // MARK: Avisos
+    // MARK: Notices
 
     @ViewBuilder private var notices: some View {
         VStack(spacing: RW.Space.s3) {
             switch viewModel.rower {
             case .notFound:
-                PreparoTreinoNotice(symbol: "magnifyingglass", tint: RW.Palette.caution, soft: RW.Palette.cautionSoft,
+                WorkoutPrepNotice(symbol: "magnifyingglass", tint: RW.Palette.caution, soft: RW.Palette.cautionSoft,
                                     title: "Remadora não encontrada",
                                     message: "Ligue a máquina e feche outros apps que usem a Remadora, como o Kinomap.")
             case .inUse:
-                PreparoTreinoNotice(symbol: "exclamationmark.triangle", tint: RW.Palette.caution, soft: RW.Palette.cautionSoft,
+                WorkoutPrepNotice(symbol: "exclamationmark.triangle", tint: RW.Palette.caution, soft: RW.Palette.cautionSoft,
                                     title: "Remadora em uso por outro app",
                                     message: "A Remadora aceita uma conexão por vez. Feche o outro app, como o Kinomap, e toque para reconectar.")
             default: EmptyView()
             }
             if case .appNotOpen = viewModel.watch {
-                PreparoTreinoNotice(symbol: "applewatch", tint: RW.Palette.info, soft: RW.Palette.infoSoft,
+                WorkoutPrepNotice(symbol: "applewatch", tint: RW.Palette.info, soft: RW.Palette.infoSoft,
                                     title: "Abra o Rowna no relógio",
                                     message: "O Apple Watch só envia a FC com o app aberto.")
             }
@@ -131,7 +131,7 @@ struct PreparoTreinoView: View {
         }
     }
 
-    // MARK: Rodapé
+    // MARK: Footer
 
     private var footer: some View {
         VStack(spacing: RW.Space.s2) {
@@ -158,20 +158,20 @@ struct PreparoTreinoView: View {
     }
 }
 
-#Preview("Escuro · conectado") {
-    PreparoTreinoView(viewModel: .init(session: .mock, rower: .connected, watch: .connected(bpm: 72)))
+#Preview("Dark · connected") {
+    WorkoutPrepView(viewModel: .init(session: .mock, rower: .connected, watch: .connected(bpm: 72)))
         .preferredColorScheme(.dark)
 }
-#Preview("Claro · procurando") {
-    PreparoTreinoView(viewModel: .init(session: .mock, rower: .searching, watch: .connecting))
+#Preview("Light · searching") {
+    WorkoutPrepView(viewModel: .init(session: .mock, rower: .searching, watch: .connecting))
         .preferredColorScheme(.light)
 }
-#Preview("Escuro · Remadora em uso, Treino livre") {
-    PreparoTreinoView(viewModel: .init(session: nil, rower: .inUse, watch: .appNotOpen))
+#Preview("Dark · Rower in use, Free Workout") {
+    WorkoutPrepView(viewModel: .init(session: nil, rower: .inUse, watch: .appNotOpen))
         .preferredColorScheme(.dark)
 }
-#Preview("Claro · não encontrada, XXL") {
-    PreparoTreinoView(viewModel: .init(session: .mock, rower: .notFound, watch: .disconnected))
+#Preview("Light · not found, XXL") {
+    WorkoutPrepView(viewModel: .init(session: .mock, rower: .notFound, watch: .disconnected))
         .preferredColorScheme(.light)
         .dynamicTypeSize(.accessibility3)
 }

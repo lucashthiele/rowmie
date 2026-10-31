@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Cabeçalho padrão de cada passo: símbolo, título e texto.
+/// Standard header for each step: symbol, title and text.
 struct OnboardingHeader: View {
     let symbol: String
     let title: String
@@ -27,7 +27,7 @@ struct OnboardingHeader: View {
     }
 }
 
-/// Linha "o que o app lê / grava".
+/// "What the app reads / writes" row.
 struct OnboardingInfoRow: View {
     let symbol: String
     let title: String
@@ -49,7 +49,7 @@ struct OnboardingInfoRow: View {
     }
 }
 
-/// Aviso de permissão negada / sem Bluetooth, com atalho para os Ajustes do iOS.
+/// Notice for denied permission / no Bluetooth, with a shortcut to iOS Settings.
 struct OnboardingNotice: View {
     let title: String
     let message: String
@@ -117,7 +117,7 @@ struct OnboardingSecondaryButton: View {
     }
 }
 
-/// Faixa das 5 Zonas de FC (HRZoneBar sem zona ativa) + lista de limites.
+/// Strip of the 5 Heart Rate Zones (HRZoneBar with no active zone) + list of limits.
 struct OnboardingZoneList: View {
     let zones: [OnboardingHRZone]
 
