@@ -1,15 +1,15 @@
 import Foundation
 
-/// Estado da tela Backup.
+/// Backup screen state.
 enum BackupState: Equatable {
-    /// Nenhuma pasta escolhida: os dados só existem neste aparelho.
-    case semBackup
-    /// Pasta escolhida; `lastBackup` é nil se ainda não houve backup.
-    case configurado(BackupFolder, lastBackup: Date?)
-    /// Backup ou importação em andamento.
-    case executando(BackupFolder, BackupOperation)
-    /// Falha na última operação (ex.: pasta inacessível).
-    case erro(BackupFolder, BackupFailure)
+    /// No folder chosen: data exists only on this device.
+    case noBackup
+    /// Folder chosen; `lastBackup` is nil if no backup has happened yet.
+    case configured(BackupFolder, lastBackup: Date?)
+    /// Backup or import in progress.
+    case running(BackupFolder, BackupOperation)
+    /// Last operation failed (e.g. inaccessible folder).
+    case failed(BackupFolder, BackupFailure)
 }
 
 struct BackupFolder: Equatable {
@@ -18,34 +18,34 @@ struct BackupFolder: Equatable {
 }
 
 enum BackupOperation: Equatable {
-    case exportando, importando
+    case exporting, importing
 
     var label: String {
         switch self {
-        case .exportando: "Fazendo backup…"
-        case .importando: "Importando backup…"
+        case .exporting: "Fazendo backup…"
+        case .importing: "Importando backup…"
         }
     }
 }
 
 enum BackupFailure: Equatable {
-    case pastaInacessivel
-    case arquivoInvalido
-    case semEspaco
+    case inaccessibleFolder
+    case invalidFile
+    case noSpace
 
     var title: String {
         switch self {
-        case .pastaInacessivel: "Não foi possível acessar a pasta"
-        case .arquivoInvalido: "Backup inválido"
-        case .semEspaco: "Sem espaço na pasta"
+        case .inaccessibleFolder: "Não foi possível acessar a pasta"
+        case .invalidFile: "Backup inválido"
+        case .noSpace: "Sem espaço na pasta"
         }
     }
 
     var message: String {
         switch self {
-        case .pastaInacessivel: "Escolha a pasta de novo no app Arquivos. Seus dados continuam neste aparelho."
-        case .arquivoInvalido: "O arquivo não parece um backup do Rowna. Seus dados atuais não foram alterados."
-        case .semEspaco: "Libere espaço no local escolhido ou escolha outra pasta."
+        case .inaccessibleFolder: "Escolha a pasta de novo no app Arquivos. Seus dados continuam neste aparelho."
+        case .invalidFile: "O arquivo não parece um backup do Rowna. Seus dados atuais não foram alterados."
+        case .noSpace: "Libere espaço no local escolhido ou escolha outra pasta."
         }
     }
 }

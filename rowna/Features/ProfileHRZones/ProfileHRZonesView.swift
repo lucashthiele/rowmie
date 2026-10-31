@@ -1,18 +1,18 @@
 import SwiftUI
 
-struct PerfilZonasFCView: View {
-    var state: PerfilZonasFCState = PerfilZonasFCMock.health
+struct ProfileHRZonesView: View {
+    var state: ProfileHRZonesState = ProfileHRZonesMock.health
     var onOpenHealthSettings: () -> Void = {}
-    var onSave: (PerfilZonasFCProfile) -> Void = { _ in }
+    var onSave: (ProfileHRZonesProfile) -> Void = { _ in }
 
-    @State private var profile: PerfilZonasFCProfile
-    @State private var healthStatus: PerfilZonasFCHealthStatus
-    @State private var editing: PerfilZonasFCField?
-    private let original: PerfilZonasFCProfile
+    @State private var profile: ProfileHRZonesProfile
+    @State private var healthStatus: ProfileHRZonesHealthStatus
+    @State private var editing: ProfileHRZonesField?
+    private let original: ProfileHRZonesProfile
 
-    init(state: PerfilZonasFCState = PerfilZonasFCMock.health,
+    init(state: ProfileHRZonesState = ProfileHRZonesMock.health,
          onOpenHealthSettings: @escaping () -> Void = {},
-         onSave: @escaping (PerfilZonasFCProfile) -> Void = { _ in }) {
+         onSave: @escaping (ProfileHRZonesProfile) -> Void = { _ in }) {
         self.state = state
         self.onOpenHealthSettings = onOpenHealthSettings
         self.onSave = onSave
@@ -43,7 +43,7 @@ struct PerfilZonasFCView: View {
             }
         }
         .sheet(item: $editing) { field in
-            PerfilZonasFCEditSheet(field: field, profile: $profile, healthAvailable: healthStatus == .authorized)
+            ProfileHRZonesEditSheet(field: field, profile: $profile, healthAvailable: healthStatus == .authorized)
                 .presentationDetents([.medium])
         }
     }
@@ -64,7 +64,7 @@ struct PerfilZonasFCView: View {
         .background(RW.Palette.cautionSoft, in: .rect(cornerRadius: RW.Radius.md, style: .continuous))
     }
 
-    // MARK: Valores
+    // MARK: Values
 
     private var valuesSection: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
@@ -92,7 +92,7 @@ struct PerfilZonasFCView: View {
         }
     }
 
-    private func row(_ field: PerfilZonasFCField, value: String?, source: PerfilZonasFCSource,
+    private func row(_ field: ProfileHRZonesField, value: String?, source: ProfileHRZonesSource,
                      footnote: String? = nil) -> some View {
         Button { editing = field } label: {
             HStack(spacing: RW.Space.s3) {
@@ -123,14 +123,14 @@ struct PerfilZonasFCView: View {
         .accessibilityHint("Toque para editar")
     }
 
-    @ViewBuilder private func sourceTag(_ source: PerfilZonasFCSource) -> some View {
+    @ViewBuilder private func sourceTag(_ source: ProfileHRZonesSource) -> some View {
         if source != .missing {
             Label(source.title, systemImage: source.icon)
                 .font(.caption).foregroundStyle(source == .health ? RW.Palette.lake : RW.Palette.ink2)
         }
     }
 
-    // MARK: Zonas
+    // MARK: Zones
 
     private var zonesSection: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
@@ -155,7 +155,7 @@ struct PerfilZonasFCView: View {
         }
     }
 
-    private func zoneRow(_ z: PerfilZonasFCZone) -> some View {
+    private func zoneRow(_ z: ProfileHRZonesZone) -> some View {
         HStack(spacing: RW.Space.s3) {
             RoundedRectangle(cornerRadius: 3).fill(z.color).frame(width: 6, height: 32)
             VStack(alignment: .leading, spacing: 0) {
@@ -172,9 +172,9 @@ struct PerfilZonasFCView: View {
     }
 }
 
-// MARK: - Campos e edição
+// MARK: - Fields and editing
 
-enum PerfilZonasFCField: String, Identifiable {
+enum ProfileHRZonesField: String, Identifiable {
     case resting, max, age, weight
     var id: String { rawValue }
     var title: String {
@@ -194,7 +194,7 @@ enum PerfilZonasFCField: String, Identifiable {
     }
 }
 
-extension PerfilZonasFCSource {
+extension ProfileHRZonesSource {
     var title: String {
         switch self { case .health: "Apple Health"; case .manual: "Manual"; case .missing: "" }
     }
@@ -206,9 +206,9 @@ extension PerfilZonasFCSource {
     }
 }
 
-struct PerfilZonasFCEditSheet: View {
-    let field: PerfilZonasFCField
-    @Binding var profile: PerfilZonasFCProfile
+struct ProfileHRZonesEditSheet: View {
+    let field: ProfileHRZonesField
+    @Binding var profile: ProfileHRZonesProfile
     let healthAvailable: Bool
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
@@ -219,7 +219,7 @@ struct PerfilZonasFCEditSheet: View {
             Form {
                 if field == .max || field == .age {
                     Picker("Calcular a partir de", selection: $profile.maxMode) {
-                        ForEach(PerfilZonasFCMaxMode.allCases) { Text($0.title).tag($0) }
+                        ForEach(ProfileHRZonesMaxMode.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .onChange(of: profile.maxMode) { _, _ in text = "" }
@@ -250,7 +250,7 @@ struct PerfilZonasFCEditSheet: View {
         }
     }
 
-    private var effectiveField: PerfilZonasFCField {
+    private var effectiveField: ProfileHRZonesField {
         switch field {
         case .max, .age: profile.maxMode == .age ? .age : .max
         default: field
@@ -279,7 +279,7 @@ struct PerfilZonasFCEditSheet: View {
         dismiss()
     }
 
-    /// Mock: no app real, relê o valor do HealthKit.
+    /// Mock: in the real app, re-reads the value from HealthKit.
     private func restoreHealth() {
         switch effectiveField {
         case .resting: profile.restingSource = .health
@@ -293,16 +293,16 @@ struct PerfilZonasFCEditSheet: View {
 
 // MARK: - Previews
 
-#Preview("Escuro") {
-    NavigationStack { PerfilZonasFCView() }.preferredColorScheme(.dark)
+#Preview("Dark") {
+    NavigationStack { ProfileHRZonesView() }.preferredColorScheme(.dark)
 }
-#Preview("Claro") {
-    NavigationStack { PerfilZonasFCView(state: PerfilZonasFCMock.manual) }.preferredColorScheme(.light)
+#Preview("Light") {
+    NavigationStack { ProfileHRZonesView(state: ProfileHRZonesMock.manual) }.preferredColorScheme(.light)
 }
-#Preview("Sem permissão") {
-    NavigationStack { PerfilZonasFCView(state: PerfilZonasFCMock.denied) }.preferredColorScheme(.dark)
+#Preview("No permission") {
+    NavigationStack { ProfileHRZonesView(state: ProfileHRZonesMock.denied) }.preferredColorScheme(.dark)
 }
-#Preview("Carregando · Dynamic Type") {
-    NavigationStack { PerfilZonasFCView(state: PerfilZonasFCMock.loading) }
+#Preview("Loading · Dynamic Type") {
+    NavigationStack { ProfileHRZonesView(state: ProfileHRZonesMock.loading) }
         .preferredColorScheme(.dark).dynamicTypeSize(.accessibility2)
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct BackupView: View {
-    @State var state: BackupState = .semBackup
+    @State var state: BackupState = .noBackup
     var onChooseFolder: () -> Void = {}
     var onBackupNow: () -> Void = {}
     var onImport: () -> Void = {}
@@ -13,10 +13,10 @@ struct BackupView: View {
             VStack(alignment: .leading, spacing: RW.Space.s4) {
                 header
                 switch state {
-                case .semBackup: semBackup
-                case .configurado(let folder, let last): configurado(folder, last)
-                case .executando(let folder, let op): executando(folder, op)
-                case .erro(let folder, let failure): erro(folder, failure)
+                case .noBackup: noBackup
+                case .configured(let folder, let last): configured(folder, last)
+                case .running(let folder, let op): running(folder, op)
+                case .failed(let folder, let failure): failed(folder, failure)
                 }
             }
             .padding(.horizontal, RW.Space.s4)
@@ -41,9 +41,9 @@ struct BackupView: View {
             .foregroundStyle(RW.Palette.ink2)
     }
 
-    // MARK: Estados
+    // MARK: States
 
-    private var semBackup: some View {
+    private var noBackup: some View {
         VStack(alignment: .leading, spacing: RW.Space.s4) {
             BackupNotice(
                 icon: "exclamationmark.triangle.fill",
@@ -53,7 +53,7 @@ struct BackupView: View {
         }
     }
 
-    private func configurado(_ folder: BackupFolder, _ last: Date?) -> some View {
+    private func configured(_ folder: BackupFolder, _ last: Date?) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s4) {
             summaryCard(folder, last)
             if last == nil {
@@ -68,7 +68,7 @@ struct BackupView: View {
         }
     }
 
-    private func executando(_ folder: BackupFolder, _ op: BackupOperation) -> some View {
+    private func running(_ folder: BackupFolder, _ op: BackupOperation) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s4) {
             summaryCard(folder, nil, showLast: false)
             HStack(spacing: RW.Space.s3) {
@@ -82,7 +82,7 @@ struct BackupView: View {
         }
     }
 
-    private func erro(_ folder: BackupFolder, _ failure: BackupFailure) -> some View {
+    private func failed(_ folder: BackupFolder, _ failure: BackupFailure) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s4) {
             BackupNotice(
                 icon: "xmark.octagon.fill", title: failure.title, message: failure.message,
@@ -93,7 +93,7 @@ struct BackupView: View {
         }
     }
 
-    // MARK: Peças
+    // MARK: Pieces
 
     private func summaryCard(_ folder: BackupFolder, _ last: Date?, showLast: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
@@ -135,21 +135,21 @@ struct BackupView: View {
     }
 }
 
-#Preview("Sem backup · escuro") {
-    NavigationStack { BackupView(state: .semBackup) }.preferredColorScheme(.dark)
+#Preview("No backup · dark") {
+    NavigationStack { BackupView(state: .noBackup) }.preferredColorScheme(.dark)
 }
-#Preview("Configurado · escuro") {
-    NavigationStack { BackupView(state: .configurado(BackupMock.folder, lastBackup: BackupMock.lastBackup)) }
+#Preview("Configured · dark") {
+    NavigationStack { BackupView(state: .configured(BackupMock.folder, lastBackup: BackupMock.lastBackup)) }
         .preferredColorScheme(.dark)
 }
-#Preview("Configurado · claro") {
-    NavigationStack { BackupView(state: .configurado(BackupMock.folder, lastBackup: BackupMock.lastBackup)) }
+#Preview("Configured · light") {
+    NavigationStack { BackupView(state: .configured(BackupMock.folder, lastBackup: BackupMock.lastBackup)) }
         .preferredColorScheme(.light)
 }
-#Preview("Executando · claro") {
-    NavigationStack { BackupView(state: .executando(BackupMock.folder, .exportando)) }.preferredColorScheme(.light)
+#Preview("Running · light") {
+    NavigationStack { BackupView(state: .running(BackupMock.folder, .exporting)) }.preferredColorScheme(.light)
 }
-#Preview("Erro · escuro XXL") {
-    NavigationStack { BackupView(state: .erro(BackupMock.folder, .pastaInacessivel)) }
+#Preview("Error · dark XXL") {
+    NavigationStack { BackupView(state: .failed(BackupMock.folder, .inaccessibleFolder)) }
         .preferredColorScheme(.dark).dynamicTypeSize(.accessibility2)
 }

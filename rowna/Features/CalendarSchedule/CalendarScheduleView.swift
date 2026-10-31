@@ -1,12 +1,12 @@
 import SwiftUI
 
-struct CalendarioHorariosView: View {
-    @State private var state: CalendarioHorariosState
-    var onChange: (CalendarioHorariosState) -> Void
+struct CalendarScheduleView: View {
+    @State private var state: CalendarScheduleState
+    var onChange: (CalendarScheduleState) -> Void
     var onOpenSystemSettings: () -> Void
 
-    init(state: CalendarioHorariosState = CalendarioHorariosMock.on,
-         onChange: @escaping (CalendarioHorariosState) -> Void = { _ in },
+    init(state: CalendarScheduleState = CalendarScheduleMock.on,
+         onChange: @escaping (CalendarScheduleState) -> Void = { _ in },
          onOpenSystemSettings: @escaping () -> Void = {}) {
         _state = State(initialValue: state)
         self.onChange = onChange
@@ -77,8 +77,8 @@ struct CalendarioHorariosView: View {
 
     private var exceptionsSection: some View {
         Section {
-            ForEach(CalendarioHorariosWeekday.allCases) { day in
-                CalendarioHorariosExceptionRow(
+            ForEach(CalendarScheduleWeekday.allCases) { day in
+                CalendarScheduleExceptionRow(
                     day: day, defaultTime: state.defaultTime,
                     exception: state.exceptions[day],
                     onSet: { state.exceptions[day] = $0 },
@@ -103,17 +103,17 @@ struct CalendarioHorariosView: View {
         }
     }
 
-    private func timeBinding(_ kp: WritableKeyPath<CalendarioHorariosState, CalendarioHorariosTime>) -> Binding<Date> {
+    private func timeBinding(_ kp: WritableKeyPath<CalendarScheduleState, CalendarScheduleTime>) -> Binding<Date> {
         Binding(get: { state[keyPath: kp].date },
-                set: { state[keyPath: kp] = CalendarioHorariosTime(date: $0) })
+                set: { state[keyPath: kp] = CalendarScheduleTime(date: $0) })
     }
 }
 
-private struct CalendarioHorariosExceptionRow: View {
-    let day: CalendarioHorariosWeekday
-    let defaultTime: CalendarioHorariosTime
-    let exception: CalendarioHorariosTime?
-    var onSet: (CalendarioHorariosTime) -> Void
+private struct CalendarScheduleExceptionRow: View {
+    let day: CalendarScheduleWeekday
+    let defaultTime: CalendarScheduleTime
+    let exception: CalendarScheduleTime?
+    var onSet: (CalendarScheduleTime) -> Void
     var onClear: () -> Void
 
     var body: some View {
@@ -150,16 +150,16 @@ private struct CalendarioHorariosExceptionRow: View {
     }
 }
 
-#Preview("Desativado · escuro") {
-    NavigationStack { CalendarioHorariosView(state: CalendarioHorariosMock.off) }.preferredColorScheme(.dark)
+#Preview("Off · dark") {
+    NavigationStack { CalendarScheduleView(state: CalendarScheduleMock.off) }.preferredColorScheme(.dark)
 }
-#Preview("Ativado · escuro") {
-    NavigationStack { CalendarioHorariosView(state: CalendarioHorariosMock.withExceptions) }.preferredColorScheme(.dark)
+#Preview("On · dark") {
+    NavigationStack { CalendarScheduleView(state: CalendarScheduleMock.withExceptions) }.preferredColorScheme(.dark)
 }
-#Preview("Ativado · claro") {
-    NavigationStack { CalendarioHorariosView(state: CalendarioHorariosMock.withExceptions) }.preferredColorScheme(.light)
+#Preview("On · light") {
+    NavigationStack { CalendarScheduleView(state: CalendarScheduleMock.withExceptions) }.preferredColorScheme(.light)
 }
-#Preview("Sem acesso · escuro · XXL") {
-    NavigationStack { CalendarioHorariosView(state: CalendarioHorariosMock.denied) }
+#Preview("No access · dark · XXL") {
+    NavigationStack { CalendarScheduleView(state: CalendarScheduleMock.denied) }
         .preferredColorScheme(.dark).dynamicTypeSize(.accessibility2)
 }

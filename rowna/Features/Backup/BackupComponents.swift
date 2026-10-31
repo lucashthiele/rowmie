@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Aviso reutilizável (também mostrado no Onboarding e em Ajustes).
+/// Reusable notice (also shown in Onboarding and Settings).
 struct BackupNotice: View {
     let icon: String
     let title: String
