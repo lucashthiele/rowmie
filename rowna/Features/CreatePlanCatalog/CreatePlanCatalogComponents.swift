@@ -1,30 +1,30 @@
 import SwiftUI
 
-/// Perfil da Sessão: largura = duração, altura = intensidade, cor = tipo de Bloco.
-struct CriarPlanoCatalogoPerfil: View {
-    let blocos: [CriarPlanoCatalogoBloco]
-    var altura: CGFloat = 28
+/// Session Profile: width = duration, height = intensity, color = Block kind.
+struct CreatePlanCatalogProfile: View {
+    let blocks: [CreatePlanCatalogBlock]
+    var height: CGFloat = 28
 
     var body: some View {
-        let total = blocos.reduce(0) { $0 + $1.minutos }
+        let total = blocks.reduce(0) { $0 + $1.minutes }
         GeometryReader { geo in
-            let gaps = CGFloat(max(blocos.count - 1, 0)) * 2
+            let gaps = CGFloat(max(blocks.count - 1, 0)) * 2
             HStack(alignment: .bottom, spacing: 2) {
-                ForEach(Array(blocos.enumerated()), id: \.offset) { _, b in
+                ForEach(Array(blocks.enumerated()), id: \.offset) { _, b in
                     UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 4, style: .continuous)
-                        .fill(b.tipo.color)
-                        .frame(width: max((geo.size.width - gaps) * b.minutos / total, 2), height: altura * b.tipo.intensity)
+                        .fill(b.kind.color)
+                        .frame(width: max((geo.size.width - gaps) * b.minutes / total, 2), height: height * b.kind.intensity)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .bottom)
         }
-        .frame(height: altura)
+        .frame(height: height)
         .accessibilityElement()
-        .accessibilityLabel("Perfil da Sessão: " + blocos.map { "\($0.tipo.nome) \(Int($0.minutos)) minutos" }.joined(separator: ", "))
+        .accessibilityLabel("Perfil da Sessão: " + blocks.map { "\($0.kind.name) \(Int($0.minutes)) minutos" }.joined(separator: ", "))
     }
 }
 
-struct CriarPlanoCatalogoPrimaryButton: View {
+struct CreatePlanCatalogPrimaryButton: View {
     let title: String
     var symbol: String? = nil
     var disabled = false
@@ -46,7 +46,7 @@ struct CriarPlanoCatalogoPrimaryButton: View {
     }
 }
 
-struct CriarPlanoCatalogoSecondaryButton: View {
+struct CreatePlanCatalogSecondaryButton: View {
     let title: String
     var role: ButtonRole? = nil
     let action: () -> Void
@@ -60,39 +60,39 @@ struct CriarPlanoCatalogoSecondaryButton: View {
     }
 }
 
-struct CriarPlanoCatalogoAviso: View {
-    enum Tom { case caution, info, danger }
-    let tom: Tom
+struct CreatePlanCatalogNotice: View {
+    enum Tone { case caution, info, danger }
+    let tone: Tone
     let symbol: String
-    let texto: String
+    let text: String
 
-    private var cor: Color { switch tom { case .caution: RW.Palette.caution; case .info: RW.Palette.info; case .danger: RW.Palette.danger } }
-    private var fundo: Color { switch tom { case .caution: RW.Palette.cautionSoft; case .info: RW.Palette.infoSoft; case .danger: RW.Palette.dangerSoft } }
+    private var color: Color { switch tone { case .caution: RW.Palette.caution; case .info: RW.Palette.info; case .danger: RW.Palette.danger } }
+    private var background: Color { switch tone { case .caution: RW.Palette.cautionSoft; case .info: RW.Palette.infoSoft; case .danger: RW.Palette.dangerSoft } }
 
     var body: some View {
         HStack(alignment: .top, spacing: RW.Space.s3) {
-            Image(systemName: symbol).foregroundStyle(cor).accessibilityHidden(true)
-            Text(texto).font(.subheadline).foregroundStyle(RW.Palette.ink).fixedSize(horizontal: false, vertical: true)
+            Image(systemName: symbol).foregroundStyle(color).accessibilityHidden(true)
+            Text(text).font(.subheadline).foregroundStyle(RW.Palette.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .padding(RW.Space.s3)
-        .background(fundo, in: .rect(cornerRadius: RW.Radius.sm, style: .continuous))
+        .background(background, in: .rect(cornerRadius: RW.Radius.sm, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Cabeçalho padrão de cada passo.
-struct CriarPlanoCatalogoCabecalho: View {
-    let passo: CriarPlanoCatalogoPasso
-    let titulo: String
-    var subtitulo: String? = nil
+/// Standard header of each step.
+struct CreatePlanCatalogHeader: View {
+    let step: CreatePlanCatalogStep
+    let title: String
+    var subtitle: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s1) {
-            Text("Passo \((CriarPlanoCatalogoPasso.allCases.firstIndex(of: passo) ?? 0) + 1) de \(CriarPlanoCatalogoPasso.allCases.count)")
+            Text("Passo \((CreatePlanCatalogStep.allCases.firstIndex(of: step) ?? 0) + 1) de \(CreatePlanCatalogStep.allCases.count)")
                 .metricLabel()
-            Text(titulo).font(.title2.bold()).foregroundStyle(RW.Palette.ink)
-            if let subtitulo { Text(subtitulo).font(.body).foregroundStyle(RW.Palette.ink2) }
+            Text(title).font(.title2.bold()).foregroundStyle(RW.Palette.ink)
+            if let subtitle { Text(subtitle).font(.body).foregroundStyle(RW.Palette.ink2) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -100,8 +100,8 @@ struct CriarPlanoCatalogoCabecalho: View {
     }
 }
 
-/// Moldura de passo: conteúdo rolável + ação fixa embaixo.
-struct CriarPlanoCatalogoPassoLayout<Content: View, Footer: View>: View {
+/// Step frame: scrollable content + fixed action at the bottom.
+struct CreatePlanCatalogStepLayout<Content: View, Footer: View>: View {
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
 

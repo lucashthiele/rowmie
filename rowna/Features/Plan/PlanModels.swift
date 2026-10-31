@@ -1,40 +1,40 @@
 import SwiftUI
 
-// MARK: - Modelos locais da tela Plano (prefixo Plano para evitar colisão)
+// MARK: - Local models for the Plan screen (Plan prefix to avoid collisions)
 
-enum PlanoPhase: CaseIterable {
-    case base, construcao, recuperacao, pico, polimento
+enum PlanPhase: CaseIterable {
+    case base, build, recovery, peak, taper
 
     var name: String {
         switch self {
         case .base: "Base"
-        case .construcao: "Construção"
-        case .recuperacao: "Recuperação"
-        case .pico: "Pico"
-        case .polimento: "Polimento"
+        case .build: "Construção"
+        case .recovery: "Recuperação"
+        case .peak: "Pico"
+        case .taper: "Polimento"
         }
     }
     var color: Color {
         switch self {
         case .base: RW.Palette.blockCooldown
-        case .construcao: RW.Palette.accent
-        case .recuperacao: RW.Palette.blockRest
-        case .pico: RW.Palette.zone5
-        case .polimento: RW.Palette.blockWarmup
+        case .build: RW.Palette.accent
+        case .recovery: RW.Palette.blockRest
+        case .peak: RW.Palette.zone5
+        case .taper: RW.Palette.blockWarmup
         }
     }
     var intensity: CGFloat {
         switch self {
         case .base: 0.4
-        case .construcao: 0.7
-        case .recuperacao: 0.3
-        case .pico: 1.0
-        case .polimento: 0.5
+        case .build: 0.7
+        case .recovery: 0.3
+        case .peak: 1.0
+        case .taper: 0.5
         }
     }
 }
 
-enum PlanoBlockKind {
+enum PlanBlockKind {
     case warmup, work, rest, cooldown
     var color: Color {
         switch self {
@@ -54,13 +54,13 @@ enum PlanoBlockKind {
     }
 }
 
-struct PlanoBlock: Identifiable {
+struct PlanBlock: Identifiable {
     let id = UUID()
-    let kind: PlanoBlockKind
+    let kind: PlanBlockKind
     let weight: Double
 }
 
-enum PlanoStatus {
+enum PlanStatus {
     case done, pending, today, test, partial, skipped
 
     var text: String {
@@ -105,97 +105,97 @@ enum PlanoStatus {
     }
 }
 
-struct PlanoSessionRow: Identifiable {
+struct PlanSessionRow: Identifiable {
     let id = UUID()
     let dayNumber: Int
     let weekday: String      // "ter"
     let title: String
     let summary: String      // "6 × 500 m"
-    let blocks: [PlanoBlock]
-    let status: PlanoStatus
-    /// Dia de descanso: sem Sessão, exibido em ink-3.
+    let blocks: [PlanBlock]
+    let status: PlanStatus
+    /// Rest day: no Session, shown in ink-3.
     var isRest: Bool = false
 }
 
-struct PlanoWeekGroup: Identifiable {
+struct PlanWeekGroup: Identifiable {
     let id = UUID()
     let number: Int
-    let phase: PlanoPhase
-    let countText: String    // "1 de 3" / "3 Sessões"
-    let rows: [PlanoSessionRow]
+    let phase: PlanPhase
+    let countText: String    // count label, e.g. "1 de 3"
+    let rows: [PlanSessionRow]
     let isCurrent: Bool
 }
 
-struct PlanoWeekChip: Identifiable {
-    let id: Int              // número da semana
-    let phase: PlanoPhase
+struct PlanWeekChip: Identifiable {
+    let id: Int              // week number
+    let phase: PlanPhase
     let isCurrent: Bool
     let isPast: Bool
 }
 
-struct PlanoReferencePace {
+struct PlanReferencePace {
     let pace: String
     let detail: String
 }
 
-struct PlanoActive {
+struct PlanActive {
     let subtitle: String
-    let progressTitle: String   // "Semana 3 de 8" ou "Semana 3"
-    let progressTrailing: String? // "prova 21 dez"; nil se contínuo
-    let weeks: [PlanoWeekChip] // vazio no Plano contínuo
-    let reference: PlanoReferencePace
-    let groups: [PlanoWeekGroup]
+    let progressTitle: String   // e.g. "Semana 3 de 8" or "Semana 3"
+    let progressTrailing: String? // e.g. "prova 21 dez"; nil if continuous
+    let weeks: [PlanWeekChip] // empty on a continuous Plan
+    let reference: PlanReferencePace
+    let groups: [PlanWeekGroup]
 }
 
-enum PlanoState {
-    case active(PlanoActive)
+enum PlanState {
+    case active(PlanActive)
     case empty
 }
 
-enum PlanoMock {
-    private static func b(_ k: PlanoBlockKind, _ w: Double) -> PlanoBlock { .init(kind: k, weight: w) }
-    private static let intervals: [PlanoBlock] = [b(.warmup, 2), b(.work, 1), b(.rest, 0.5), b(.work, 1), b(.rest, 0.5), b(.work, 1), b(.cooldown, 1.5)]
-    private static let steady: [PlanoBlock] = [b(.warmup, 1), b(.work, 4), b(.cooldown, 1)]
+enum PlanMock {
+    private static func b(_ k: PlanBlockKind, _ w: Double) -> PlanBlock { .init(kind: k, weight: w) }
+    private static let intervals: [PlanBlock] = [b(.warmup, 2), b(.work, 1), b(.rest, 0.5), b(.work, 1), b(.rest, 0.5), b(.work, 1), b(.cooldown, 1.5)]
+    private static let steady: [PlanBlock] = [b(.warmup, 1), b(.work, 4), b(.cooldown, 1)]
 
-    private static let reference = PlanoReferencePace(pace: "2:04,0 /500 m", detail: "2000 m em 8:16,0 · 12 out")
+    private static let reference = PlanReferencePace(pace: "2:04,0 /500 m", detail: "2000 m em 8:16,0 · 12 out")
 
-    static let active = PlanoState.active(PlanoActive(
+    static let active = PlanState.active(PlanActive(
         subtitle: "2000 m — melhorar o tempo · 3 dias por semana",
         progressTitle: "Semana 3 de 8",
         progressTrailing: "prova 21 dez",
         weeks: (1...8).map { n in
-            let phase: PlanoPhase = [.base, .base, .construcao, .recuperacao, .construcao, .pico, .pico, .polimento][n - 1]
-            return PlanoWeekChip(id: n, phase: phase, isCurrent: n == 3, isPast: n < 3)
+            let phase: PlanPhase = [.base, .base, .build, .recovery, .build, .peak, .peak, .taper][n - 1]
+            return PlanWeekChip(id: n, phase: phase, isCurrent: n == 3, isPast: n < 3)
         },
         reference: reference,
         groups: [
-            PlanoWeekGroup(number: 3, phase: .construcao, countText: "1 de 3", rows: [
+            PlanWeekGroup(number: 3, phase: .build, countText: "1 de 3", rows: [
                 .init(dayNumber: 27, weekday: "ter", title: "Intervalos", summary: "6 × 500 m", blocks: intervals, status: .done),
                 .init(dayNumber: 28, weekday: "qua", title: "Descanso", summary: "", blocks: [], status: .pending, isRest: true),
                 .init(dayNumber: 29, weekday: "qui", title: "Rodagem", summary: "30 min", blocks: steady, status: .pending),
                 .init(dayNumber: 31, weekday: "sáb", title: "Intervalos", summary: "4 × 1000 m", blocks: intervals, status: .today),
             ], isCurrent: true),
-            PlanoWeekGroup(number: 4, phase: .recuperacao, countText: "3 Sessões", rows: [
+            PlanWeekGroup(number: 4, phase: .recovery, countText: "3 Sessões", rows: [
                 .init(dayNumber: 3, weekday: "ter", title: "Rodagem", summary: "25 min", blocks: steady, status: .pending),
                 .init(dayNumber: 5, weekday: "qui", title: "Rodagem", summary: "20 min", blocks: steady, status: .pending),
                 .init(dayNumber: 7, weekday: "sáb", title: "Intervalos", summary: "3 × 500 m", blocks: intervals, status: .pending),
             ], isCurrent: false),
         ]))
 
-    /// Plano de duração contínua (Resistência): sem prova, só semana corrente e próximas.
-    static let continuous = PlanoState.active(PlanoActive(
+    /// Continuous-duration Plan (Endurance): no race, only the current and upcoming weeks.
+    static let continuous = PlanState.active(PlanActive(
         subtitle: "Resistência — condicionamento · 3 dias por semana",
         progressTitle: "Semana 5",
         progressTrailing: nil,
         weeks: [],
         reference: reference,
         groups: [
-            PlanoWeekGroup(number: 5, phase: .base, countText: "1 de 3", rows: [
+            PlanWeekGroup(number: 5, phase: .base, countText: "1 de 3", rows: [
                 .init(dayNumber: 27, weekday: "ter", title: "Rodagem", summary: "40 min", blocks: steady, status: .done),
                 .init(dayNumber: 29, weekday: "qui", title: "Rodagem", summary: "45 min", blocks: steady, status: .pending),
                 .init(dayNumber: 31, weekday: "sáb", title: "Rodagem", summary: "50 min", blocks: steady, status: .today),
             ], isCurrent: true),
-            PlanoWeekGroup(number: 6, phase: .base, countText: "3 Sessões", rows: [
+            PlanWeekGroup(number: 6, phase: .base, countText: "3 Sessões", rows: [
                 .init(dayNumber: 3, weekday: "ter", title: "Rodagem", summary: "45 min", blocks: steady, status: .pending),
             ], isCurrent: false),
         ]))

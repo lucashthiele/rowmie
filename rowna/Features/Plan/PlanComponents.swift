@@ -1,9 +1,9 @@
 import SwiftUI
 
-// MARK: - Perfil da Sessão (pequeno)
+// MARK: - Session Profile (small)
 
-struct PlanoSessionProfile: View {
-    let blocks: [PlanoBlock]
+struct PlanSessionProfile: View {
+    let blocks: [PlanBlock]
     var height: CGFloat = 28
 
     var body: some View {
@@ -26,10 +26,10 @@ struct PlanoSessionProfile: View {
     }
 }
 
-// MARK: - Selo de status
+// MARK: - Status badge
 
-struct PlanoStatusBadge: View {
-    let status: PlanoStatus
+struct PlanStatusBadge: View {
+    let status: PlanStatus
     var body: some View {
         Label(status.text, systemImage: status.symbol)
             .font(.footnote.weight(.semibold))
@@ -39,10 +39,10 @@ struct PlanoStatusBadge: View {
     }
 }
 
-// MARK: - Faixa de semanas por fase
+// MARK: - Week strip by phase
 
-struct PlanoWeekStrip: View {
-    let weeks: [PlanoWeekChip]
+struct PlanWeekStrip: View {
+    let weeks: [PlanWeekChip]
 
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
@@ -77,15 +77,15 @@ struct PlanoWeekStrip: View {
     }
 
     private var legend: some View {
-        let used = PlanoPhase.allCases.filter { p in weeks.contains { $0.phase == p } }
+        let used = PlanPhase.allCases.filter { p in weeks.contains { $0.phase == p } }
         return FlowLegend(phases: used)
     }
 }
 
 private struct FlowLegend: View {
-    let phases: [PlanoPhase]
+    let phases: [PlanPhase]
     var body: some View {
-        // Quebra de linha natural em Dynamic Type grande.
+        // Natural line break at large Dynamic Type.
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), alignment: .leading)], alignment: .leading, spacing: 6) {
             ForEach(phases, id: \.name) { p in
                 HStack(spacing: 6) {
@@ -98,10 +98,10 @@ private struct FlowLegend: View {
     }
 }
 
-// MARK: - Cartão do Pace de referência
+// MARK: - Reference Pace card
 
-struct PlanoReferenceCard: View {
-    let reference: PlanoReferencePace
+struct PlanReferenceCard: View {
+    let reference: PlanReferencePace
     let action: () -> Void
 
     var body: some View {
@@ -130,10 +130,10 @@ struct PlanoReferenceCard: View {
     }
 }
 
-// MARK: - Linha de Sessão
+// MARK: - Session row
 
-struct PlanoSessionCardRow: View {
-    let row: PlanoSessionRow
+struct PlanSessionCardRow: View {
+    let row: PlanSessionRow
     let action: () -> Void
 
     var body: some View {
@@ -167,10 +167,10 @@ struct PlanoSessionCardRow: View {
                 VStack(alignment: .leading, spacing: RW.Space.s1) {
                     Text(row.title).font(.callout.weight(.semibold)).foregroundStyle(RW.Palette.ink)
                     Text(row.summary).font(.subheadline).foregroundStyle(RW.Palette.ink2).monospacedDigit()
-                    PlanoSessionProfile(blocks: row.blocks).frame(maxWidth: 120)
+                    PlanSessionProfile(blocks: row.blocks).frame(maxWidth: 120)
                 }
                 Spacer(minLength: RW.Space.s2)
-                PlanoStatusBadge(status: row.status)
+                PlanStatusBadge(status: row.status)
             }
             .padding(RW.Space.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
