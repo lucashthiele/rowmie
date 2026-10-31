@@ -45,3 +45,7 @@ App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do
 ## Código e idioma
 
 Interface e avisos de voz em pt-BR; código em inglês.
+
+## Apple Watch (target watchOS)
+
+O projeto tem um segundo target/scheme, `rowna Watch` (bundle id `com.lucashthiele.rowna.watchkitapp`, watchOS 27.2, app standalone), cujo ponto de entrada é `rowna Watch/RownaWatchApp.swift` exibindo `AppleWatchView`. Ele compila apenas `rowna Watch/` e `AppleWatchView.swift`/`AppleWatchModels.swift` de `rowna/Features/AppleWatch` (membership por arquivo em `rowna.xcodeproj/project.xcproj`); o target iOS `rowna` continua compilando a pasta inteira, sem alterações. Para compilar: `xcodebuild -scheme "rowna Watch" -destination 'generic/platform=watchOS Simulator' build`; para rodar, escolha o scheme `rowna Watch` no Xcode com um simulador de Apple Watch.
