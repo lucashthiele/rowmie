@@ -1,0 +1,56 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Rowna</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .lake { fill:var(--lake); }
+  .accent { fill:var(--accent); }
+  .deep { fill:var(--ink); }
+  .tint { fill:var(--accent-soft); }
+  .warm { fill:var(--block-warmup); }
+  .blk { rx:var(--radius-md); }
+  .bar { rx:var(--radius-xs); }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-family:var(--font-rounded); font-size:112px; line-height:.9; font-weight:700; letter-spacing:-.03em; color:var(--ink); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      lake 144×280 slab bled off the top (the water) · ink 192×128 bled off the top-right · accent 112×80 (the oar blade) · accent-soft 336×128 bled off the right, the ground of the profile — ≈ 40% of 960×288
+  arrangement one tall lake slab with satellites; bottoms of lake and tint on one line space-6 above the edge; space-4 gutters
+  pattern     the literal motif: a Session Profile (README "A forma da Sessão é a assinatura") — warm-up bar, four work bars, three rest stubs, a cooldown bar, on one baseline over the tint
+  scales      sides in space-2 multiples; gutters space-4; bar pitch space-6 + space-1; corners radius-md on blocks, radius-xs on bars
+-->
+<rect class="lake blk" x="0" y="-16" width="144" height="280" rx="16"/>
+<rect class="deep blk" x="160" y="-16" width="336" height="136" rx="16"/>
+<rect class="accent blk" x="176" y="32" width="112" height="72" rx="16"/>
+<rect class="tint blk" x="160" y="136" width="336" height="128" rx="16"/>
+<rect class="warm bar" x="176" y="208" width="40" height="40" rx="6"/>
+<rect class="accent bar" x="224" y="160" width="24" height="88" rx="6"/>
+<rect class="lake bar" x="252" y="228" width="16" height="20" rx="6"/>
+<rect class="accent bar" x="272" y="160" width="24" height="88" rx="6"/>
+<rect class="lake bar" x="300" y="228" width="16" height="20" rx="6"/>
+<rect class="accent bar" x="320" y="160" width="24" height="88" rx="6"/>
+<rect class="lake bar" x="348" y="228" width="16" height="20" rx="6"/>
+<rect class="accent bar" x="368" y="160" width="24" height="88" rx="6"/>
+<rect class="lake bar" x="400" y="216" width="56" height="32" rx="6"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Rowna</h1>
+<p class="tag">Treino de remo indoor, guiado pelo Alvo.</p>
+</div>
+</div>
+</body>
+</html>
