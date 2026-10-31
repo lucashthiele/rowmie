@@ -1,0 +1,110 @@
+import Foundation
+import Observation
+
+/// In-memory source of truth for the active Plan and its Sessions. Plan, Today, Session Detail
+/// and Closed Plans read from here; Session actions (skip, remove, move, edit) write to it.
+@MainActor
+@Observable
+final class PlanStore {
+    private(set) var plan: PlanActionsPlan?
+    private(set) var sessions: [PlanActionsSession]
+    private(set) var closedPlans: [ClosedPlansPlan]
+    let today: Date
+
+    /// Session targeted by the Editor / Reschedule sheets (cleared when the sheet is dismissed).
+    var editingSessionID: UUID?
+    var reschedulingSessionID: UUID?
+
+    init(plan: PlanActionsPlan? = PlanActionsMock.plan,
+         sessions: [PlanActionsSession] = PlanActionsMock.sessions,
+         closedPlans: [ClosedPlansPlan] = ClosedPlansMock.plans,
+         today: Date = PlanActionsMock.today) {
+        self.plan = plan; self.sessions = sessions; self.closedPlans = closedPlans; self.today = today
+    }
+
+    private typealias Cal = PlanActionsCalendar
+    private var cal: Calendar { Cal.cal }
+
+    func session(_ id: UUID) -> PlanActionsSession? { sessions.first { $0.id == id } }
+
+    func clearTransient() { editingSessionID = nil; reschedulingSessionID = nil }
+
+    // MARK: Week math
+
+    func weekNumber(of date: Date) -> Int {
+        guard let plan else { return 1 }
+        let days = cal.dateComponents([.day], from: Cal.weekStart(of: plan.start), to: Cal.weekStart(of: date)).day ?? 0
+        return days / 7 + 1
+    }
+    var currentWeek: Int { weekNumber(of: today) }
+    private func sameDay(_ a: Date, _ b: Date) -> Bool { cal.isDate(a, inSameDayAs: b) }
+    var sorted: [PlanActionsSession] { sessions.sorted { $0.date < $1.date } }
+
+    // MARK: Actions
+
+    func skip(_ id: UUID) {
+        guard let i = sessions.firstIndex(where: { $0.id == id }) else { return }
+        sessions[i].status = .skipped
+    }
+
+    func remove(_ id: UUID) { sessions.removeAll { $0.id == id } }
+
+    func move(_ id: UUID, to date: Date) {
+        guard let i = sessions.firstIndex(where: { $0.id == id }) else { return }
+        sessions[i].date = cal.startOfDay(for: date)
+    }
+
+    /// Saves the Editor draft into the Session (name, Blocks, instructions and date).
+    func apply(_ draft: SessionEditorDraft, to id: UUID) {
+        guard let i = sessions.firstIndex(where: { $0.id == id }) else { return }
+        sessions[i].draft = draft
+        if sessions[i].status != .done { sessions[i].date = cal.startOfDay(for: draft.date) }
+    }
+
+    /// Re-spreads the future pending Sessions of every week over the chosen weekdays.
+    func changeWeekdays(_ weekdays: Set<Int>) {
+        guard var plan, !weekdays.isEmpty else { return }
+        plan.weekdays = weekdays
+        self.plan = plan
+        let positions = weekdays.map(Cal.position(ofWeekday:)).sorted()
+        let future = sessions.indices.filter {
+            !sessions[$0].isRest && sessions[$0].status == .pending && sessions[$0].date > today
+        }
+        let byWeek = Dictionary(grouping: future) { Cal.weekStart(of: sessions[$0].date) }
+        for (weekStart, indices) in byWeek {
+            let slots = positions
+                .compactMap { cal.date(byAdding: .day, value: $0, to: weekStart) }
+                .filter { $0 > today }
+            let ordered = indices.sorted { sessions[$0].date < sessions[$1].date }
+            for (k, i) in ordered.enumerated() where k < slots.count { sessions[i].date = slots[k] }
+        }
+    }
+
+    /// Moves the active Plan to the closed Plans; Plan and Today fall to the no-active-Plan state.
+    func endPlan() {
+        guard let plan else { return }
+        let ended = sorted.filter { !$0.isRest && $0.date <= today }
+        let counted = ended.filter { $0.status != .pending }
+        let weeks = Dictionary(grouping: counted) { weekNumber(of: $0.date) }
+            .sorted { $0.key < $1.key }
+            .map { n, items in
+                ClosedPlansWeek(id: n, sessions: items.map {
+                    ClosedPlansSession(name: $0.fullName, date: $0.date, status: closedStatus($0.status))
+                })
+            }
+        let adherence = ended.isEmpty ? 0 : Double(counted.count) / Double(ended.count)
+        closedPlans.insert(ClosedPlansPlan(name: plan.name, start: plan.start, end: today,
+                                           adherence: adherence, reason: .closed, weeks: weeks), at: 0)
+        self.plan = nil
+        sessions = []
+        clearTransient()
+    }
+
+    private func closedStatus(_ s: PlanActionsStatus) -> ClosedPlansSessionStatus {
+        switch s {
+        case .done: .completed
+        case .partial: .partial
+        default: .skipped
+        }
+    }
+}

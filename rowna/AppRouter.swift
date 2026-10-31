@@ -20,6 +20,7 @@ enum AppSheet: Identifiable {
     case createPlanCatalog
     case createPlanCustom
     case workoutSummary
+    case changeDays
 
     var id: String {
         switch self {
@@ -30,6 +31,7 @@ enum AppSheet: Identifiable {
         case .createPlanCatalog: "createPlanCatalog"
         case .createPlanCustom: "createPlanCustom"
         case .workoutSummary: "workoutSummary"
+        case .changeDays: "changeDays"
         }
     }
 }

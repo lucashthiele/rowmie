@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct TodayView: View {
-    @State private var content: TodayContent
+    private let content: TodayContent
+    @State private var suggestionDismissed = false
     var onStartWorkout: () -> Void = {}
     var onFreeWorkout: () -> Void = {}
     var onOpenSession: () -> Void = {}
@@ -14,7 +15,7 @@ struct TodayView: View {
          onOpenSession: @escaping () -> Void = {},
          onOpenWorkout: @escaping () -> Void = {},
          onCreatePlan: @escaping () -> Void = {}) {
-        _content = State(initialValue: content)
+        self.content = content
         self.onStartWorkout = onStartWorkout
         self.onFreeWorkout = onFreeWorkout
         self.onOpenSession = onOpenSession
@@ -26,7 +27,7 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: RW.Space.s5) {
                 header
-                if let s = content.suggestion {
+                if let s = content.suggestion, !suggestionDismissed {
                     TodaySuggestionBanner(suggestion: s, onPrimary: dismissSuggestion, onSecondary: dismissSuggestion)
                         .transition(.opacity.combined(with: .move(edge: .top)))
                 }
@@ -42,7 +43,7 @@ struct TodayView: View {
     }
 
     private func dismissSuggestion() {
-        withAnimation { content.suggestion = nil }
+        withAnimation { suggestionDismissed = true }
     }
 
     // MARK: Header

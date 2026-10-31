@@ -4,6 +4,7 @@ import SwiftUI
 struct RootView: View {
     @Binding var appearance: SettingsAppearance
     @State private var router = AppRouter()
+    @State private var store = PlanStore()
     @AppStorage("didFinishOnboarding") private var didFinishOnboarding = false
 
     var body: some View {
@@ -12,9 +13,10 @@ struct RootView: View {
             Tab("Hoje", systemImage: "figure.rower", value: AppTab.today) {
                 NavigationStack(path: $router.todayPath) {
                     TodayView(
+                        content: store.todayContent,
                         onStartWorkout: { router.startWorkoutFlow(free: false) },
                         onFreeWorkout: { router.startWorkoutFlow(free: true) },
-                        onOpenSession: { router.push(.sessionDetail(SessionDetailDate.todayID)) },
+                        onOpenSession: { router.push(.sessionDetail(store.todaySessionID ?? SessionDetailDate.todayID)) },
                         onOpenWorkout: { router.push(.workoutDetail(WorkoutDetailData.todayID)) },
                         onCreatePlan: { router.present(.createPlanCatalog) })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
@@ -23,7 +25,10 @@ struct RootView: View {
             Tab("Plano", systemImage: "calendar", value: AppTab.plan) {
                 NavigationStack(path: $router.planPath) {
                     PlanView(
+                        state: store.planState,
                         onEditPlan: { router.push(.planEditor) },
+                        onChangeDays: { router.present(.changeDays) },
+                        onEndPlan: { store.endPlan() },
                         onClosedPlans: { router.push(.closedPlans) },
                         onOpenReference: { router.present(.referencePace) },
                         onOpenSession: { router.push(.sessionDetail($0)) },
@@ -47,7 +52,8 @@ struct RootView: View {
                 }
             }
         }
-        .sheet(item: $router.sheet) { sheetContent($0) }
+        .sheet(item: $router.sheet, onDismiss: { store.clearTransient() }) { sheetContent($0) }
+        .environment(store)
         .fullScreenCover(isPresented: $router.showWorkout) {
             WorkoutView(model: router.workout).preferredColorScheme(.dark)
         }
@@ -65,13 +71,13 @@ struct RootView: View {
         switch route {
         case .sessionDetail(let id):
             SessionDetailView(
-                date: .mock(for: id),
+                date: store.detail(for: id) ?? .mock(for: id),
                 onStart: { router.startWorkoutFlow(free: false) },
                 onViewWorkout: { router.push(.workoutDetail(WorkoutDetailData.todayID)) },
-                onReschedule: { router.present(.reschedule) },
-                onEdit: { router.present(.sessionEditor) },
-                onSkip: { router.pop() },
-                onRemove: { router.pop() })
+                onReschedule: { store.reschedulingSessionID = id; router.present(.reschedule) },
+                onEdit: { store.editingSessionID = id; router.present(.sessionEditor) },
+                onSkip: { store.skip(id); router.pop() },
+                onRemove: { store.remove(id); router.pop() })
         case .workoutDetail(let id):
             WorkoutDetailView(data: .mock(for: id))
         case .workoutHistory:
@@ -82,7 +88,7 @@ struct RootView: View {
                 state: .withHistory(current: PersonalBestDetailMock.current, previous: PersonalBestDetailMock.previous),
                 onOpenWorkout: { router.push(.workoutDetail($0.id)) })
         case .closedPlans:
-            ClosedPlansView()
+            ClosedPlansView(state: .ready(store.closedPlans))
         case .planEditor:
             PlanEditorView(
                 onEditSession: { _ in router.present(.sessionEditor) },
@@ -124,10 +130,10 @@ struct RootView: View {
                 onCancel: { router.dismissSheet() })
             .presentationDetents([.large])
         case .reschedule:
-            RescheduleSessionView(
-                onMove: { _ in router.dismissSheet() },
-                onSkip: { router.dismissSheet() },
-                onCancel: { router.dismissSheet() })
+            rescheduleSheet()
+        case .changeDays:
+            PlanActionsChangeDaysView(onClose: { router.dismissSheet() })
+                .environment(store)
         case .sessionEditor:
             SessionEditorView(viewModel: editorModel())
         case .referencePace:
@@ -148,10 +154,31 @@ struct RootView: View {
         }
     }
 
+    @ViewBuilder private func rescheduleSheet() -> some View {
+        let id = store.reschedulingSessionID
+        if let id, let session = store.rescheduleSession(for: id) {
+            RescheduleSessionView(
+                session: session,
+                busy: store.busyDays(excluding: id),
+                onMove: { store.move(id, to: $0); router.dismissSheet() },
+                onSkip: { store.skip(id); router.dismissSheet() },
+                onCancel: { router.dismissSheet() })
+        } else {
+            RescheduleSessionView(
+                onMove: { _ in router.dismissSheet() },
+                onSkip: { router.dismissSheet() },
+                onCancel: { router.dismissSheet() })
+        }
+    }
+
     private func editorModel() -> SessionEditorViewModel {
-        let vm = SessionEditorViewModel.mock
+        let id = store.editingSessionID
+        let vm = id.flatMap { store.editorDraft(for: $0) }.map { SessionEditorViewModel(draft: $0) } ?? .mock
         vm.onClose = { router.dismissSheet() }
-        vm.onSave = { _ in router.dismissSheet() }
+        vm.onSave = { draft in
+            if let id { store.apply(draft, to: id) }
+            router.dismissSheet()
+        }
         return vm
     }
 
