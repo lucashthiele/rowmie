@@ -61,6 +61,8 @@ struct PlanActionsPlan: Codable {
     var weekdays: Set<Int>
     var phases: [PlanPhase]
     var reference: PlanReferencePace
+    /// Reference Pace in seconds per 500 m when known (nil: the Plan starts with a test Session).
+    var referenceSeconds: Int? = nil
 
     func phase(ofWeek n: Int) -> PlanPhase {
         phases.isEmpty ? .base : phases[min(max(n, 1), phases.count) - 1]

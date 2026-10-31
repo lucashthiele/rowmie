@@ -16,6 +16,9 @@ final class CreatePlanCatalogViewModel {
     var paceManual = false
     var paceManualSeconds = 127
 
+    /// Commits the chosen options to the PlanStore (wired by the host).
+    var onCreate: (CreatePlanCatalogViewModel) -> Void = { _ in }
+
     var path: [CreatePlanCatalogStep] = []
     var creation: CreatePlanCatalogCreation = .idle
     var confirmingEnd = false
@@ -111,6 +114,7 @@ final class CreatePlanCatalogViewModel {
         creation = .creating
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(600))
+            onCreate(self)
             hasPlanActive = false
             creation = .idle
             if calendarEnabled { path.append(.calendar) } else { onFinish() }

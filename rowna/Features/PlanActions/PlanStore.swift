@@ -9,7 +9,9 @@ final class PlanStore {
     private(set) var plan: PlanActionsPlan? { didSet { scheduleSave() } }
     private(set) var sessions: [PlanActionsSession] { didSet { scheduleSave() } }
     private(set) var closedPlans: [ClosedPlansPlan] { didSet { scheduleSave() } }
-    let today: Date
+    /// Injectable clock; `today` is the start of the current day.
+    @ObservationIgnored let clock: () -> Date
+    var today: Date { PlanActionsCalendar.cal.startOfDay(for: clock()) }
 
     // Persistence (see PlanStore+Persistence.swift)
     @ObservationIgnored var persistence: (any DocumentStore)?
@@ -22,11 +24,16 @@ final class PlanStore {
     var editingSessionID: UUID?
     var reschedulingSessionID: UUID?
 
-    init(plan: PlanActionsPlan? = PlanActionsMock.plan,
-         sessions: [PlanActionsSession] = PlanActionsMock.sessions,
-         closedPlans: [ClosedPlansPlan] = ClosedPlansMock.plans,
-         today: Date = PlanActionsMock.today) {
-        self.plan = plan; self.sessions = sessions; self.closedPlans = closedPlans; self.today = today
+    /// Production starts empty (no active Plan) until a saved snapshot is restored.
+    init(plan: PlanActionsPlan? = nil, sessions: [PlanActionsSession] = [],
+         closedPlans: [ClosedPlansPlan] = [], clock: @escaping () -> Date = { .now }) {
+        self.plan = plan; self.sessions = sessions; self.closedPlans = closedPlans; self.clock = clock
+    }
+
+    /// Mock data for previews and tests only.
+    static func preview() -> PlanStore {
+        PlanStore(plan: PlanActionsMock.plan, sessions: PlanActionsMock.sessions,
+                  closedPlans: ClosedPlansMock.plans, clock: { PlanActionsMock.today })
     }
 
     private typealias Cal = PlanActionsCalendar

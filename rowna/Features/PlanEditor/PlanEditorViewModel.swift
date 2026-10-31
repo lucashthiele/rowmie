@@ -14,6 +14,8 @@ final class PlanEditorViewModel {
     var simulateError: Bool
 
     var onSaved: () -> Void = {}
+    /// Commits the edited Plan (wired to `PlanStore.applyEdit`).
+    var onSave: (PlanEditorViewModel) -> Void = { _ in }
 
     init(name: String, goal: String, weeks: [PlanEditorWeek], saveState: PlanEditorSaveState = .idle,
          simulateError: Bool = false) {
@@ -78,6 +80,7 @@ final class PlanEditorViewModel {
             saveState = .error
         } else {
             saveState = .idle
+            onSave(self)
             onSaved()
         }
     }
