@@ -11,7 +11,7 @@ final class CreatePlanCatalogViewModel {
     var template: CreatePlanCatalogTemplate?
     var frequency = 3
     var days: Set<Int> = []              // Calendar weekday: 1 = Sunday … 7 = Saturday
-    var date = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+    var date: Date
     var includeSessionTest = true
     var paceManual = false
     var paceManualSeconds = 127
@@ -23,7 +23,13 @@ final class CreatePlanCatalogViewModel {
     var creation: CreatePlanCatalogCreation = .idle
     var confirmingEnd = false
 
-    init(hasPlanActive: Bool = true, paceReferenceSeconds: Int? = nil, calendarEnabled: Bool = true) {
+    /// Injectable clock, used to validate the dates.
+    @ObservationIgnored private let clock: () -> Date
+
+    init(hasPlanActive: Bool = true, paceReferenceSeconds: Int? = nil, calendarEnabled: Bool = true,
+         clock: @escaping () -> Date = { .now }) {
+        self.clock = clock
+        self.date = Calendar.current.date(byAdding: .day, value: 1, to: clock()) ?? clock()
         self.hasPlanActive = hasPlanActive
         self.paceReferenceSeconds = paceReferenceSeconds
         self.calendarEnabled = calendarEnabled
@@ -57,7 +63,7 @@ final class CreatePlanCatalogViewModel {
     var daysComplete: Bool { days.count == frequency }
 
     // Dates
-    private var today: Date { Calendar.current.startOfDay(for: .now) }
+    private var today: Date { Calendar.current.startOfDay(for: clock()) }
 
     var start: Date {
         guard let m = template else { return date }

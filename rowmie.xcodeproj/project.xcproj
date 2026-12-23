@@ -22,6 +22,7 @@
   "files": [
     { "kind": "folder", "path": "rowmie", "target-membership": [ "rowmie" ] },
     { "kind": "folder", "path": "rowmie Watch", "target-membership": [ "rowmie Watch" ] },
+    { "kind": "folder", "path": "rowmieTests", "target-membership": [ "rowmieTests" ] },
     { "path": "rowmie/Features/AppleWatch/AppleWatchView.swift", "target-membership": [ "rowmie Watch/compile-sources" ] },
     { "path": "rowmie/Features/AppleWatch/AppleWatchModels.swift", "target-membership": [ "rowmie Watch/compile-sources" ] },
     {
@@ -30,6 +31,7 @@
       "children": [
         { "path": "<PRODUCTS>/rowmie.app", "id": "A0E6008330964EC800A2CA5D", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/rowmie Watch.app", "id": "A0E6008330964EC800A2CA6D", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/rowmieTests.xctest", "id": "A0E6008330964EC800A2CA7D", "type": "wrapper.cfbundle", "index": false },
       ],
     },
   ],
@@ -120,6 +122,35 @@
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "4",
         "WATCHOS_DEPLOYMENT_TARGET": "27.2",
+      },
+    }, {
+      "name": "rowmieTests",
+      "id": "A0E6008230964EC800A2CA7C",
+      "product": "Products/rowmieTests.xctest",
+      "product-type": "bundle.unit-test",
+      "test-host-target": "rowmie",
+      "dependencies": [
+        "rowmie",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "BUNDLE_LOADER": "$(TEST_HOST)",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "H2ZZ569AL5",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.lucashthiele.rownaTests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/rowmie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/rowmie",
       },
     },
   ],
