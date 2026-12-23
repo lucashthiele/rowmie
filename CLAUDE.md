@@ -13,6 +13,8 @@ decisões de arquitetura em `docs/adr/`.
   componente afetado em `design-system/components/`.
   - Use os tokens de `rowmie/Shared/RWTheme.swift` (`RW`) e os componentes
     existentes, sem cor, fonte ou espaçamento avulso.
+  - `design-system/` é um submódulo. Se a pasta estiver vazia (worktree nova),
+    rode `git submodule update --init`.
   - Se o design system não cobrir o caso, pergunte antes de criar algo novo.
 
 ## Antes de commitar

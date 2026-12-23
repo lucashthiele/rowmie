@@ -26,7 +26,7 @@ App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do
 |---|---|
 | `rowmie/` | Código-fonte do app (SwiftUI) |
 | `rowmie.xcodeproj/` | Projeto Xcode |
-| `design-system/` | Tokens, componentes e protótipos HTML das telas ([README](design-system/README.md)) |
+| `design-system/` | Tokens, componentes e protótipos HTML das telas ([README](design-system/README.md)). Submódulo do repo [rowmie-design-system](https://github.com/lucashthiele/rowmie-design-system) |
 | `docs/` | Escopo, telas, glossário e decisões de arquitetura |
 
 ## Documentação
@@ -37,6 +37,8 @@ App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do
 - ADRs: [Watch como sensor de FC](docs/adr/0001-watch-como-sensor-de-fc.md) · [Calendário de mão única](docs/adr/0002-calendario-mao-unica.md) · [Conta Apple gratuita](docs/adr/0003-conta-apple-gratuita.md)
 
 ## Como rodar
+
+Antes de tudo, baixe o design system: `git submodule update --init`.
 
 1. Abra `rowmie.xcodeproj` no Xcode.
 2. Selecione seu iPhone como destino e configure seu Apple ID em *Signing & Capabilities*.

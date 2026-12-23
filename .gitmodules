@@ -1,0 +1,4 @@
+[submodule "design-system"]
+	path = design-system
+	url = ../rowmie-design-system.git
+	branch = main
