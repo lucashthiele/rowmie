@@ -64,10 +64,9 @@ A [CI](.github/workflows/ci.yml) roda a cada PR e a cada push na `main`: compila
 
 ## Firebase
 
-1. No [console do Firebase](https://console.firebase.google.com), crie um projeto e adicione um app iOS com o bundle id `com.lucashthiele.rowna`.
+1. No [console do Firebase](https://console.firebase.google.com), crie um projeto e adicione um app iOS com o bundle id `com.lucashthiele.rowmie`.
 2. Baixe o `GoogleService-Info.plist` e coloque em `rowmie/` (o arquivo é ignorado pelo git).
-3. *Authentication → Sign-in method*: ative **Anônimo**.
-4. *Firestore Database*: crie o banco (modo produção) e publique `firebase/firestore.rules`.
+3. Em `firebase/`, ajuste o ID do projeto em `.firebaserc` e rode `firebase deploy --only firestore,auth`. O comando cria o banco na região `nam5` (não dá para mudar depois), publica as regras e ativa o login **Anônimo**.
 
 Sem o plist, o app roda em modo local (arquivos JSON no aparelho). Os dados ficam em `users/{uid}/…`.
 
@@ -77,4 +76,4 @@ Interface e avisos de voz em inglês (principal) e pt-BR (secundário); hoje só
 
 ## Apple Watch (target watchOS)
 
-O projeto tem um segundo target/scheme, `rowmie Watch` (bundle id `com.lucashthiele.rowna.watchkitapp`, watchOS 27.2, app standalone), cujo ponto de entrada é `rowmie Watch/RowmieWatchApp.swift` exibindo `AppleWatchView`. Ele compila apenas `rowmie Watch/` e `AppleWatchView.swift`/`AppleWatchModels.swift` de `rowmie/Features/AppleWatch` (membership por arquivo em `rowmie.xcodeproj/project.xcproj`); o target iOS `rowmie` continua compilando a pasta inteira, sem alterações. Para compilar: `xcodebuild -scheme "rowmie Watch" -destination 'generic/platform=watchOS Simulator' build`; para rodar, escolha o scheme `rowmie Watch` no Xcode com um simulador de Apple Watch.
+O projeto tem um segundo target/scheme, `rowmie Watch` (bundle id `com.lucashthiele.rowmie.watchkitapp`, watchOS 27.2, app standalone), cujo ponto de entrada é `rowmie Watch/RowmieWatchApp.swift` exibindo `AppleWatchView`. Ele compila apenas `rowmie Watch/` e `AppleWatchView.swift`/`AppleWatchModels.swift` de `rowmie/Features/AppleWatch` (membership por arquivo em `rowmie.xcodeproj/project.xcproj`); o target iOS `rowmie` continua compilando a pasta inteira, sem alterações. Para compilar: `xcodebuild -scheme "rowmie Watch" -destination 'generic/platform=watchOS Simulator' build`; para rodar, escolha o scheme `rowmie Watch` no Xcode com um simulador de Apple Watch.
