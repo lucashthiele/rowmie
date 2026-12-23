@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/cache@v6
         # Keeps Firebase compiled. The app itself is always rebuilt: a checkout makes its files newer than the cache.
         with:
@@ -33,7 +35,29 @@ jobs:
             ${{ env.PACKAGES }}
             .build/derived/Build
           key: ios-xcode27.2-${{ hashFiles('rowmie.xcodeproj/project.xcproj', 'rowmie.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-      # Built before any simulator starts: a booted simulator can overload this runner (actions/runner-images#15553).
+      # A stock simulator takes about 5 min to settle on this runner. mobai-ci boots a prepared copy without the iOS
+      # background services the tests do not use. The checksum pins the exact binary: update it with the version.
+      - name: Install mobai-ci
+        env:
+          VERSION: 0.22.0
+          SHA256: d7fc812cf1d65fc706cfb97160f30a9e7753c1ce1b3a947e14eb2e82fecc1ebc
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o mobai-ci.tar.gz \
+            "https://github.com/MobAI-App/mobai-ci/releases/download/v$VERSION/mobai-ci_${VERSION}_darwin_arm64.tar.gz"
+          echo "$SHA256  mobai-ci.tar.gz" | shasum -a 256 -c -
+          tar -xzf mobai-ci.tar.gz mobai-ci
+          echo "SIM_CACHE_KEY=sim-$ImageOS-$ImageVersion-mobai$VERSION-iphone17-ios27.2" >> "$GITHUB_ENV"
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/sim-cache
+          key: ${{ env.SIM_CACHE_KEY }}
+      - name: Boot simulator
+        timeout-minutes: 15
+        run: |
+          UDID=$("$RUNNER_TEMP/mobai-ci" sim boot --cache "$RUNNER_TEMP/sim-cache" --device-type 'iPhone 17' \
+            --runtime com.apple.CoreSimulator.SimRuntime.iOS-27-2 | tee /dev/stderr | tail -1)
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
       - name: Build
         run: |
           xcodebuild build-for-testing -project rowmie.xcodeproj -scheme rowmie \
@@ -44,7 +68,7 @@ jobs:
         timeout-minutes: 25
         run: |
           xcodebuild test-without-building -project rowmie.xcodeproj -scheme rowmie \
-            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -destination-timeout 600 \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" -destination-timeout 300 \
             -derivedDataPath .build/derived -clonedSourcePackagesDirPath "$PACKAGES" \
             -parallel-testing-worker-count 1 -resultBundlePath .build/tests.xcresult CODE_SIGNING_ALLOWED=NO
       - name: Coverage
@@ -63,6 +87,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/cache@v6
         with:
           path: ${{ env.PACKAGES }}
