@@ -10,12 +10,12 @@ struct ClosedPlansView: View {
             switch state {
             case .loading: ClosedPlansLoading()
             case .error:
-                ClosedPlansMessage(icon: "exclamationmark.triangle", title: "Não foi possível carregar",
-                                        message: "Tente novamente em instantes.", retryTitle: "Tentar de novo", onRetry: onRetry)
+                ClosedPlansMessage(icon: "exclamationmark.triangle", title: String(localized: "Could not load"),
+                                        message: String(localized: "Try again in a moment."), retryTitle: String(localized: "Try again"), onRetry: onRetry)
             case .ready(let plans):
                 if plans.isEmpty {
-                    ClosedPlansMessage(icon: "archivebox", title: "Nenhum Plano encerrado",
-                                            message: "Planos concluídos ou encerrados aparecerão aqui.")
+                    ClosedPlansMessage(icon: "archivebox", title: String(localized: "No ended Plans"),
+                                            message: String(localized: "Finished or ended Plans will show up here."))
                 } else {
                     List(plans) { plan in
                         NavigationLink { ClosedPlansDetailView(plan: plan) } label: { ClosedPlansRow(plan: plan) }
@@ -27,7 +27,7 @@ struct ClosedPlansView: View {
             }
         }
         .background(RW.Palette.bg)
-        .navigationTitle("Planos encerrados")
+        .navigationTitle("Ended Plans")
         .navigationBarTitleDisplayMode(.large)
     }
 }
@@ -45,15 +45,15 @@ struct ClosedPlansRow: View {
             Text(ClosedPlansFormat.period(plan.start, plan.end))
                 .font(.footnote).foregroundStyle(RW.Palette.ink2)
             HStack(spacing: RW.Space.s2) {
-                Text("Aderência").metricLabel()
+                Text("Adherence").metricLabel()
                 Text("\(plan.percent)%").metricMD().foregroundStyle(RW.Palette.ink)
             }
         }
         .padding(.vertical, RW.Space.s1)
         .frame(minHeight: RW.Size.tap, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(plan.name), \(ClosedPlansFormat.period(plan.start, plan.end)), \(plan.reason.label), Aderência \(plan.percent) por cento")
-        .accessibilityHint("Abre o detalhe do Plano")
+        .accessibilityLabel("\(plan.name), \(ClosedPlansFormat.period(plan.start, plan.end)), \(plan.reason.label), Adherence \(plan.percent) percent")
+        .accessibilityHint("Opens the Plan details")
     }
 }
 
@@ -76,7 +76,7 @@ struct ClosedPlansDetailView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: RW.Space.s2) {
-                    Text("Aderência final").metricLabel()
+                    Text("Final Adherence").metricLabel()
                     Text("\(plan.percent)%").metricXL().foregroundStyle(RW.Palette.ink)
                     HStack {
                         ClosedPlansReasonBadge(reason: plan.reason)
@@ -85,7 +85,7 @@ struct ClosedPlansDetailView: View {
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Aderência final \(plan.percent) por cento, \(plan.reason.label), \(ClosedPlansFormat.period(plan.start, plan.end))")
+                .accessibilityLabel("Final Adherence \(plan.percent) percent, \(plan.reason.label), \(ClosedPlansFormat.period(plan.start, plan.end))")
                 .listRowBackground(RW.Palette.surface)
             }
             ForEach(plan.weeks) { week in
@@ -94,7 +94,7 @@ struct ClosedPlansDetailView: View {
                         HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: RW.Space.s1) {
                                 Text(s.name).font(.body).foregroundStyle(RW.Palette.ink)
-                                Text(ClosedPlansFormat.day.string(from: s.date))
+                                Text(ClosedPlansFormat.day(s.date))
                                     .font(.footnote).foregroundStyle(RW.Palette.ink2)
                             }
                             Spacer(minLength: RW.Space.s2)
@@ -107,7 +107,7 @@ struct ClosedPlansDetailView: View {
                         }
                         .frame(minHeight: RW.Size.tap)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(s.name), \(ClosedPlansFormat.day.string(from: s.date)), \(s.status.label)")
+                        .accessibilityLabel("\(s.name), \(ClosedPlansFormat.day(s.date)), \(s.status.label)")
                         .listRowBackground(RW.Palette.surface)
                     }
                 }
@@ -125,7 +125,7 @@ struct ClosedPlansLoading: View {
     var body: some View {
         VStack(spacing: RW.Space.s3) {
             ProgressView()
-            Text("Carregando Planos…").font(.callout).foregroundStyle(RW.Palette.ink2)
+            Text("Loading Plans…").font(.callout).foregroundStyle(RW.Palette.ink2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)

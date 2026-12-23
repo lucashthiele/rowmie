@@ -132,7 +132,7 @@ extension WorkoutRecord {
                 workNumber += 1; workDone += 1
                 if let avg, let t = vm.target { result = avg < t.fast ? .fast : avg > t.slow ? .slow : .onTarget }
             }
-            blocks.append(.init(name: b.kind == .work ? "Tiro \(workNumber)" : b.kind.title,
+            blocks.append(.init(name: b.kind == .work ? String(localized: "Interval \(workNumber)") : b.kind.title,
                                 kind: Self.kindName(b.kind), start: start, end: end, seconds: Double(b.seconds),
                                 averagePace: avg, result: result))
         }

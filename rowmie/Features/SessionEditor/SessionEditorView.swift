@@ -12,15 +12,15 @@ struct SessionEditorView: View {
         NavigationStack {
             Group {
                 if vm.phase == .loading {
-                    ProgressView("Carregando…").frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ProgressView("Loading…").frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else { list }
             }
             .background(RW.Palette.bg)
-            .navigationTitle("Editar Sessão").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Edit Session").navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { vm.onClose() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { vm.onClose() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Salvar") { Task { await vm.save() } }.disabled(!vm.canSave)
+                    Button("Save") { Task { await vm.save() } }.disabled(!vm.canSave)
                 }
             }
             .environment(\.editMode, $editMode)
@@ -36,53 +36,53 @@ struct SessionEditorView: View {
     private var list: some View {
         List {
             if vm.draft.done {
-                notice("Sessão realizada", "Só o texto pode ser editado; os Alvos ficam congelados.", "lock.fill", RW.Palette.info, RW.Palette.infoSoft)
+                notice(String(localized: "Session completed"), String(localized: "Only the text can be edited; the Targets are frozen."), "lock.fill", RW.Palette.info, RW.Palette.infoSoft)
                     .listRowInsets(.init()).listRowBackground(Color.clear)
             }
-            Section("Sessão") {
-                TextField("Nome da Sessão", text: $vm.draft.name)
-                DatePicker("Data", selection: $vm.draft.date, displayedComponents: .date).disabled(vm.draft.done)
-                DatePicker("Horário do evento", selection: $vm.draft.timeOfDay, displayedComponents: .hourAndMinute)
+            Section("Session") {
+                TextField("Session name", text: $vm.draft.name)
+                DatePicker("Date", selection: $vm.draft.date, displayedComponents: .date).disabled(vm.draft.done)
+                DatePicker("Event time", selection: $vm.draft.timeOfDay, displayedComponents: .hourAndMinute)
             }
-            Section("Perfil da Sessão") {
+            Section("Session profile") {
                 SessionEditorProfile(blocks: vm.blocksExpanded).padding(.vertical, RW.Space.s2)
             }
             Section {
                 ForEach(vm.draft.items) { item in row(item) }
                     .onMove(perform: vm.move)
                 if vm.draft.items.isEmpty {
-                    Text("Nenhum Bloco ainda. Toque em “Adicionar Bloco”.").font(.subheadline).foregroundStyle(RW.Palette.ink2)
+                    Text("No Blocks yet. Tap “Add Block”.").font(.subheadline).foregroundStyle(RW.Palette.ink2)
                 }
                 if !vm.draft.done {
-                    Button { vm.newBlock() } label: { Label("Adicionar Bloco", systemImage: "plus.circle.fill") }
+                    Button { vm.newBlock() } label: { Label("Add Block", systemImage: "plus.circle.fill") }
                         .frame(minHeight: RW.Size.tap)
                 }
             } header: {
                 HStack {
-                    Text("Blocos e Repetições")
+                    Text("Blocks and Repeats")
                     Spacer()
                     if !vm.draft.done && !vm.draft.items.isEmpty {
-                        Button(editMode.isEditing ? "Concluir" : "Organizar") {
+                        Button(editMode.isEditing ? String(localized: "Done") : String(localized: "Organize")) {
                             editMode = editMode.isEditing ? .inactive : .active; vm.selection = []
                         }.font(.footnote.weight(.semibold)).textCase(nil)
                     }
                 }
             } footer: {
                 if vm.showErrorValidation {
-                    Label("Inclua ao menos um Bloco de trabalho.", systemImage: "exclamationmark.triangle.fill")
+                    Label("Include at least one work Block.", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(RW.Palette.danger).font(.footnote.weight(.semibold))
                 }
             }
             if editMode.isEditing && !vm.draft.done {
                 Section {
-                    Button("Agrupar em Repetição \"2×\"") { vm.group() }.disabled(!vm.canGroup)
-                } footer: { Text("Marque Blocos avulsos para agrupar; depois ajuste o N.") }
+                    Button("Group into a “2×” Repeat") { vm.group() }.disabled(!vm.canGroup)
+                } footer: { Text("Select single Blocks to group; then adjust the number.") }
             }
-            Section("Instrução") {
-                TextField("Resistência, observações…", text: $vm.draft.instruction, axis: .vertical).lineLimit(2...6)
+            Section("Instructions") {
+                TextField("Resistance, notes…", text: $vm.draft.instruction, axis: .vertical).lineLimit(2...6)
             }
             if vm.phase == .errorSave {
-                notice("Não foi possível salvar", "Confira a conexão e tente de novo. Suas edições continuam aqui.", "xmark.octagon.fill", RW.Palette.danger, RW.Palette.dangerSoft)
+                notice(String(localized: "Could not save"), String(localized: "Check your connection and try again. Your edits are still here."), "xmark.octagon.fill", RW.Palette.danger, RW.Palette.dangerSoft)
                     .listRowInsets(.init()).listRowBackground(Color.clear)
             }
         }
@@ -91,7 +91,7 @@ struct SessionEditorView: View {
         .safeAreaInset(edge: .bottom) {
             Button { Task { await vm.save() } } label: {
                 Group {
-                    if vm.phase == .saving { ProgressView() } else { Text(vm.phase == .errorSave ? "Tentar de novo" : "Salvar Sessão") }
+                    if vm.phase == .saving { ProgressView() } else { Text(vm.phase == .errorSave ? String(localized: "Try again") : String(localized: "Save Session")) }
                 }.frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).controlSize(.extraLarge).buttonBorderShape(.capsule)
@@ -113,12 +113,12 @@ struct SessionEditorView: View {
             case .repeatGroup(let id, let n, let blocks):
                 VStack(alignment: .leading, spacing: RW.Space.s2) {
                     HStack {
-                        Text("\(n)× repetir").font(.subheadline.weight(.semibold)).foregroundStyle(RW.Palette.ink2)
+                        Text("Repeat \(n)×").font(.subheadline.weight(.semibold)).foregroundStyle(RW.Palette.ink2)
                         Spacer()
                         if !vm.draft.done {
-                            Stepper("Repetições", value: .init(get: { n }, set: { vm.adjustTimes(id, delta: $0 - n) }), in: 1...20)
+                            Stepper("Repeats", value: .init(get: { n }, set: { vm.adjustTimes(id, delta: $0 - n) }), in: 1...20)
                                 .labelsHidden()
-                                .accessibilityLabel("Repetições").accessibilityValue("\(n) vezes")
+                                .accessibilityLabel("Repeats").accessibilityValue("\(n) times")
                         }
                     }
                     ForEach(blocks) { SessionEditorBlockRow(block: $0, reference: vm.draft.paceReference) }
@@ -134,12 +134,12 @@ struct SessionEditorView: View {
         }
         .swipeActions(edge: .trailing) {
             if !vm.draft.done {
-                Button(role: .destructive) { vm.delete(item) } label: { Label("Excluir", systemImage: "trash") }
-                Button { vm.duplicate(item) } label: { Label("Duplicar", systemImage: "plus.square.on.square") }.tint(RW.Palette.info)
+                Button(role: .destructive) { vm.delete(item) } label: { Label("Delete", systemImage: "trash") }
+                Button { vm.duplicate(item) } label: { Label("Duplicate", systemImage: "plus.square.on.square") }.tint(RW.Palette.info)
             }
         }
-        .accessibilityAction(named: "Duplicar") { if !vm.draft.done { vm.duplicate(item) } }
-        .accessibilityAction(named: "Excluir") { if !vm.draft.done { vm.delete(item) } }
+        .accessibilityAction(named: String(localized: "Duplicate")) { if !vm.draft.done { vm.duplicate(item) } }
+        .accessibilityAction(named: String(localized: "Delete")) { if !vm.draft.done { vm.delete(item) } }
         .accessibilityAddTraits(.isButton)
     }
 

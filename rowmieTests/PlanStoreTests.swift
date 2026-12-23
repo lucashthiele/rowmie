@@ -23,11 +23,11 @@ struct PlanStoreTests {
         store.editingSessionID = UUID()
         store.createCatalogPlan(template: try template("iniciante"), weekdays: [2, 4], date: day(2026, 11, 2),
                                 referenceSeconds: 127, startsWithTest: false)
-        #expect(store.plan?.name == "Iniciante — primeiros 5000 m")
+        #expect(store.plan?.name == "Beginner — first 5000 m")
         #expect(store.referencePaceSeconds == 127)
         #expect(store.sessions.count == 12)
         #expect(store.closedPlans.count == closedBefore + 1)
-        #expect(store.closedPlans[0].name == "2000 m — melhorar o tempo")
+        #expect(store.closedPlans[0].name == "2000 m — improve your time")
         // Oct 27 (done), 29 and 31 (pending): 1 of 3.
         #expect(store.closedPlans[0].percent == 33)
         #expect(store.editingSessionID == nil)
@@ -37,7 +37,7 @@ struct PlanStoreTests {
     func creatingFirstPlan() {
         let empty = PlanStore(clock: { day(2026, 10, 12) })
         empty.createCustomPlan(name: "Meu plano", goal: "", start: day(2026, 10, 12),
-                               weeks: [.init(sessions: [.init(name: "A", day: 0)])], referenceSeconds: 120, includeTest: false)
+                               weeks: [.init(sessions: [.init(name: "A", day: 1)])], referenceSeconds: 120, includeTest: false)
         #expect(empty.plan?.name == "Meu plano")
         #expect(empty.sessions.map(\.title) == ["A"])
         #expect(empty.closedPlans.isEmpty)
@@ -134,9 +134,9 @@ struct PlanStoreTests {
     @Test("The Plan Editor shows Sessions in the right week and day")
     func planEditorModel() {
         let vm = store.planEditorModel()
-        #expect(vm.name == "2000 m — melhorar o tempo")
+        #expect(vm.name == "2000 m — improve your time")
         #expect(vm.weeks.count == 8)
-        #expect(vm.weeks[2].sessions.map(\.day) == [1, 3, 5])
+        #expect(vm.weeks[2].sessions.map(\.day) == [2, 4, 6])
         #expect(vm.weeks[2].sessions.map(\.done) == [true, false, false])
         #expect(PlanStore().planEditorModel().weeks.count == 1)
     }
@@ -146,14 +146,14 @@ struct PlanStoreTests {
         let vm = store.planEditorModel()
         let moved = vm.weeks[3].sessions[0].id, removed = vm.weeks[3].sessions[1].id
         vm.name = " Novo nome "
-        vm.weeks[3].sessions[0].day = 0
+        vm.weeks[3].sessions[0].day = 1
         vm.weeks[3].sessions.remove(at: 1)
-        vm.addSession(week: vm.weeks[4].id, day: 2)
+        vm.addSession(week: vm.weeks[4].id, day: 3)
         await vm.save()
         #expect(store.plan?.name == "Novo nome")
         #expect(store.session(moved)?.date == day(2026, 11, 2))
         #expect(store.session(removed) == nil)
-        let added = try #require(store.sessions.first { $0.title == "Nova Sessão" })
+        let added = try #require(store.sessions.first { $0.title == "New Session" })
         #expect(added.date == day(2026, 11, 11))
         // The completed Session does not change.
         #expect(try session(on: day(2026, 10, 27)).status == .done)
@@ -172,14 +172,14 @@ struct PlanStoreTests {
     @Test("The Plan screen groups by week and highlights the current one")
     func planState() throws {
         guard case .active(let a) = store.planState else { Issue.record("expected an active Plan"); return }
-        #expect(a.progressTitle == "Semana 3 de 8")
-        #expect(a.progressTrailing == "prova 21 dez")
+        #expect(a.progressTitle == "Week 3 of 8")
+        #expect(a.progressTrailing == "race Dec 21")
         #expect(a.weeks.map(\.isCurrent) == [false, false, true, false, false, false, false, false])
         #expect(a.weeks.map(\.isPast) == [true, true, false, false, false, false, false, false])
         #expect(a.groups.map(\.number) == [3, 4])
-        #expect(a.groups.map(\.countText) == ["1 de 3", "3 Sessões"])
+        #expect(a.groups.map(\.countText) == ["1 of 3", "3 Sessions"])
         #expect(a.groups[0].rows.map(\.status) == [.done, .pending, .pending, .today])
-        #expect(a.groups[0].rows.map(\.weekday) == ["ter", "qua", "qui", "sáb"])
+        #expect(a.groups[0].rows.map(\.weekday) == ["Tue", "Wed", "Thu", "Sat"])
         guard case .empty = PlanStore().planState else { Issue.record("expected empty"); return }
     }
 
@@ -198,10 +198,10 @@ struct PlanStoreTests {
     @Test("Session Detail uses the Plan's date, week and pace")
     func detail() throws {
         let d = try #require(store.detail(for: try session(on: day(2026, 10, 31)).id))
-        #expect(d.date == "sábado, 31 out")
-        #expect(d.week == "Semana 3")
-        #expect(d.title == "Intervalos 4 × 1000 m")
-        #expect(d.paceReference == "2:04,0 /500 m")
+        #expect(d.date == "Saturday, October 31")
+        #expect(d.week == "Week 3")
+        #expect(d.title == "Intervals 4 × 1000 m")
+        #expect(d.paceReference == "2:04.0 /500 m")
         #expect(d.status == .pending)
         // A rest day has no detail.
         #expect(store.detail(for: try session(on: day(2026, 10, 28)).id) == nil)
@@ -220,13 +220,13 @@ struct PlanStoreTests {
         let d = try #require(store.detail(for: id))
         #expect(d.title == "Tiros")
         #expect(d.instructions == "Força")
-        #expect(d.blocksExpanded.map(\.title) == ["Aquecimento", "Trabalho · 1000 m", "Descanso · 2:00", "Trabalho · 1000 m",
-                                                   "Descanso · 2:00", "Desaquecimento"])
-        #expect(d.blocksExpanded[1].target == "2:06,0–2:08,0 /500 m")
+        #expect(d.blocksExpanded.map(\.title) == ["Warm-up", "Work · 1000 m", "Rest · 2:00", "Work · 1000 m",
+                                                   "Rest · 2:00", "Cool-down"])
+        #expect(d.blocksExpanded[1].target == "2:06.0–2:08.0 /500 m")
         #expect(d.blocksExpanded[1].duration == "≈ 4:20")
         // 600 + 2 × (260 + 120) + 300 = 1660 s
         #expect(d.duration == "≈ 27 min")
-        #expect(d.distanceWork == "2000 m")
+        #expect(d.distanceWork == "2,000 m")
         #expect(store.editorDraft(for: id)?.name == "Tiros")
     }
 
@@ -247,7 +247,7 @@ struct PlanStoreTests {
     @Test("Rescheduling blocks the days of other Sessions")
     func reschedule() throws {
         let id = try session(on: day(2026, 11, 3)).id
-        #expect(store.rescheduleSession(for: id)?.name == "Rodagem 25 min")
+        #expect(store.rescheduleSession(for: id)?.name == "Steady Row 25 min")
         let busy = store.busyDays(excluding: id)
         #expect(!busy.contains(day(2026, 11, 3)))
         #expect(busy.contains(day(2026, 11, 5)))
@@ -258,15 +258,16 @@ struct PlanStoreTests {
     @Test("Today shows the Session of the day, the week and the missed Session")
     func today() throws {
         let c = store.todayContent
-        #expect(c.dateText == "sábado, 31 de outubro")
-        #expect(c.adherence == "1 de 3 realizadas")
-        #expect(c.week.map(\.number) == [26, 27, 28, 29, 30, 31, 1])
-        #expect(c.week.map(\.marker) == [.none, .done, .none, .pending, .none, .pending, .none])
-        #expect(c.suggestion?.title == "Você perdeu a Rodagem de quinta")
-        #expect(c.suggestion?.primary == "Mover para domingo")
+        #expect(c.dateText == "Saturday, October 31")
+        #expect(c.adherence == "1 of 3 completed")
+        #expect(c.week.map(\.number) == [25, 26, 27, 28, 29, 30, 31])
+        #expect(c.week.map(\.marker) == [.none, .none, .done, .none, .pending, .none, .pending])
+        #expect(c.suggestion?.title == "You missed Thursday’s Steady Row")
+        // Saturday closes the week in the US: no free day is left. RegionTests covers a week with one.
+        #expect(c.suggestion?.primary == "Reschedule")
         guard case .pending(let s) = c.state else { Issue.record("expected a pending Session"); return }
-        #expect(s.title == "Intervalos 4 × 1000 m")
-        #expect(s.eyebrow == "Semana 3 de 8 · Construção")
+        #expect(s.title == "Intervals 4 × 1000 m")
+        #expect(s.eyebrow == "Week 3 of 8 · Build")
         #expect(s.targets.map(\.name) == ["Pace", "Stroke rate"])
         #expect(s.targets.map(\.value) == ["2:06–2:08", "24–26 spm"])
         #expect(store.todaySessionID == (try session(on: day(2026, 10, 31)).id))
@@ -276,7 +277,7 @@ struct PlanStoreTests {
     func todayDone() throws {
         store.completeSession(try session(on: day(2026, 10, 31)).id, partial: false)
         store.skip(try session(on: day(2026, 10, 29)).id)
-        #expect(store.todayContent.adherence == "2 de 3 realizadas · 1 pulada")
+        #expect(store.todayContent.adherence == "2 of 3 completed · 1 skipped")
         #expect(store.todayContent.suggestion == nil)
         guard case .done = store.todayContent.state else { Issue.record("expected a completed Session"); return }
     }
@@ -285,23 +286,23 @@ struct PlanStoreTests {
     func todayRest() throws {
         store.skip(try session(on: day(2026, 10, 31)).id)
         guard case .rest(let next) = store.todayContent.state else { Issue.record("expected rest"); return }
-        #expect(next.title == "Rodagem 25 min")
-        #expect(next.when == "terça-feira, 3 de novembro")
+        #expect(next.title == "Steady Row 25 min")
+        #expect(next.when == "Tuesday, November 3")
         let last = PlanStore(plan: store.plan, sessions: [], clock: { day(2026, 12, 6) })
         guard case .rest(let none) = last.todayContent.state else { Issue.record("expected rest"); return }
-        #expect(none.title == "Nenhuma Sessão agendada")
+        #expect(none.title == "No Session scheduled")
     }
 
     @Test("Test day, and a missed Session with no free day left")
     func todayTest() {
-        let test = PlanStore(plan: store.plan, sessions: [.init(date: day(2026, 10, 25), shape: .steady(minutes: 20)),
-                                                          .init(date: day(2026, 10, 24), shape: .steady(minutes: 20)),
-                                                          .init(date: day(2026, 10, 25), shape: .test)].suffix(2),
-                             clock: { day(2026, 10, 25) })
+        let test = PlanStore(plan: store.plan, sessions: [.init(date: day(2026, 10, 31), shape: .steady(minutes: 20)),
+                                                          .init(date: day(2026, 10, 30), shape: .steady(minutes: 20)),
+                                                          .init(date: day(2026, 10, 31), shape: .test)].suffix(2),
+                             clock: { day(2026, 10, 31) })
         guard case .test(let s) = test.todayContent.state else { Issue.record("expected a test"); return }
-        #expect(s.targets.map(\.name) == ["Esforço"])
-        // Today is Sunday: no free day is left in the week.
-        #expect(test.todayContent.suggestion?.primary == "Remarcar")
+        #expect(s.targets.map(\.name) == ["Effort"])
+        // Today is Saturday: no free day is left in the week.
+        #expect(test.todayContent.suggestion?.primary == "Reschedule")
     }
 
     @Test("Without a Plan, Today has no week")
@@ -316,7 +317,7 @@ struct PlanStoreTests {
         let s = PlanStore(plan: store.plan, sessions: [.init(date: day(2026, 10, 31), shape: .steady(minutes: 30))],
                           clock: { day(2026, 10, 31) })
         guard case .pending(let t) = s.todayContent.state else { Issue.record("expected pending"); return }
-        #expect(t.targets.map(\.name) == ["FC", "Stroke rate"])
+        #expect(t.targets.map(\.name) == ["HR", "Stroke rate"])
         #expect(t.targets.first?.value == "Z2")
     }
 }

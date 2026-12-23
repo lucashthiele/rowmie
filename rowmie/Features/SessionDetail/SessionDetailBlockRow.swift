@@ -26,7 +26,7 @@ struct SessionDetailBlockRow: View {
     }
 }
 
-/// List of Blocks with Repeats grouped as "N× repetir".
+/// List of Blocks with Repeats grouped as "Repeat N×".
 struct SessionDetailBlocksList: View {
     let items: [SessionDetailItem]
 
@@ -39,7 +39,7 @@ struct SessionDetailBlocksList: View {
                     SessionDetailBlockRow(block: b)
                 case .repeatGroup(let times, let blocks):
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("\(times)× repetir")
+                        Text("Repeat \(times)×")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(RW.Palette.ink2)
                             .padding(.top, RW.Space.s2)
@@ -52,7 +52,7 @@ struct SessionDetailBlocksList: View {
                     .background(RW.Palette.surface2, in: .rect(cornerRadius: RW.Radius.sm, style: .continuous))
                     .padding(.vertical, RW.Space.s2)
                     .accessibilityElement(children: .contain)
-                    .accessibilityLabel("Repetição, \(times) vezes")
+                    .accessibilityLabel("Repeat, \(times) times")
                 }
             }
         }

@@ -24,7 +24,7 @@ struct TodaySessionProfile: View {
         }
         .frame(height: height)
         .accessibilityElement()
-        .accessibilityLabel("Perfil da Sessão")
+        .accessibilityLabel("Session profile")
     }
 }
 
@@ -50,7 +50,7 @@ struct TodayStatusBadge: View {
     enum Kind { case done, test }
     let kind: Kind
 
-    private var text: String { kind == .done ? "Realizada" : "Sessão de teste" }
+    private var text: String { kind == .done ? String(localized: "Completed") : String(localized: "Test Session") }
     private var symbol: String { kind == .done ? "checkmark" : "stopwatch" }
     private var fg: Color { kind == .done ? RW.Palette.positive : RW.Palette.lake }
     private var bg: Color { kind == .done ? RW.Palette.positiveSoft : RW.Palette.lakeSoft }
@@ -148,13 +148,13 @@ struct TodayWeekStrip: View {
     private static func label(for day: TodayWeekDay) -> String {
         let status: String
         switch day.marker {
-        case .none: status = "descanso"
-        case .done: status = "Sessão realizada"
-        case .partial: status = "Sessão parcial"
-        case .pending: status = "Sessão pendente"
-        case .test: status = "Sessão de teste"
-        case .skipped: status = "Sessão pulada"
+        case .none: status = String(localized: "rest")
+        case .done: status = String(localized: "Session completed")
+        case .partial: status = String(localized: "Session partially completed")
+        case .pending: status = String(localized: "Session pending")
+        case .test: status = String(localized: "Test Session")
+        case .skipped: status = String(localized: "Session skipped")
         }
-        return "\(day.isToday ? "Hoje, " : "")dia \(day.number), \(status)"
+        return day.isToday ? String(localized: "Today, day \(day.number), \(status)") : String(localized: "Day \(day.number), \(status)")
     }
 }

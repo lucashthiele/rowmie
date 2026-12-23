@@ -22,8 +22,8 @@ struct WorkoutProfile: View {
         }
         .frame(height: height)
         .accessibilityElement()
-        .accessibilityLabel("Perfil da Sessão")
-        .accessibilityValue("Bloco \(currentIndex + 1) de \(blocks.count)")
+        .accessibilityLabel("Session profile")
+        .accessibilityValue("Block \(currentIndex + 1) of \(blocks.count)")
     }
 }
 
@@ -50,8 +50,8 @@ struct WorkoutConnectionPill: View {
         }
         .buttonStyle(.plain)
         .disabled(ok || action == nil)
-        .accessibilityLabel("\(name), \(ok ? "conectado" : "desconectado")")
-        .accessibilityHint(ok ? "" : "Toque para reconectar")
+        .accessibilityLabel("\(name), \(ok ? String(localized: "connected") : String(localized: "disconnected"))")
+        .accessibilityHint(ok ? "" : String(localized: "Tap to reconnect"))
     }
 }
 
@@ -80,12 +80,12 @@ struct WorkoutPaceIndicator: View {
             }
             .frame(height: 28)
             HStack {
-                Text("mais rápido"); Spacer(); Text("mais lento")
+                Text("faster"); Spacer(); Text("slower")
             }
             .font(.caption).foregroundStyle(RW.Palette.ink3)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Faixa do Alvo \(WorkoutFormat.paceShort(target.fast)) a \(WorkoutFormat.paceShort(target.slow))")
+        .accessibilityLabel("Target range \(WorkoutFormat.paceShort(target.fast)) to \(WorkoutFormat.paceShort(target.slow))")
     }
 }
 
@@ -96,9 +96,9 @@ struct WorkoutTargetState: View {
 
     var body: some View {
         let (symbol, text, tint, soft): (String, String, Color, Color) = switch state {
-        case .onTarget: ("checkmark", "No alvo", RW.Palette.positive, RW.Palette.positiveSoft)
-        case .slow: ("tortoise.fill", "Lento", RW.Palette.caution, RW.Palette.cautionSoft)
-        case .fast: ("hare.fill", "Rápido", RW.Palette.info, RW.Palette.infoSoft)
+        case .onTarget: ("checkmark", String(localized: "On target"), RW.Palette.positive, RW.Palette.positiveSoft)
+        case .slow: ("tortoise.fill", String(localized: "Slow"), RW.Palette.caution, RW.Palette.cautionSoft)
+        case .fast: ("hare.fill", String(localized: "Fast"), RW.Palette.info, RW.Palette.infoSoft)
         }
         Label("\(text) · \(WorkoutFormat.paceShort(target.fast))–\(WorkoutFormat.paceShort(target.slow))", systemImage: symbol)
             .font(.subheadline.weight(.semibold))
@@ -128,7 +128,7 @@ struct WorkoutHRZoneBar: View {
         .frame(height: full)
         .opacity(dimmed ? 0.3 : 1)
         .accessibilityElement()
-        .accessibilityLabel(zone.map { "Zona de FC \($0) de 5" } ?? "Zona de FC indisponível")
+        .accessibilityLabel(zone.map { String(localized: "HR Zone \($0) of 5") } ?? String(localized: "HR Zone unavailable"))
     }
 }
 

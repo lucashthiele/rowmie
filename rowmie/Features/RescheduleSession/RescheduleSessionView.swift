@@ -41,10 +41,10 @@ struct RescheduleSessionView: View {
                 VStack(alignment: .leading, spacing: RW.Space.s6) {
                     header
                     if session.isTest { pickerWeek }
-                    if status == .error { notice(icon: "exclamationmark.triangle", text: "Não foi possível mover a Sessão. Tente novamente.", fg: RW.Palette.danger, bg: RW.Palette.dangerSoft) }
+                    if status == .error { notice(icon: "exclamationmark.triangle", text: String(localized: "Could not move the Session. Try again."), fg: RW.Palette.danger, bg: RW.Palette.dangerSoft) }
                     if noOffDay {
                         notice(icon: "calendar.badge.exclamationmark",
-                              text: session.isTest ? "Sem dias livres nesta semana. Escolha outra semana." : "Sem dias livres nesta semana. Você pode pular a Sessão.",
+                              text: session.isTest ? String(localized: "No free days this week. Choose another week.") : String(localized: "No free days this week. You can skip the Session."),
                               fg: RW.Palette.caution, bg: RW.Palette.cautionSoft)
                     }
                     grid
@@ -54,15 +54,15 @@ struct RescheduleSessionView: View {
             }
             .background(RW.Palette.bg)
             .safeAreaInset(edge: .bottom) { footer }
-            .navigationTitle("Reagendar Sessão")
+            .navigationTitle("Reschedule Session")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancelar", action: onCancel).disabled(saving) }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel).disabled(saving) }
             }
-            .confirmationDialog("Pular esta Sessão?", isPresented: $confirmSkip, titleVisibility: .visible) {
-                Button("Pular Sessão", role: .destructive, action: onSkip)
-                Button("Voltar", role: .cancel) {}
-            } message: { Text("A Sessão fica registrada como pulada e a semana segue sem ela.") }
+            .confirmationDialog("Skip this Session?", isPresented: $confirmSkip, titleVisibility: .visible) {
+                Button("Skip Session", role: .destructive, action: onSkip)
+                Button("Back", role: .cancel) {}
+            } message: { Text("The Session is recorded as skipped and the week goes on without it.") }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
@@ -71,9 +71,9 @@ struct RescheduleSessionView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: RW.Space.s1) {
             Text(session.name).font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
-            Text("Hoje em \(RescheduleSessionFormat.full.string(from: session.origin))")
+            Text("Now on \(RWFormat.fullDate(session.origin))")
                 .font(.subheadline).foregroundStyle(RW.Palette.ink2)
-            Text(session.isTest ? "Escolha um novo dia, nesta ou em outra semana." : "Mova dentro desta semana, sem empurrar as próximas Sessões.")
+            Text(session.isTest ? String(localized: "Choose a new day, this week or another.") : String(localized: "Move it within this week, without pushing the next Sessions."))
                 .font(.footnote).foregroundStyle(RW.Palette.ink3).padding(.top, RW.Space.s1)
         }
         .accessibilityElement(children: .combine)
@@ -84,14 +84,14 @@ struct RescheduleSessionView: View {
             Button { week = RescheduleSessionFormat.cal.date(byAdding: .day, value: -7, to: week)!; chosen = nil } label: {
                 Image(systemName: "chevron.left").frame(minWidth: RW.Size.tap, minHeight: RW.Size.tap)
             }
-            .accessibilityLabel("Semana anterior")
+            .accessibilityLabel("Previous week")
             Spacer()
             Text(RescheduleSessionFormat.weekRange(week)).font(.headline).foregroundStyle(RW.Palette.ink)
             Spacer()
             Button { week = RescheduleSessionFormat.cal.date(byAdding: .day, value: 7, to: week)!; chosen = nil } label: {
                 Image(systemName: "chevron.right").frame(minWidth: RW.Size.tap, minHeight: RW.Size.tap)
             }
-            .accessibilityLabel("Próxima semana")
+            .accessibilityLabel("Next week")
         }
         .disabled(saving)
         .rwCard(RW.Radius.md, padding: RW.Space.s1)
@@ -99,7 +99,7 @@ struct RescheduleSessionView: View {
 
     private var grid: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
-            Text("Dias da semana").metricLabel()
+            Text("Weekdays").metricLabel()
             VStack(spacing: RW.Space.s2) {
                 ForEach(days) { day in
                     RescheduleSessionDayRow(day: day, selected: chosen == day.date, origin: session.origin) {
@@ -114,13 +114,13 @@ struct RescheduleSessionView: View {
     private var timeOfDay: some View {
         HStack(spacing: RW.Space.s3) {
             Image(systemName: "clock").foregroundStyle(RW.Palette.ink2).accessibilityHidden(true)
-            Text("Horário do evento").font(.body).foregroundStyle(RW.Palette.ink)
+            Text("Event time").font(.body).foregroundStyle(RW.Palette.ink)
             Spacer()
             Text(session.timeOfDay).metricMD().foregroundStyle(RW.Palette.ink)
         }
         .rwCard()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Horário do evento, \(session.timeOfDay)")
+        .accessibilityLabel("Event time, \(session.timeOfDay)")
     }
 
     private func notice(icon: String, text: String, fg: Color, bg: Color) -> some View {
@@ -138,15 +138,15 @@ struct RescheduleSessionView: View {
                 if let e = chosen { onMove(e) }
             } label: {
                 Group {
-                    if saving { ProgressView() } else { Text("Mover") }
+                    if saving { ProgressView() } else { Text("Move") }
                 }
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).controlSize(.extraLarge).buttonBorderShape(.capsule)
             .disabled(chosen == nil || saving)
-            .accessibilityLabel(saving ? "Movendo Sessão" : "Mover")
+            .accessibilityLabel(saving ? String(localized: "Moving Session") : String(localized: "Move"))
             if !session.isTest {
-                Button("Pular Sessão", role: .destructive) { confirmSkip = true }
+                Button("Skip Session", role: .destructive) { confirmSkip = true }
                     .font(.subheadline)
                     .frame(minHeight: RW.Size.tap)
                     .disabled(saving)
@@ -164,15 +164,15 @@ struct RescheduleSessionDayRow: View {
     let action: () -> Void
 
     private var isOrigin: Bool { RescheduleSessionFormat.cal.isDate(day.date, inSameDayAs: origin) }
-    private var name: String { RescheduleSessionFormat.weekdayLong.string(from: day.date).capitalized }
+    private var name: String { RWFormat.capitalizedFirst(PlanActionsCalendar.long(day.date)) }
     private var sub: String {
-        isOrigin ? "Dia atual" : day.busy ? "Ocupado" : "Livre"
+        isOrigin ? String(localized: "Current day") : day.busy ? String(localized: "Busy") : String(localized: "Free")
     }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: RW.Space.s3) {
-                Text(RescheduleSessionFormat.dayNum.string(from: day.date))
+                Text("\(RescheduleSessionFormat.cal.component(.day, from: day.date))")
                     .metricMD().frame(minWidth: 36)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name).font(.body.weight(.medium))
@@ -195,7 +195,7 @@ struct RescheduleSessionDayRow: View {
             .opacity(day.busy ? 0.55 : 1)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(name), \(RescheduleSessionFormat.dayMonth.string(from: day.date)), \(sub)")
+        .accessibilityLabel("\(name), \(RWFormat.shortDate(day.date)), \(sub)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

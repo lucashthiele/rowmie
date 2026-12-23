@@ -24,6 +24,7 @@ extension AthleteStore {
                 appearance = doc.appearance
                 didFinishOnboarding = doc.didFinishOnboarding
                 voiceCues = doc.voiceCues; calendar = doc.calendar; backup = doc.backup
+                chosenWeightUnit = doc.weightUnit
             } else {
                 isRestoring = false
                 scheduleSave(.settings, immediately: true)
@@ -36,7 +37,7 @@ extension AthleteStore {
 
     var settingsDocument: AthleteDataSettingsDocument {
         AthleteDataSettingsDocument(appearance: appearance, voiceCues: voiceCues, calendar: calendar,
-                                    backup: backup, didFinishOnboarding: didFinishOnboarding)
+                                    backup: backup, didFinishOnboarding: didFinishOnboarding, weightUnit: chosenWeightUnit)
     }
 
     /// Debounced (400 ms) write of one document.

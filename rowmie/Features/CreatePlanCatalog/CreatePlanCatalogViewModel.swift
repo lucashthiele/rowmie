@@ -59,7 +59,7 @@ final class CreatePlanCatalogViewModel {
         if days.contains(d) { days.remove(d) } else if days.count < frequency { days.insert(d) }
     }
 
-    var daysSorted: [Int] { days.sorted() }
+    var daysSorted: [Int] { days.sorted { RWFormat.position(ofWeekday: $0) < RWFormat.position(ofWeekday: $1) } }
     var daysComplete: Bool { days.count == frequency }
 
     // Dates
@@ -82,8 +82,8 @@ final class CreatePlanCatalogViewModel {
     var errorDates: String? {
         guard let m = template, !datesValid else { return nil }
         return m.dateKind == .start
-            ? "A data de início já passou. Escolha hoje ou uma data futura."
-            : "A prova está perto demais: este modelo precisa de \(m.weeks) semanas. Escolha uma data mais distante."
+            ? String(localized: "The start date has passed. Choose today or a future date.")
+            : String(localized: "The race is too close: this template needs \(m.weeks) weeks. Choose a later date.")
     }
 
     // Pace

@@ -22,8 +22,8 @@ enum BackupOperation: Equatable {
 
     var label: String {
         switch self {
-        case .exporting: "Fazendo backup…"
-        case .importing: "Importando backup…"
+        case .exporting: String(localized: "Backing up…")
+        case .importing: String(localized: "Importing backup…")
         }
     }
 }
@@ -35,17 +35,17 @@ enum BackupFailure: Equatable {
 
     var title: String {
         switch self {
-        case .inaccessibleFolder: "Não foi possível acessar a pasta"
-        case .invalidFile: "Backup inválido"
-        case .noSpace: "Sem espaço na pasta"
+        case .inaccessibleFolder: String(localized: "Could not open the folder")
+        case .invalidFile: String(localized: "Invalid backup")
+        case .noSpace: String(localized: "No space in the folder")
         }
     }
 
     var message: String {
         switch self {
-        case .inaccessibleFolder: "Escolha a pasta de novo no app Arquivos. Seus dados continuam neste aparelho."
-        case .invalidFile: "O arquivo não parece um backup do Rowmie. Seus dados atuais não foram alterados."
-        case .noSpace: "Libere espaço no local escolhido ou escolha outra pasta."
+        case .inaccessibleFolder: String(localized: "Choose the folder again in the Files app. Your data is still on this device.")
+        case .invalidFile: String(localized: "This file does not look like a Rowmie backup. Your current data was not changed.")
+        case .noSpace: String(localized: "Free up space in the chosen location or choose another folder.")
         }
     }
 }
@@ -57,10 +57,7 @@ enum BackupMock {
 
 enum BackupFormat {
     static func lastBackup(_ date: Date?) -> String {
-        guard let date else { return "Nenhum backup ainda" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "pt_BR")
-        f.dateFormat = "d 'de' MMM 'às' HH:mm"
-        return f.string(from: date)
+        guard let date else { return String(localized: "No backup yet") }
+        return RWFormat.shortDateTime(date)
     }
 }

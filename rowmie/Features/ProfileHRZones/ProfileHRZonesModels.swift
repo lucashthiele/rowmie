@@ -14,7 +14,7 @@ enum ProfileHRZonesHealthStatus: Equatable {
 enum ProfileHRZonesMaxMode: String, Codable, CaseIterable, Identifiable {
     case heartRate, age
     var id: String { rawValue }
-    var title: String { self == .heartRate ? "FC máxima" : "Idade" }
+    var title: String { self == .heartRate ? String(localized: "Max HR") : String(localized: "Age") }
 }
 
 struct ProfileHRZonesZone: Identifiable, Equatable {
@@ -34,11 +34,11 @@ struct ProfileHRZonesZone: Identifiable, Equatable {
     }
     var label: String {
         switch n {
-        case 1: "Recuperação"
-        case 2: "Aeróbica"
-        case 3: "Ritmo"
-        case 4: "Limiar"
-        default: "Máximo"
+        case 1: String(localized: "Recovery")
+        case 2: String(localized: "Aerobic")
+        case 3: String(localized: "Tempo")
+        case 4: String(localized: "Threshold")
+        default: String(localized: "Maximum")
         }
     }
     var range: String { "\(low)–\(high) bpm" }
@@ -66,11 +66,11 @@ struct ProfileHRZonesProfile: Codable, Equatable {
     /// Validation error, if the values do not allow computing the Heart Rate Zones.
     var validationMessage: String? {
         guard let rest = restingHR, let max = effectiveMaxHR else {
-            return "Informe a FC de repouso e a FC máxima (ou a idade) para calcular as Zonas de FC."
+            return String(localized: "Enter your resting HR and max HR (or age) to calculate your Heart Rate Zones.")
         }
-        if !(30...120).contains(rest) { return "A FC de repouso deve ficar entre 30 e 120 bpm." }
-        if !(120...230).contains(max) { return "A FC máxima deve ficar entre 120 e 230 bpm." }
-        if max <= rest + 20 { return "A FC máxima precisa ser maior que a FC de repouso." }
+        if !(30...120).contains(rest) { return String(localized: "Resting HR must be between 30 and 120 bpm.") }
+        if !(120...230).contains(max) { return String(localized: "Max HR must be between 120 and 230 bpm.") }
+        if max <= rest + 20 { return String(localized: "Max HR must be higher than resting HR.") }
         return nil
     }
 

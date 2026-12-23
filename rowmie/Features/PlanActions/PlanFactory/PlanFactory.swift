@@ -51,11 +51,12 @@ enum PlanFactory {
         }
 
         let plan = PlanActionsPlan(
-            name: m.goal.isEmpty ? m.name : "\(m.name) — \(m.goal.lowercased())", goal: m.goal,
+            name: m.planName, goal: m.goal,
             start: start, totalWeeks: m.weeks,
-            raceText: m.dateKind == .race ? "prova \(Cal.cal.component(.day, from: end)) \(Cal.month(end))" : nil,
+            raceText: nil,
             daysPerWeek: input.weekdays.count, weekdays: input.weekdays, phases: phases,
-            reference: reference(seconds: input.referenceSeconds), referenceSeconds: input.referenceSeconds)
+            reference: reference(seconds: input.referenceSeconds), referenceSeconds: input.referenceSeconds,
+            templateID: m.id, raceDate: m.dateKind == .race ? end : nil)
         return Result(plan: plan, sessions: sessions)
     }
 
@@ -155,15 +156,17 @@ enum PlanFactory {
         return Result(plan: plan, sessions: sessions)
     }
 
-    /// Custom/Editor day (0 = Monday ... 6 = Sunday) to Calendar weekday (Sunday = 1).
-    static func weekday(ofPosition p: Int) -> Int { (p + 1) % 7 + 1 }
+    /// Custom/Editor day (position in the region's week) to Calendar weekday (Sunday = 1).
+    static func weekday(ofPosition p: Int) -> Int { RWFormat.weekday(atPosition: p) }
 
     // MARK: Shared
 
+    static let noPace = "—"
+
     static func reference(seconds: Int?) -> PlanReferencePace {
-        guard let seconds else { return PlanReferencePace(pace: "—", detail: "Definido na Sessão de teste") }
-        return PlanReferencePace(pace: String(format: "%d:%02d,0 /500 m", seconds / 60, seconds % 60),
-                                 detail: "Pace de referência")
+        guard let seconds else { return PlanReferencePace(pace: noPace, detail: String(localized: "Set by the Test Session")) }
+        return PlanReferencePace(pace: "\(RWFormat.pace(Double(seconds))) /500 m",
+                                 detail: String(localized: "Reference Pace"))
     }
 
     static func draft(name: String, date: Date, blocks: [SessionEditorBlock], reference: Double) -> SessionEditorDraft {

@@ -5,10 +5,10 @@ enum WorkoutBlockKind {
 
     var title: String {
         switch self {
-        case .warmup: "Aquecimento"
-        case .work: "Trabalho"
-        case .rest: "Descanso"
-        case .cooldown: "Desaquecimento"
+        case .warmup: String(localized: "Warm-up")
+        case .work: String(localized: "Work")
+        case .rest: String(localized: "Rest")
+        case .cooldown: String(localized: "Cool-down")
         }
     }
     var color: Color {
@@ -48,11 +48,10 @@ enum WorkoutPhase: Equatable {
 enum WorkoutWatch: Equatable { case connected, lost }
 
 enum WorkoutFormat {
-    /// 127,3 → "2:07,3"; nil → "—".
+    /// 127.3 → "2:07.3"; nil → "—".
     static func pace(_ s: Double?) -> String {
         guard let s, s > 0 else { return "—" }
-        let tenths = Int((s * 10).rounded())
-        return String(format: "%d:%02d,%d", tenths / 600, (tenths / 10) % 60, tenths % 10)
+        return RWFormat.pace(s)
     }
     /// Pace without tenths, rounded to the nearest second: 127,9 → "2:08". The only rule for this format.
     static func paceShort(_ s: Double) -> String {
@@ -102,7 +101,7 @@ final class WorkoutViewModel {
     /// Called after every captured sample so the Workout can be checkpointed.
     var onCheckpoint: (WorkoutViewModel) -> Void = { _ in }
 
-    init(sessionName: String? = "Intervalado 4×1000 m", blocks: [WorkoutBlock] = WorkoutViewModel.mockBlocks,
+    init(sessionName: String? = "Intervals 4×1000 m", blocks: [WorkoutBlock] = WorkoutViewModel.mockBlocks,
          currentIndex: Int = 3, repetition: (Int, Int)? = (2, 4), elapsed: Double = 1122,
          pace: Double? = 127.3, target: WorkoutPaceTarget? = .init(fast: 126, slow: 128),
          strokeRate: Int? = 25, strokeTarget: ClosedRange<Int>? = 24...26, heartRate: Int? = 158, zone: Int? = 4,

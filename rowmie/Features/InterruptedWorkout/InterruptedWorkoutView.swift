@@ -55,11 +55,11 @@ struct InterruptedWorkoutBanner: View {
 
     private var title: String {
         switch phase {
-        case .confirmingEnd: "Encerrar este Treino?"
-        case .saving: "Gravando no Apple Health…"
-        case .resuming: "Retomando…"
-        case .ended: "Treino encerrado"
-        case .healthError: "Não foi possível gravar"
+        case .confirmingEnd: String(localized: "End this Workout?")
+        case .saving: String(localized: "Saving to Apple Health…")
+        case .resuming: String(localized: "Resuming…")
+        case .ended: String(localized: "Workout ended")
+        case .healthError: String(localized: "Could not save to Health")
         case .awaiting: viewModel.info.title
         }
     }
@@ -67,11 +67,11 @@ struct InterruptedWorkoutBanner: View {
     private var message: String {
         switch phase {
         case .awaiting: viewModel.info.body
-        case .confirmingEnd: "O que foi feito até \(viewModel.info.elapsed) será gravado no Apple Health e você verá o Resumo."
-        case .saving: "Aguarde um instante."
-        case .resuming: "Abrindo o Preparo do Treino."
-        case .ended: "Gravado no Apple Health. Abrindo o Resumo."
-        case .healthError: "O Treino continua salvo no app. Tente de novo."
+        case .confirmingEnd: String(localized: "What you did up to \(viewModel.info.elapsed) will be saved to Apple Health and you will see the Summary.")
+        case .saving: String(localized: "Just a moment.")
+        case .resuming: String(localized: "Opening the Workout Prep.")
+        case .ended: String(localized: "Saved to Apple Health. Opening the Summary.")
+        case .healthError: String(localized: "The Workout is still saved in the app. Try again.")
         }
     }
 
@@ -90,7 +90,7 @@ struct InterruptedWorkoutBanner: View {
         case .saving, .resuming:
             ProgressView().accessibilityLabel(title)
         case .healthError:
-            Button("Tentar de novo") { Task { await viewModel.confirmEnd() } }
+            Button("Try again") { Task { await viewModel.confirmEnd() } }
                 .buttonStyle(.bordered).tint(RW.Palette.accent)
                 .buttonBorderShape(.capsule).controlSize(.small)
         case .ended:
@@ -99,18 +99,18 @@ struct InterruptedWorkoutBanner: View {
     }
 
     @ViewBuilder private var primaryActions: some View {
-        Button("Retomar") { viewModel.resume() }
+        Button("Resume") { viewModel.resume() }
             .buttonStyle(.bordered).tint(RW.Palette.accent)
             .buttonBorderShape(.capsule).controlSize(.small)
-        Button("Encerrar") { viewModel.requestEnd() }
+        Button("End") { viewModel.requestEnd() }
             .buttonStyle(.bordered).tint(RW.Palette.ink2)
             .buttonBorderShape(.capsule).controlSize(.small)
     }
 
     @ViewBuilder private var confirmation: some View {
-        Button("Encerrar Treino", role: .destructive) { Task { await viewModel.confirmEnd() } }
+        Button("End Workout", role: .destructive) { Task { await viewModel.confirmEnd() } }
             .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small)
-        Button("Voltar") { viewModel.cancelEnd() }
+        Button("Back") { viewModel.cancelEnd() }
             .buttonStyle(.bordered).tint(RW.Palette.ink2)
             .buttonBorderShape(.capsule).controlSize(.small)
     }

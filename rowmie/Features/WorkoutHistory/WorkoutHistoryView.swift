@@ -15,15 +15,15 @@ struct WorkoutHistoryView: View {
                 if all.isEmpty {
                     WorkoutHistoryEmpty(
                         icon: "figure.rower",
-                        title: "Nenhum Treino ainda",
-                        message: "Seus Treinos concluídos, inclusive os Treinos livres, aparecerão aqui.")
+                        title: String(localized: "No Workouts here yet"),
+                        message: String(localized: "Your completed Workouts, including Free Workouts, will show up here."))
                 } else {
                     content(all)
                 }
             }
         }
         .background(RW.Palette.bg)
-        .navigationTitle("Histórico")
+        .navigationTitle("History")
         .navigationBarTitleDisplayMode(.large)
     }
 
@@ -38,8 +38,8 @@ struct WorkoutHistoryView: View {
         let months = WorkoutHistoryFormat.months(from: filtered)
         return List {
             Section {
-                Picker("Filtro", selection: $filter) {
-                    ForEach(WorkoutHistoryFilter.allCases) { Text($0.rawValue).tag($0) }
+                Picker("Filter", selection: $filter) {
+                    ForEach(WorkoutHistoryFilter.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
@@ -49,8 +49,8 @@ struct WorkoutHistoryView: View {
                 Section {
                     WorkoutHistoryEmpty(
                         icon: filter == .free ? "infinity" : "calendar",
-                        title: filter == .free ? "Nenhum Treino livre" : "Nenhum Treino de Sessão",
-                        message: "Mude o filtro para ver os outros Treinos.")
+                        title: filter == .free ? String(localized: "No Free Workouts") : String(localized: "No Session Workouts"),
+                        message: String(localized: "Change the filter to see the other Workouts."))
                     .listRowBackground(Color.clear)
                 }
             }
@@ -75,13 +75,13 @@ struct WorkoutHistoryRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(WorkoutHistoryFormat.dayFormatter.string(from: item.date))
+                Text(RWFormat.mediumDate(item.date))
                     .font(.footnote).foregroundStyle(RW.Palette.ink2)
                 Spacer(minLength: RW.Space.s2)
                 WorkoutHistoryBadge(status: item.status)
             }
             if item.isFree {
-                Label("Treino livre", systemImage: "infinity")
+                Label("Free Workout", systemImage: "infinity")
                     .font(.headline).foregroundStyle(RW.Palette.ink)
             } else {
                 Text(item.sessionName ?? "").font(.headline).foregroundStyle(RW.Palette.ink)
@@ -98,7 +98,7 @@ struct WorkoutHistoryRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(a11y)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Abre o Detalhe do Treino")
+        .accessibilityHint("Opens the Workout details")
     }
 
     private func metric(_ s: String) -> some View {
@@ -106,11 +106,13 @@ struct WorkoutHistoryRow: View {
     }
 
     private var a11y: String {
-        let name = item.sessionName ?? "Treino livre"
-        let secs = item.durationSeconds
-        return "\(WorkoutHistoryFormat.dayFormatter.string(from: item.date)), \(name), \(item.status.label), "
-            + "\(item.distanceMeters) metros, \(secs / 60) minutos e \(secs % 60) segundos, "
-            + "pace médio \(item.paceSeconds / 60) minutos e \(item.paceSeconds % 60) segundos por 500 metros"
+        let name = item.sessionName ?? String(localized: "Free Workout")
+        let parts = [
+            RWFormat.mediumDate(item.date), name, item.status.label, String(localized: "\(item.distanceMeters) meters"),
+            RWFormat.spokenDuration(Double(item.durationSeconds)),
+            String(localized: "average pace \(RWFormat.spokenDuration(Double(item.paceSeconds))) per 500 meters"),
+        ]
+        return parts.joined(separator: ", ")
     }
 }
 
@@ -130,7 +132,7 @@ struct WorkoutHistoryBadge: View {
 
 extension WorkoutHistoryStatus {
     var label: String {
-        switch self { case .completed: "Realizada"; case .partial: "Parcial"; case .skipped: "Pulada" }
+        switch self { case .completed: String(localized: "Completed"); case .partial: String(localized: "Partial"); case .skipped: String(localized: "Skipped") }
     }
     var symbol: String {
         switch self { case .completed: "checkmark"; case .partial: "circle.lefthalf.filled"; case .skipped: "minus" }
@@ -163,7 +165,7 @@ struct WorkoutHistoryLoading: View {
     var body: some View {
         VStack(spacing: RW.Space.s3) {
             ProgressView()
-            Text("Carregando Treinos…").font(.subheadline).foregroundStyle(RW.Palette.ink2)
+            Text("Loading Workouts…").font(.subheadline).foregroundStyle(RW.Palette.ink2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)

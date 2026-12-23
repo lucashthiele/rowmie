@@ -3,17 +3,20 @@ import SwiftUI
 struct SettingsView: View {
     var state: SettingsState = SettingsMock.normal
     @Binding var appearance: SettingsAppearance
+    @Binding var weightUnit: AthleteWeightUnit
     var onOpen: (SettingsDestination) -> Void = { _ in }
     var onReinstall: () -> Void = {}
     var onOpenSystemSettings: () -> Void = {}
 
     init(state: SettingsState = SettingsMock.normal,
          appearance: Binding<SettingsAppearance> = .constant(.dark),
+         weightUnit: Binding<AthleteWeightUnit> = .constant(.kg),
          onOpen: @escaping (SettingsDestination) -> Void = { _ in },
          onReinstall: @escaping () -> Void = {},
          onOpenSystemSettings: @escaping () -> Void = {}) {
         self.state = state
         self._appearance = appearance
+        self._weightUnit = weightUnit
         self.onOpen = onOpen
         self.onReinstall = onReinstall
         self.onOpenSystemSettings = onOpenSystemSettings
@@ -33,7 +36,7 @@ struct SettingsView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(RW.Palette.bg)
-        .navigationTitle("Ajustes")
+        .navigationTitle("Settings")
     }
 
     // MARK: Sections
@@ -43,35 +46,41 @@ struct SettingsView: View {
             Button { onOpen(.backup) } label: {
                 Label {
                     VStack(alignment: .leading, spacing: RW.Space.s1) {
-                        Text("Sem backup configurado").font(.headline)
-                        Text("Apagar o app apaga todos os dados. Escolha uma pasta no app Arquivos.")
+                        Text("No backup set up").font(.headline)
+                        Text("Deleting the app deletes all data. Choose a folder in the Files app.")
                             .font(.subheadline)
                     }
                 } icon: { Image(systemName: "exclamationmark.triangle.fill") }
                 .foregroundStyle(RW.Palette.caution)
             }
             .listRowBackground(RW.Palette.cautionSoft)
-            .accessibilityHint("Abre o Backup")
+            .accessibilityHint("Opens Backup")
         }
     }
 
     private var athleteSection: some View {
-        Section("Atleta") {
-            row("Perfil e Zonas de FC", detail: state.restingHRSummary, symbol: "heart.fill", .profileZones)
-            row("Pace de referência", detail: state.referencePace, symbol: "speedometer", .referencePace)
+        Section("Athlete") {
+            row(String(localized: "Profile and HR Zones"), detail: state.restingHRSummary, symbol: "heart.fill", .profileZones)
+            row(String(localized: "Reference Pace"), detail: state.referencePace, symbol: "speedometer", .referencePace)
+            Picker(selection: $weightUnit) {
+                ForEach(AthleteWeightUnit.allCases) { Text($0.title).tag($0) }
+            } label: {
+                Label("Weight unit", systemImage: "scalemass.fill")
+            }
+            .foregroundStyle(RW.Palette.ink)
         }
     }
 
     private var equipmentSection: some View {
-        Section("Equipamentos") {
-            row("Remadora", detail: state.rowerName ?? "Não pareada", symbol: "figure.rower", .rower)
-            row("Apple Watch", detail: state.watchStatus.label, symbol: "applewatch", .watch)
+        Section("Equipment") {
+            row(String(localized: "Rower"), detail: state.rowerName ?? String(localized: "No Rower paired"), symbol: "figure.rower", .rower)
+            row(String(localized: "Apple Watch"), detail: state.watchStatus.label, symbol: "applewatch", .watch)
         }
     }
 
     private var trainingSection: some View {
-        Section("Treino") {
-            row("Avisos de voz", detail: state.voiceCuesOn ? "Ligados" : "Desligados",
+        Section("Workout") {
+            row(String(localized: "Voice Cues"), detail: state.voiceCuesOn ? String(localized: "Enabled") : String(localized: "Disabled"),
                 symbol: "speaker.wave.2.fill", .voiceCues)
         }
     }
@@ -91,32 +100,32 @@ struct SettingsView: View {
             }
             .foregroundStyle(RW.Palette.ink)
             .accessibilityElement(children: .combine)
-            .accessibilityHint("Mostra o status das permissões")
+            .accessibilityHint("Shows the permission status")
             if state.health == .denied || state.health == .partial {
                 VStack(alignment: .leading, spacing: RW.Space.s2) {
-                    Text("Sem acesso completo, o Treino não é salvo no Apple Health nem usa a FC do Watch.")
+                    Text("Without full access, the Workout is not saved to Apple Health and does not use HR from the Watch.")
                         .font(.footnote).foregroundStyle(RW.Palette.ink2)
-                    Button("Abrir Ajustes do iOS", action: onOpenSystemSettings)
+                    Button("Open iOS Settings", action: onOpenSystemSettings)
                         .font(.footnote.weight(.semibold))
                         .frame(minHeight: RW.Size.tap, alignment: .leading)
                 }
             }
-            row("Calendário e horários", detail: state.calendarSummary, symbol: "calendar", .calendar)
-        } header: { Text("Integrações") }
+            row(String(localized: "Calendar and times"), detail: state.calendarSummary, symbol: "calendar", .calendar)
+        } header: { Text("Integrations") }
     }
 
     private var dataSection: some View {
-        Section("Dados") {
-            row("Backup", detail: state.backupLastDate.map { "Último: \($0)" } ?? "Não configurado",
+        Section("Data") {
+            row(String(localized: "Backup"), detail: state.backupLastDate.map { String(localized: "Last: \($0)") } ?? String(localized: "Not set up"),
                 symbol: "externaldrive.fill", .backup,
                 detailColor: state.backupLastDate == nil ? RW.Palette.caution : RW.Palette.ink2)
-            row("Exportar e importar", detail: nil, symbol: "square.and.arrow.up", .exportImport)
+            row(String(localized: "Export and import"), detail: nil, symbol: "square.and.arrow.up", .exportImport)
         }
     }
 
     private var appearanceSection: some View {
-        Section("Aparência") {
-            Picker("Tema", selection: $appearance) {
+        Section("Appearance") {
+            Picker("Theme", selection: $appearance) {
                 ForEach(SettingsAppearance.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.inline)
@@ -126,16 +135,16 @@ struct SettingsView: View {
 
     private var aboutSection: some View {
         Section {
-            LabeledContent("Versão", value: state.version)
-            LabeledContent("Expira em", value: expiryText)
+            LabeledContent("Version", value: state.version)
+            LabeledContent("Expires in", value: expiryText)
                 .foregroundStyle(expiryColor)
                 .accessibilityElement(children: .combine)
             Button(action: onReinstall) {
-                Label("Reinstalar pelo Xcode", systemImage: "arrow.triangle.2.circlepath")
+                Label("Reinstall from Xcode", systemImage: "arrow.triangle.2.circlepath")
                     .frame(minHeight: RW.Size.tap, alignment: .leading)
             }
-        } header: { Text("Sobre") } footer: {
-            Text("Com conta Apple gratuita, o app expira a cada 7 dias e precisa ser reinstalado pelo Xcode.")
+        } header: { Text("About") } footer: {
+            Text("With a free Apple account, the app expires every 7 days and must be reinstalled from Xcode.")
         }
     }
 
@@ -143,9 +152,8 @@ struct SettingsView: View {
 
     private var expiryText: String {
         switch state.daysUntilExpiry {
-        case ...0: "Expirado"
-        case 1: "1 dia"
-        default: "\(state.daysUntilExpiry) dias"
+        case ...0: String(localized: "Expired")
+        default: String(localized: "\(state.daysUntilExpiry) days")
         }
     }
 

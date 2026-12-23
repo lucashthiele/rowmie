@@ -23,10 +23,10 @@ enum CreatePlanCatalogBlockKind {
     }
     var name: String {
         switch self {
-        case .warmup: "aquecimento"
-        case .work: "trabalho"
-        case .rest: "descanso"
-        case .cooldown: "desaquecimento"
+        case .warmup: String(localized: "warm-up")
+        case .work: String(localized: "work")
+        case .rest: String(localized: "rest")
+        case .cooldown: String(localized: "cool-down")
         }
     }
 }
@@ -39,7 +39,16 @@ struct CreatePlanCatalogBlock: Hashable {
 enum CreatePlanCatalogDateKind { case start, race }
 
 enum CreatePlanCatalogPhase: String, CaseIterable {
-    case base = "Base", development = "Desenvolvimento", specific = "Específica", taper = "Polimento"
+    case base, development, specific, taper
+
+    var name: String {
+        switch self {
+        case .base: String(localized: "Base")
+        case .development: String(localized: "Development")
+        case .specific: String(localized: "Specific")
+        case .taper: String(localized: "Taper")
+        }
+    }
 
     var color: Color {
         switch self {
@@ -64,30 +73,31 @@ struct CreatePlanCatalogTemplate: Identifiable, Hashable {
     let sessionTypical: String
     let phases: [CreatePlanCatalogPhase]   // one per week
 
-    var durationText: String { "\(weeks) sem." }
+    var planName: String { goal.isEmpty ? name : "\(name) — \(goal.lowercased())" }
+    var durationText: String { String(localized: "\(weeks) wk") }
 
     static let catalog: [CreatePlanCatalogTemplate] = [
-        .init(id: "iniciante", name: "Iniciante", goal: "Primeiros 5000 m",
-              description: "Cria o hábito e a base aeróbica. Sessões em ritmo confortável, com Repetições curtas que aumentam a cada semana até os 5000 m contínuos.",
+        .init(id: "iniciante", name: String(localized: "Beginner"), goal: String(localized: "First 5000 m"),
+              description: String(localized: "Builds the habit and the aerobic base. Sessions at a comfortable pace, with short Repeats that grow every week up to a continuous 5000 m."),
               weeks: 6, dateKind: .start, frequencies: [2, 3], frequencyDefault: 3,
               profile: [.init(kind: .warmup, minutes: 5), .init(kind: .work, minutes: 4), .init(kind: .rest, minutes: 2),
                        .init(kind: .work, minutes: 4), .init(kind: .rest, minutes: 2), .init(kind: .work, minutes: 4),
                        .init(kind: .cooldown, minutes: 5)],
-              sessionTypical: "3 × 4 min com 2 min de descanso",
+              sessionTypical: String(localized: "3 × 4 min with 2 min rest"),
               phases: [.base, .base, .development, .development, .specific, .taper]),
-        .init(id: "2000", name: "2000 m", goal: "Melhorar o tempo",
-              description: "Prepara a prova de 2000 m com Repetições no Alvo de prova, trabalho de limiar e Sessão de teste final. O Plano é calculado de trás para frente a partir da data da prova.",
+        .init(id: "2000", name: "2000 m", goal: String(localized: "Improve your time"),
+              description: String(localized: "Prepares you for a 2000 m race with Repeats at race Target, threshold work and a final Test Session. The Plan is worked out backwards from the race date."),
               weeks: 8, dateKind: .race, frequencies: [3, 4], frequencyDefault: 3,
               profile: [.init(kind: .warmup, minutes: 10), .init(kind: .work, minutes: 4), .init(kind: .rest, minutes: 3),
                        .init(kind: .work, minutes: 4), .init(kind: .rest, minutes: 3), .init(kind: .work, minutes: 4),
                        .init(kind: .rest, minutes: 3), .init(kind: .work, minutes: 4), .init(kind: .cooldown, minutes: 8)],
-              sessionTypical: "4 × 1000 m com 3 min de descanso",
+              sessionTypical: String(localized: "4 × 1000 m with 3 min rest"),
               phases: [.base, .base, .development, .development, .specific, .specific, .taper, .taper]),
-        .init(id: "resistencia", name: "Resistência", goal: "Condicionamento contínuo",
-              description: "Sessões longas em zona 2 para ampliar o condicionamento, com um dia mais forte por semana. Sem prova: o Plano começa na data que você escolher.",
+        .init(id: "resistencia", name: String(localized: "Endurance"), goal: String(localized: "Continuous conditioning"),
+              description: String(localized: "Long zone 2 Sessions to build your conditioning, with one harder day a week. No race: the Plan starts on the date you choose."),
               weeks: 8, dateKind: .start, frequencies: [2, 3, 4], frequencyDefault: 3,
               profile: [.init(kind: .warmup, minutes: 8), .init(kind: .work, minutes: 30), .init(kind: .cooldown, minutes: 7)],
-              sessionTypical: "30 min contínuos em zona 2",
+              sessionTypical: String(localized: "30 min continuous in zone 2"),
               phases: [.base, .base, .base, .development, .development, .development, .specific, .taper]),
     ]
 }
@@ -97,12 +107,12 @@ enum CreatePlanCatalogStep: Hashable, CaseIterable {
 
     var title: String {
         switch self {
-        case .template: "Escolher modelo"
-        case .frequency: "Frequência e dias"
-        case .dates: "Datas"
-        case .pace: "Pace de referência"
-        case .previa: "Prévia"
-        case .calendar: "Calendário"
+        case .template: String(localized: "Choose a template")
+        case .frequency: String(localized: "Frequency and days")
+        case .dates: String(localized: "Dates")
+        case .pace: String(localized: "Reference Pace")
+        case .previa: String(localized: "Preview")
+        case .calendar: String(localized: "Calendar")
         }
     }
 }
@@ -112,17 +122,9 @@ enum CreatePlanCatalogCreation: Equatable {
 }
 
 enum CreatePlanCatalogFormat {
-    static let locale = Locale(identifier: "pt_BR")
-
-    static func date(_ d: Date) -> String {
-        d.formatted(.dateTime.day().month(.wide).year().locale(locale))
-    }
-    static func dayShort(_ weekday: Int) -> String {
-        ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][(weekday - 1) % 7]
-    }
-    static func dayLongo(_ weekday: Int) -> String {
-        ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][(weekday - 1) % 7]
-    }
+    static func date(_ d: Date) -> String { RWFormat.longDate(d) }
+    static func dayShort(_ weekday: Int) -> String { RWFormat.weekdayShort(weekday) }
+    static func dayLongo(_ weekday: Int) -> String { RWFormat.weekdayLong(weekday) }
     static func pace(_ seconds: Int) -> String {
         String(format: "%d:%02d /500 m", seconds / 60, seconds % 60)
     }

@@ -26,7 +26,7 @@ struct CalendarScheduleView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(RW.Palette.bg)
-        .navigationTitle("Calendário e horários")
+        .navigationTitle("Calendar and times")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: state) { _, new in onChange(new) }
         .animation(.default, value: state.publishEnabled)
@@ -35,11 +35,11 @@ struct CalendarScheduleView: View {
     private var deniedBanner: some View {
         Section {
             VStack(alignment: .leading, spacing: RW.Space.s3) {
-                Label("Sem acesso ao Calendário", systemImage: "exclamationmark.triangle.fill")
+                Label("No access to Calendar", systemImage: "exclamationmark.triangle.fill")
                     .font(.headline).foregroundStyle(RW.Palette.caution)
-                Text("Permita o acesso ao Calendário em Ajustes do iOS para publicar as Sessões no calendário “Rowmie”.")
+                Text("Allow access to Calendar in iOS Settings to publish your Sessions to the “Rowmie” calendar.")
                     .font(.subheadline).foregroundStyle(RW.Palette.ink)
-                Button("Abrir Ajustes do iOS", action: onOpenSystemSettings)
+                Button("Open iOS Settings", action: onOpenSystemSettings)
                     .buttonStyle(.bordered)
                     .frame(minHeight: RW.Size.tap)
             }
@@ -52,8 +52,8 @@ struct CalendarScheduleView: View {
         Section {
             Toggle(isOn: $state.publishEnabled) {
                 VStack(alignment: .leading, spacing: RW.Space.s1) {
-                    Text("Publicar no Calendário").font(.body)
-                    Text("Cria as Sessões do Plano no calendário “Rowmie”.")
+                    Text("Publish to Calendar").font(.body)
+                    Text("Adds the Plan’s Sessions to the “Rowmie” calendar.")
                         .font(.footnote).foregroundStyle(RW.Palette.ink2)
                 }
             }
@@ -64,12 +64,12 @@ struct CalendarScheduleView: View {
 
     private var defaultSection: some View {
         Section {
-            DatePicker("Horário padrão",
+            DatePicker("Default time",
                        selection: timeBinding(\.defaultTime), displayedComponents: .hourAndMinute)
                 .frame(minHeight: RW.Size.tap)
                 .listRowBackground(RW.Palette.surface)
-        } header: { Text("Horário padrão") } footer: {
-            Label("Mudar o padrão afeta só as Sessões futuras que você não editou à mão.",
+        } header: { Text("Default time") } footer: {
+            Label("Changing the default only affects future Sessions you have not edited yourself.",
                   systemImage: "info.circle")
                 .font(.footnote).foregroundStyle(RW.Palette.info)
         }
@@ -77,7 +77,7 @@ struct CalendarScheduleView: View {
 
     private var exceptionsSection: some View {
         Section {
-            ForEach(CalendarScheduleWeekday.allCases) { day in
+            ForEach(CalendarScheduleWeekday.ordered) { day in
                 CalendarScheduleExceptionRow(
                     day: day, defaultTime: state.defaultTime,
                     exception: state.exceptions[day],
@@ -85,15 +85,15 @@ struct CalendarScheduleView: View {
                     onClear: { state.exceptions[day] = nil })
                 .listRowBackground(RW.Palette.surface)
             }
-        } header: { Text("Exceção por dia da semana") } footer: {
-            Text("Opcional. Dias sem exceção usam o horário padrão.")
+        } header: { Text("Exceptions by weekday") } footer: {
+            Text("Optional. Days without an exception use the default time.")
         }
     }
 
     private var notesSection: some View {
         Section {
             Label {
-                Text("A sincronização é só de ida: mudanças feitas no app Calendário não reagendam a Sessão.")
+                Text("Sync is one-way: changes made in the Calendar app do not reschedule the Session.")
                     .font(.footnote).foregroundStyle(RW.Palette.ink2)
             } icon: {
                 Image(systemName: "arrow.right").foregroundStyle(RW.Palette.ink2)
@@ -130,7 +130,7 @@ private struct CalendarScheduleExceptionRow: View {
                         .frame(minWidth: RW.Size.tap, minHeight: RW.Size.tap)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Remover exceção de \(day.name)")
+                .accessibilityLabel("Remove the exception for \(day.name)")
             }
             .frame(minHeight: RW.Size.tap)
         } else {
@@ -138,14 +138,14 @@ private struct CalendarScheduleExceptionRow: View {
                 HStack {
                     Text(day.name).foregroundStyle(RW.Palette.ink)
                     Spacer(minLength: RW.Space.s2)
-                    Text("Padrão").foregroundStyle(RW.Palette.ink2)
+                    Text("Default").foregroundStyle(RW.Palette.ink2)
                     Image(systemName: "plus.circle").foregroundStyle(RW.Palette.accent)
                 }
                 .frame(minHeight: RW.Size.tap)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(day.name), usa o horário padrão")
-            .accessibilityHint("Adiciona uma exceção de horário")
+            .accessibilityLabel("\(day.name), uses the default time")
+            .accessibilityHint("Adds a time exception")
         }
     }
 }

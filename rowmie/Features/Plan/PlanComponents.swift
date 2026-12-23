@@ -69,7 +69,7 @@ struct PlanWeekStrip: View {
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Semana \(w.id), \(w.phase.name)\(w.isCurrent ? ", atual" : w.isPast ? ", concluída" : "")")
+                    .accessibilityLabel(w.isCurrent ? "Week \(w.id), \(w.phase.name), current" : w.isPast ? "Week \(w.id), \(w.phase.name), completed" : "Week \(w.id), \(w.phase.name)")
                 }
             }
             legend
@@ -108,7 +108,7 @@ struct PlanReferenceCard: View {
         Button(action: action) {
             HStack(spacing: RW.Space.s3) {
                 VStack(alignment: .leading, spacing: RW.Space.s1) {
-                    Text("Pace de referência").metricLabel()
+                    Text("Reference Pace").metricLabel()
                         .foregroundStyle(RW.Palette.lake.opacity(0.9))
                     Text(reference.pace).metricLG().foregroundStyle(RW.Palette.lake)
                         .minimumScaleFactor(0.7)
@@ -125,8 +125,8 @@ struct PlanReferenceCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Pace de referência, \(reference.pace), \(reference.detail)")
-        .accessibilityHint("Abre o Pace de referência")
+        .accessibilityLabel("Reference Pace, \(reference.pace), \(reference.detail)")
+        .accessibilityHint("Opens the Reference Pace")
     }
 }
 
@@ -151,13 +151,13 @@ struct PlanSessionCardRow: View {
     private var restRow: some View {
         HStack(spacing: RW.Space.s3) {
             dayColumn.foregroundStyle(RW.Palette.ink3)
-            Text("Descanso").font(.subheadline).foregroundStyle(RW.Palette.ink3)
+            Text("Rest").font(.subheadline).foregroundStyle(RW.Palette.ink3)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, RW.Space.s4).padding(.vertical, RW.Space.s2)
         .frame(minHeight: RW.Size.tap)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Dia \(row.dayNumber), \(row.weekday), descanso")
+        .accessibilityLabel("Day \(row.dayNumber), \(row.weekday), rest")
     }
 
     private var sessionRow: some View {
@@ -178,8 +178,8 @@ struct PlanSessionCardRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Dia \(row.dayNumber), \(row.weekday), \(row.title), \(row.summary), \(row.status.text)")
-        .accessibilityHint("Abre o Detalhe da Sessão")
+        .accessibilityLabel("Day \(row.dayNumber), \(row.weekday), \(row.title), \(row.summary), \(row.status.text)")
+        .accessibilityHint("Opens the Session details")
         .accessibilityAddTraits(.isButton)
     }
 }

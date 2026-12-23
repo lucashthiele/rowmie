@@ -12,10 +12,10 @@ struct RootView: View {
         @Bindable var router = router
         @Bindable var athlete = athlete
         TabView(selection: $router.tab) {
-            Tab("Hoje", systemImage: "figure.rower", value: AppTab.today) {
+            Tab("Today", systemImage: "figure.rower", value: AppTab.today) {
                 NavigationStack(path: $router.todayPath) {
                     if !store.isLoaded { TodaySkeleton() } else if store.loadFailed {
-                        LoadFailedView(title: "Hoje", onRetry: retryLoading,
+                        LoadFailedView(title: String(localized: "Today"), onRetry: retryLoading,
                                        onFreeWorkout: { router.startWorkoutFlow(free: true) })
                     } else {
                     TodayView(
@@ -31,10 +31,10 @@ struct RootView: View {
                     }
                 }
             }
-            Tab("Plano", systemImage: "calendar", value: AppTab.plan) {
+            Tab("Plan", systemImage: "calendar", value: AppTab.plan) {
                 NavigationStack(path: $router.planPath) {
                     if !(store.isLoaded && athlete.isLoaded) { PlanSkeleton() } else if store.loadFailed || athlete.loadFailed {
-                        LoadFailedView(title: "Plano", onRetry: retryLoading)
+                        LoadFailedView(title: String(localized: "Plan"), onRetry: retryLoading)
                     } else {
                     PlanView(
                         state: athlete.applyingReference(to: store.planState),
@@ -49,10 +49,10 @@ struct RootView: View {
                     }
                 }
             }
-            Tab("Progresso", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) {
+            Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) {
                 NavigationStack(path: $router.progressPath) {
                     if !(store.isLoaded && workouts.isLoaded) { ProgressSkeleton() } else if store.loadFailed || workouts.loadFailed {
-                        LoadFailedView(title: "Progresso", onRetry: retryLoading)
+                        LoadFailedView(title: String(localized: "Progress"), onRetry: retryLoading)
                     } else {
                     ProgressTabView(
                         viewModel: ProgressTabViewModel(state: workouts.progressState(plan: store.sessions)),
@@ -63,12 +63,12 @@ struct RootView: View {
                     }
                 }
             }
-            Tab("Ajustes", systemImage: "gearshape", value: AppTab.settings) {
+            Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 NavigationStack(path: $router.settingsPath) {
                     if !athlete.isLoaded { SettingsSkeleton() } else if athlete.loadFailed {
-                        LoadFailedView(title: "Ajustes", onRetry: retryLoading)
+                        LoadFailedView(title: String(localized: "Settings"), onRetry: retryLoading)
                     } else {
-                    SettingsView(state: athlete.settingsState(), appearance: $athlete.appearance,
+                    SettingsView(state: athlete.settingsState(), appearance: $athlete.appearance, weightUnit: $athlete.weightUnit,
                                  onOpen: { open(setting: $0) })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
                     }
@@ -139,8 +139,8 @@ struct RootView: View {
         if let record = workouts.record(id) {
             WorkoutDetailView(data: record.detailData())
         } else {
-            ContentUnavailableView("Treino não encontrado", systemImage: "figure.rower",
-                                   description: Text("Este Treino não está mais disponível."))
+            ContentUnavailableView("Workout not found", systemImage: "figure.rower",
+                                   description: Text("This Workout is no longer available."))
         }
     }
 
@@ -183,6 +183,7 @@ struct RootView: View {
         case .profileZones:
             ProfileHRZonesView(
                 state: .ready(health: athlete.profile == nil ? .denied : .authorized, profile: athlete.profileForEditing),
+                weightUnit: athlete.weightUnit,
                 onSave: { athlete.saveProfile($0); router.pop() })
         case .rower: RowerView()
         case .voiceCues: VoiceCuesView(state: athlete.voiceCues, onChange: { athlete.voiceCues = $0 })

@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Pace calculations")
 struct PaceTests {
-    @Test("Pace with tenths", arguments: [(127.3, "2:07,3"), (124.0, "2:04,0"), (119.96, "2:00,0"), (59.94, "0:59,9")])
+    @Test("Pace with tenths", arguments: [(127.3, "2:07.3"), (124.0, "2:04.0"), (119.96, "2:00.0"), (59.94, "0:59.9")])
     func paceWithTenths(seconds: Double, text: String) {
         #expect(ReferencePaceFormat.pace(seconds) == text)
         #expect(WorkoutFormat.pace(seconds) == text)
@@ -54,14 +54,14 @@ struct PaceTests {
 
     @Test("Targets are relative to the Reference Pace")
     func targets() {
-        #expect(SessionEditorFormat.target(.pace(from: 2, to: 4), reference: 124) == "2:06,0–2:08,0 /500 m")
+        #expect(SessionEditorFormat.target(.pace(from: 2, to: 4), reference: 124) == "2:06.0–2:08.0 /500 m")
         #expect(SessionEditorFormat.target(.strokeRate(from: 24, to: 26), reference: 124) == "24–26 spm")
-        #expect(SessionEditorFormat.target(.heartRateZone(2), reference: 124) == "Zona 2")
-        #expect(SessionEditorFormat.targetRelative(.pace(from: -1.5, to: 4)) == "ref −1.5 a +4 s")
+        #expect(SessionEditorFormat.target(.heartRateZone(2), reference: 124) == "Zone 2")
+        #expect(SessionEditorFormat.targetRelative(.pace(from: -1.5, to: 4)) == "ref −1.5 to +4 s")
         #expect(SessionEditorFormat.targetRelative(.heartRateZone(2)) == nil)
         #expect(ReferencePaceExampleSession(name: "", offset: -2.5).target(for: 124) == 121.5)
-        #expect(ReferencePaceFormat.change(-2.5) == "−2,5 s")
-        #expect(ReferencePaceFormat.change(1) == "+1,0 s")
+        #expect(ReferencePaceFormat.change(-2.5) == "−2.5 s")
+        #expect(ReferencePaceFormat.change(1) == "+1.0 s")
     }
 
     @Test("Live pace against the Target, limits included", arguments: [
@@ -146,7 +146,7 @@ struct ReferencePaceViewModelTests {
         let points = [130.0, 128, 127].map { ReferencePacePoint(date: .now, paceSeconds: $0) }
         #expect(ReferencePaceViewModel(current: nil, history: points).periodChange == -3)
         #expect(ReferencePaceViewModel(current: nil, history: [points[0]]).periodChange == nil)
-        #expect(ReferencePaceSource.testSession.label == "Sessão de teste")
-        #expect(ReferencePaceSource.manual.label == "Informado manualmente")
+        #expect(ReferencePaceSource.testSession.label == "Test Session")
+        #expect(ReferencePaceSource.manual.label == "Entered manually")
     }
 }

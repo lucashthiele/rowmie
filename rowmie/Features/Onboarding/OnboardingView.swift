@@ -42,9 +42,9 @@ struct OnboardingView: View {
                     .frame(width: RW.Size.tap, height: RW.Size.tap)
             }
             .foregroundStyle(RW.Palette.ink)
-            .accessibilityLabel("Voltar")
+            .accessibilityLabel("Back")
             ProgressView(value: vm.progress).tint(RW.Palette.accent)
-                .accessibilityLabel("Passo \(vm.step.rawValue + 1) de \(OnboardingStep.allCases.count)")
+                .accessibilityLabel("Step \(vm.step.rawValue + 1) of \(OnboardingStep.allCases.count)")
         }
         .padding(.horizontal, RW.Space.s2)
         .padding(.trailing, RW.Space.s4)
@@ -66,37 +66,37 @@ struct OnboardingView: View {
         VStack(spacing: RW.Space.s2) {
             switch vm.step {
             case .welcome:
-                OnboardingPrimaryButton(title: "Começar") { vm.next() }
+                OnboardingPrimaryButton(title: String(localized: "Get started")) { vm.next() }
             case .health:
                 if vm.health == .denied {
-                    OnboardingPrimaryButton(title: "Continuar") { vm.next() }
+                    OnboardingPrimaryButton(title: String(localized: "Continue")) { vm.next() }
                 } else {
-                    OnboardingPrimaryButton(title: "Permitir acesso", symbol: "heart.text.square") { vm.requestHealth() }
-                    OnboardingSecondaryButton(title: "Agora não") { vm.denyHealth() }
+                    OnboardingPrimaryButton(title: String(localized: "Allow access"), symbol: "heart.text.square") { vm.requestHealth() }
+                    OnboardingSecondaryButton(title: String(localized: "Not now")) { vm.denyHealth() }
                 }
             case .hrProfile:
-                OnboardingPrimaryButton(title: "Continuar", disabled: !vm.hrIsValid) { vm.next() }
+                OnboardingPrimaryButton(title: String(localized: "Continue"), disabled: !vm.hrIsValid) { vm.next() }
             case .rower:
                 if vm.rowerFound {
-                    OnboardingPrimaryButton(title: "Continuar") { vm.next() }
+                    OnboardingPrimaryButton(title: String(localized: "Continue")) { vm.next() }
                 } else {
-                    OnboardingPrimaryButton(title: "Procurar Remadora", symbol: "antenna.radiowaves.left.and.right",
+                    OnboardingPrimaryButton(title: String(localized: "Search for Rower"), symbol: "antenna.radiowaves.left.and.right",
                                             disabled: vm.isSearchingRower || !vm.bluetoothEnabled) { vm.searchRower() }
-                    OnboardingSecondaryButton(title: "Conectar depois") { vm.next() }
+                    OnboardingSecondaryButton(title: String(localized: "Connect later")) { vm.next() }
                 }
             case .calendar:
                 if vm.calendar == .granted {
-                    OnboardingPrimaryButton(title: "Continuar") { vm.next() }
+                    OnboardingPrimaryButton(title: String(localized: "Continue")) { vm.next() }
                 } else {
-                    OnboardingPrimaryButton(title: "Permitir acesso", symbol: "calendar.badge.clock") {
+                    OnboardingPrimaryButton(title: String(localized: "Allow access"), symbol: "calendar.badge.clock") {
                         vm.calendar = .granted; vm.next()
                     }
-                    OnboardingSecondaryButton(title: "Pular") { vm.calendar = .denied; vm.next() }
+                    OnboardingSecondaryButton(title: String(localized: "Skip")) { vm.calendar = .denied; vm.next() }
                 }
             case .referencePace:
-                OnboardingPrimaryButton(title: "Continuar") { vm.next() }
+                OnboardingPrimaryButton(title: String(localized: "Continue")) { vm.next() }
             case .firstPlan:
-                OnboardingPrimaryButton(title: "Criar Plano", symbol: "calendar") {
+                OnboardingPrimaryButton(title: String(localized: "Create Plan"), symbol: "calendar") {
                     Task { await finish(); onFinish() }
                 }
             }
@@ -104,11 +104,11 @@ struct OnboardingView: View {
     }
 }
 
-#Preview("Escuro") {
+#Preview("Dark") {
     OnboardingView().preferredColorScheme(.dark)
 }
 
-#Preview("Claro") {
+#Preview("Light") {
     OnboardingView().preferredColorScheme(.light)
 }
 

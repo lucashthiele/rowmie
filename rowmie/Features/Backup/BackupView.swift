@@ -26,17 +26,17 @@ struct BackupView: View {
         .navigationTitle("Backup")
         .navigationBarTitleDisplayMode(.large)
         .confirmationDialog(
-            "Importar backup?", isPresented: $confirmImport, titleVisibility: .visible
+            "Import backup?", isPresented: $confirmImport, titleVisibility: .visible
         ) {
-            Button("Substituir dados atuais", role: .destructive) { onImport() }
-            Button("Cancelar", role: .cancel) {}
+            Button("Replace current data", role: .destructive) { onImport() }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Os dados atuais do app (Plano, Sessões e Treinos) serão substituídos pelos do backup. Não dá para desfazer.")
+            Text("The app’s current data (Plan, Sessions and Workouts) will be replaced with the backup. This cannot be undone.")
         }
     }
 
     private var header: some View {
-        Text("Apagar o app apaga tudo. Um backup numa pasta do app Arquivos protege seu Plano e seu histórico de Treinos.")
+        Text("Deleting the app deletes everything. A backup in a Files folder protects your Plan and your Workout history.")
             .font(.subheadline)
             .foregroundStyle(RW.Palette.ink2)
     }
@@ -47,9 +47,9 @@ struct BackupView: View {
         VStack(alignment: .leading, spacing: RW.Space.s4) {
             BackupNotice(
                 icon: "exclamationmark.triangle.fill",
-                title: "Sem backup configurado",
-                message: "Seus dados existem só neste aparelho. Escolha uma pasta para guardar o backup.")
-            primaryButton("Escolher pasta", icon: "folder.badge.plus", action: onChooseFolder)
+                title: String(localized: "No backup set up"),
+                message: String(localized: "Your data exists only on this device. Choose a folder to keep the backup in."))
+            primaryButton(String(localized: "Choose folder"), icon: "folder.badge.plus", action: onChooseFolder)
         }
     }
 
@@ -58,11 +58,11 @@ struct BackupView: View {
             summaryCard(folder, last)
             if last == nil {
                 BackupNotice(
-                    icon: "info.circle.fill", title: "Aguardando o primeiro backup",
-                    message: "O backup automático roda ao concluir cada Treino. Você também pode fazer um agora.",
+                    icon: "info.circle.fill", title: String(localized: "Waiting for the first backup"),
+                    message: String(localized: "The automatic backup runs after each Workout. You can also make one now."),
                     tint: RW.Palette.info, background: RW.Palette.infoSoft)
             }
-            primaryButton("Fazer backup agora", icon: "arrow.up.doc", action: onBackupNow)
+            primaryButton(String(localized: "Back up now"), icon: "arrow.up.doc", action: onBackupNow)
             importButton
             changeFolderButton
         }
@@ -88,7 +88,7 @@ struct BackupView: View {
                 icon: "xmark.octagon.fill", title: failure.title, message: failure.message,
                 tint: RW.Palette.danger, background: RW.Palette.dangerSoft)
             summaryCard(folder, nil, showLast: false)
-            primaryButton("Tentar de novo", icon: "arrow.clockwise", action: onBackupNow)
+            primaryButton(String(localized: "Try again"), icon: "arrow.clockwise", action: onBackupNow)
             changeFolderButton
         }
     }
@@ -97,11 +97,11 @@ struct BackupView: View {
 
     private func summaryCard(_ folder: BackupFolder, _ last: Date?, showLast: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
-            BackupInfoRow(icon: "folder.fill", label: "Pasta", value: "\(folder.name) · \(folder.location)", tint: RW.Palette.lake)
+            BackupInfoRow(icon: "folder.fill", label: String(localized: "Folder"), value: "\(folder.name) · \(folder.location)", tint: RW.Palette.lake)
             if showLast {
                 Divider().overlay(RW.Palette.separator)
                 BackupInfoRow(
-                    icon: "clock.arrow.circlepath", label: "Último backup automático",
+                    icon: "clock.arrow.circlepath", label: String(localized: "Last automatic backup"),
                     value: BackupFormat.lastBackup(last),
                     tint: last == nil ? RW.Palette.ink3 : RW.Palette.positive)
             }
@@ -120,16 +120,16 @@ struct BackupView: View {
 
     private var importButton: some View {
         Button { confirmImport = true } label: {
-            Label("Importar backup", systemImage: "arrow.down.doc").frame(maxWidth: .infinity)
+            Label("Import backup", systemImage: "arrow.down.doc").frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
         .controlSize(.extraLarge)
         .buttonBorderShape(.capsule)
-        .accessibilityHint("Substitui os dados atuais pelos do backup. Pede confirmação.")
+        .accessibilityHint("Replaces the current data with the backup. Asks for confirmation.")
     }
 
     private var changeFolderButton: some View {
-        Button("Trocar pasta", action: onChooseFolder)
+        Button("Change folder", action: onChooseFolder)
             .font(.subheadline)
             .frame(maxWidth: .infinity, minHeight: RW.Size.tap)
     }

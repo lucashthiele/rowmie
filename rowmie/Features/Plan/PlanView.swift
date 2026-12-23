@@ -30,33 +30,33 @@ struct PlanView: View {
                 if case .active = state { editMenu }
             }
         }
-        .confirmationDialog("Encerrar o Plano?", isPresented: $confirmEnd, titleVisibility: .visible) {
-            Button("Encerrar Plano", role: .destructive, action: onEndPlan)
-            Button("Cancelar", role: .cancel) {}
+        .confirmationDialog("End the Plan?", isPresented: $confirmEnd, titleVisibility: .visible) {
+            Button("End Plan", role: .destructive, action: onEndPlan)
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("O Plano vai para os planos encerrados e você ficará sem Plano ativo.")
+            Text("The Plan moves to Ended Plans and you will have no active Plan.")
         }
     }
 
     private var editMenu: some View {
         Menu {
-            Button("Editar Plano", systemImage: "pencil", action: onEditPlan)
-            Button("Alterar dias da semana", systemImage: "calendar", action: onChangeDays)
-            Button("Planos encerrados", systemImage: "archivebox", action: onClosedPlans)
+            Button("Edit Plan", systemImage: "pencil", action: onEditPlan)
+            Button("Change weekdays", systemImage: "calendar", action: onChangeDays)
+            Button("Ended Plans", systemImage: "archivebox", action: onClosedPlans)
             Divider()
-            Button("Encerrar Plano", systemImage: "xmark.circle", role: .destructive) { confirmEnd = true }
+            Button("End Plan", systemImage: "xmark.circle", role: .destructive) { confirmEnd = true }
         } label: {
-            Text("Editar")
+            Text("Edit")
         }
-        .accessibilityLabel("Editar")
-        .accessibilityHint("Abre o menu do Plano")
+        .accessibilityLabel("Edit")
+        .accessibilityHint("Opens the Plan menu")
     }
 
     // MARK: Active Plan
 
     @ViewBuilder private func activeContent(_ plan: PlanActive) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s1) {
-            Text("Plano").font(.largeTitle.bold()).foregroundStyle(RW.Palette.ink)
+            Text("Plan").font(.largeTitle.bold()).foregroundStyle(RW.Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(plan.subtitle).font(.subheadline).foregroundStyle(RW.Palette.ink2)
         }
@@ -77,7 +77,7 @@ struct PlanView: View {
         ForEach(plan.groups) { group in
             VStack(alignment: .leading, spacing: RW.Space.s2) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Semana \(group.number) · \(group.phase.name)")
+                    Text("Week \(group.number) · \(group.phase.name)")
                         .font(.headline).foregroundStyle(RW.Palette.ink)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: RW.Space.s2)
@@ -101,7 +101,7 @@ struct PlanView: View {
         if let t = plan.progressTrailing {
             Text(t).font(.footnote).foregroundStyle(RW.Palette.ink2)
         } else {
-            Text("Sem data de prova").font(.footnote).foregroundStyle(RW.Palette.ink2)
+            Text("No race date").font(.footnote).foregroundStyle(RW.Palette.ink2)
         }
     }
 
@@ -109,18 +109,18 @@ struct PlanView: View {
 
     private var emptyContent: some View {
         VStack(alignment: .leading, spacing: RW.Space.s5) {
-            Text("Plano").font(.largeTitle.bold()).foregroundStyle(RW.Palette.ink)
+            Text("Plan").font(.largeTitle.bold()).foregroundStyle(RW.Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: RW.Space.s3) {
                 Image(systemName: "calendar.badge.plus").font(.largeTitle)
                     .foregroundStyle(RW.Palette.ink3).accessibilityHidden(true)
-                Text("Nenhum Plano ativo").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
-                Text("Crie um Plano para ver suas Sessões semana a semana.")
+                Text("No active Plan").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
+                Text("Create a Plan to see your Sessions week by week.")
                     .font(.subheadline).foregroundStyle(RW.Palette.ink2).multilineTextAlignment(.center)
-                Button(action: onCreatePlan) { Text("Criar Plano").frame(maxWidth: .infinity) }
+                Button(action: onCreatePlan) { Text("Create Plan").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).controlSize(.extraLarge).buttonBorderShape(.capsule)
                     .padding(.top, RW.Space.s2)
-                Button("Planos encerrados", action: onClosedPlans)
+                Button("Ended Plans", action: onClosedPlans)
                     .buttonStyle(.plain).font(.callout.weight(.semibold)).foregroundStyle(RW.Palette.accent)
                     .frame(minHeight: RW.Size.tap)
             }
@@ -130,15 +130,15 @@ struct PlanView: View {
     }
 }
 
-#Preview("Escuro") {
+#Preview("Dark") {
     NavigationStack { PlanView() }.preferredColorScheme(.dark)
 }
-#Preview("Claro") {
+#Preview("Light") {
     NavigationStack { PlanView() }.preferredColorScheme(.light)
 }
-#Preview("Contínuo") {
+#Preview("Continuous") {
     NavigationStack { PlanView(state: PlanMock.continuous) }.preferredColorScheme(.dark)
 }
-#Preview("Vazio") {
+#Preview("Empty") {
     NavigationStack { PlanView(state: .empty) }.preferredColorScheme(.dark)
 }

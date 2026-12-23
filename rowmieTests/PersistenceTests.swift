@@ -58,7 +58,7 @@ struct LocalDocumentStoreTests {
         let store = PlanStore()
         await store.attach(disk)
         store.createCustomPlan(name: "Meu plano", goal: "", start: day(2026, 10, 12), weeks: [.init(sessions: [
-            .init(name: "Tiros", day: 0, blocks: [.init(kind: .work, minutes: 4)])])], referenceSeconds: 120, includeTest: true)
+            .init(name: "Tiros", day: 1, blocks: [.init(kind: .work, minutes: 4)])])], referenceSeconds: 120, includeTest: true)
         await store.saveTask?.value
 
         let reopened = PlanStore()
@@ -85,7 +85,7 @@ struct PlanPersistenceTests {
         #expect(try await documents.load(PlanSnapshot.self, from: PlanStore.snapshotRef) == nil)
 
         store.createCustomPlan(name: "Meu plano", goal: "", start: day(2026, 10, 12), weeks: [.init(sessions: [
-            .init(name: "Tiros", day: 0, blocks: [.init(kind: .work, minutes: 4)])])], referenceSeconds: 120, includeTest: true)
+            .init(name: "Tiros", day: 1, blocks: [.init(kind: .work, minutes: 4)])])], referenceSeconds: 120, includeTest: true)
         await store.saveTask?.value
         #expect(try await documents.load(PlanSnapshot.self, from: PlanStore.snapshotRef)?.plan?.name == "Meu plano")
     }
@@ -100,9 +100,9 @@ struct PlanPersistenceTests {
 
         let reopened = PlanStore()
         await reopened.attach(documents)
-        #expect(reopened.plan?.name == "2000 m — melhorar o tempo")
+        #expect(reopened.plan?.name == "2000 m — improve your time")
         #expect(reopened.session(id)?.status == .skipped)
-        #expect(reopened.closedPlans.map(\.name) == ["Base 5K – 8 semanas", "Resistência 10K"])
+        #expect(reopened.closedPlans.map(\.name) == ["5K base – 8 weeks", "10K endurance"])
     }
 
     private func savedPlanName() async throws -> String? {
@@ -111,7 +111,7 @@ struct PlanPersistenceTests {
 
     private func createPlan(named name: String, in store: PlanStore) async {
         store.createCustomPlan(name: name, goal: "", start: day(2026, 10, 12), weeks: [.init(sessions: [
-            .init(name: "Tiros", day: 0, blocks: [.init(kind: .work, minutes: 4)])])], referenceSeconds: 120, includeTest: false)
+            .init(name: "Tiros", day: 1, blocks: [.init(kind: .work, minutes: 4)])])], referenceSeconds: 120, includeTest: false)
         await store.saveTask?.value
     }
 
@@ -210,7 +210,7 @@ struct WorkoutPersistenceTests {
         let reopened = WorkoutStore()
         await reopened.attach(documents)
         #expect(reopened.interrupted == checkpoint)
-        #expect(reopened.interrupted?.interruptedInfo == InterruptedWorkoutInfo(sessionName: "Tiros", weekday: "sábado", elapsed: "18:42"))
+        #expect(reopened.interrupted?.interruptedInfo == InterruptedWorkoutInfo(sessionName: "Tiros", weekday: "Saturday", elapsed: "18:42"))
         reopened.markResumed()
         #expect(reopened.interrupted == nil)
 
@@ -308,8 +308,8 @@ struct AthleteStoreTests {
     func onboardingRoundTrip() async {
         let store = AthleteStore(defaults: defaults)
         await store.attach(documents)
-        #expect(store.profileSummary == "Não configurado")
-        #expect(store.referencePaceSummary == "Não definido")
+        #expect(store.profileSummary == "Not set up")
+        #expect(store.referencePaceSummary == "Not set")
         await store.completeOnboarding(restingHR: 60, maxHR: 190, age: 34, useAge: false, fromHealth: false,
                                        publishCalendar: true, eventMinutes: 450, referenceTime2000: 496)
         store.appearance = .light
@@ -323,11 +323,11 @@ struct AthleteStoreTests {
         #expect(reopened.didFinishOnboarding)
         await reopened.attach(documents)
         #expect(reopened.isLoaded)
-        #expect(reopened.profileSummary == "FC máx. 190 bpm · Z1–Z5")
+        #expect(reopened.profileSummary == "Max HR 190 bpm · Z1–Z5")
         #expect(reopened.zones.map(\.low) == [125, 139, 152, 165, 178])
-        #expect(reopened.referencePaceSummary == "2:04,0 /500 m")
+        #expect(reopened.referencePaceSummary == "2:04.0 /500 m")
         #expect(reopened.referencePaceCurrent?.source == .manual)
-        #expect(reopened.calendarSummary == "Ativo · 07:30")
+        #expect(reopened.calendarSummary == "On · 7:30\u{202F}AM")
         #expect(!reopened.voiceCues.enabled)
         #expect(reopened.backup.folderName == "Backup")
     }
@@ -371,9 +371,9 @@ struct AthleteStoreTests {
         documents.unreadable = []
         await store.attach(documents)
         #expect(!store.loadFailed)
-        #expect(store.profileSummary == "FC máx. 190 bpm · Z1–Z5")
+        #expect(store.profileSummary == "Max HR 190 bpm · Z1–Z5")
         #expect(store.referencePaceHistory.map(\.paceSeconds) == [124])
-        #expect(store.calendarSummary == "Ativo · 07:30")
+        #expect(store.calendarSummary == "On · 7:30\u{202F}AM")
 
         // Writing works again.
         #expect(await store.saveReferencePace(time2000: 480))
@@ -402,7 +402,7 @@ struct AthleteStoreTests {
     @Test("Calendar times with exceptions survive the conversion")
     func calendar() {
         let store = AthleteStore(defaults: defaults)
-        #expect(store.calendarSummary == "Desligado")
+        #expect(store.calendarSummary == "Off")
         let state = CalendarScheduleState(publishEnabled: true, defaultTime: .init(hour: 6, minute: 30),
                                           exceptions: [.sunday: .init(hour: 9, minute: 15)])
         store.setCalendar(state)
@@ -416,11 +416,11 @@ struct AthleteStoreTests {
         #expect(store.settingsState().backupLastDate == nil)
         store.recordBackup(folder: nil, lastBackup: day(2025, 10, 12).addingTimeInterval(7 * 3600 + 720))
         let s = store.settingsState()
-        #expect(s.restingHRSummary == "Não configurado")
+        #expect(s.restingHRSummary == "Not set up")
         #expect(s.voiceCuesOn)
-        #expect(s.backupLastDate == "12 out, 07:12")
+        #expect(s.backupLastDate == "Oct 12, 7:12\u{202F}AM")
         store.recordBackup(folder: nil, lastBackup: .now)
-        #expect(store.settingsState().backupLastDate?.hasPrefix("Hoje, ") == true)
+        #expect(store.settingsState().backupLastDate?.hasPrefix("Today, ") == true)
     }
 
     @Test("The pace card on the Plan screen uses the athlete's pace")
@@ -428,10 +428,10 @@ struct AthleteStoreTests {
         let store = AthleteStore(defaults: defaults)
         let state = PlanStore.preview().planState
         func card(_ s: PlanState) -> PlanReferencePace? { if case .active(let a) = s { a.reference } else { nil } }
-        #expect(card(store.applyingReference(to: state))?.pace == "Não definido")
+        #expect(card(store.applyingReference(to: state))?.pace == "Not set")
         await store.saveReferencePace(time2000: 496, date: day(2026, 10, 12))
-        #expect(card(store.applyingReference(to: state))?.pace == "2:04,0 /500 m")
-        #expect(card(store.applyingReference(to: state))?.detail == "2000 m em 8:16,0 · 12 out")
+        #expect(card(store.applyingReference(to: state))?.pace == "2:04.0 /500 m")
+        #expect(card(store.applyingReference(to: state))?.detail == "2000 m in 8:16.0 · Oct 12")
         #expect(card(store.applyingReference(to: .empty)) == nil)
     }
 

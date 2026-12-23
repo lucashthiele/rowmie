@@ -6,7 +6,7 @@ struct WatchPairingStatus: Equatable {
     var isAppInstalled: Bool
     var isReachable: Bool
     var heartRatePermission: WatchPairingPermission
-    /// Last "Testar conexão" result, nil before the first test.
+    /// Last "Test connection" result, nil before the first test.
     var testResult: WatchPairingTestResult?
 }
 
@@ -22,16 +22,16 @@ enum WatchPairingError: Equatable {
 
     var title: String {
         switch self {
-        case .notReachable: "Apple Watch fora de alcance"
-        case .noPermission: "Sem permissão de FC"
-        case .noReading: "Sem leitura de FC"
+        case .notReachable: String(localized: "Apple Watch out of range")
+        case .noPermission: String(localized: "No HR permission")
+        case .noReading: String(localized: "No HR reading")
         }
     }
     var message: String {
         switch self {
-        case .notReachable: "Abra o app Rowmie no Watch e mantenha o iPhone por perto."
-        case .noPermission: "Permita o acesso à frequência cardíaca em Ajustes > Saúde."
-        case .noReading: "Ajuste o relógio ao pulso e tente de novo."
+        case .notReachable: String(localized: "Open the Rowmie app on the Watch and keep the iPhone nearby.")
+        case .noPermission: String(localized: "Allow access to heart rate in Settings > Health.")
+        case .noReading: String(localized: "Adjust the watch on your wrist and try again.")
         }
     }
 }
@@ -45,9 +45,9 @@ final class WatchPairingViewModel {
 
     /// Overall state used by the header card.
     var headline: String {
-        if !status.isPaired { return "Apple Watch não pareado" }
-        if !status.isAppInstalled { return "App Rowmie não instalado" }
-        return status.isReachable ? "Pronto para treinar" : "Watch fora de alcance"
+        if !status.isPaired { return String(localized: "Apple Watch not paired") }
+        if !status.isAppInstalled { return String(localized: "Rowmie app not installed") }
+        return status.isReachable ? String(localized: "Ready to train") : String(localized: "Watch out of range")
     }
     var canTest: Bool { status.isPaired && status.isAppInstalled && !isTesting }
 

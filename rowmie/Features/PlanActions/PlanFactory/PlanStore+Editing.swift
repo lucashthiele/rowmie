@@ -14,7 +14,7 @@ extension PlanStore {
                                   done: $0.status == .done || $0.status == .partial)
             })
         }
-        let vm = PlanEditorViewModel(name: plan.name, goal: plan.goal, weeks: weeks)
+        let vm = PlanEditorViewModel(name: plan.displayName, goal: plan.displayGoal, weeks: weeks)
         vm.onSave = { [weak self] edited in self?.applyEdit(name: edited.name, goal: edited.goal, weeks: edited.weeks) }
         return vm
     }
@@ -22,8 +22,11 @@ extension PlanStore {
     /// Saves the Plan Editor result: name/goal, added and removed Sessions, and week shifts.
     func applyEdit(name: String, goal: String, weeks: [PlanEditorWeek]) {
         guard var plan else { return }
-        plan.name = name.trimmingCharacters(in: .whitespaces)
-        plan.goal = goal.trimmingCharacters(in: .whitespaces)
+        let name = name.trimmingCharacters(in: .whitespaces), goal = goal.trimmingCharacters(in: .whitespaces)
+        if name != plan.displayName || goal != plan.displayGoal {
+            plan.name = name; plan.goal = goal
+            plan.templateID = nil // now written by the athlete: no longer translated
+        }
         let first = Cal.weekStart(of: plan.start)
         let reference = Double(plan.referenceSeconds ?? Int(PlanFactory.defaultReferenceSeconds))
 

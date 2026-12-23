@@ -31,7 +31,7 @@ final class CloudSession {
     /// Resolves the store. Never throws: any failure degrades to the local store so the app always launches.
     func bootstrap(timeout: Duration = .seconds(5)) async {
         guard Self.configureFirebaseIfPossible() else {
-            mode = .localOnly(reason: "GoogleService-Info.plist não encontrado")
+            mode = .localOnly(reason: String(localized: "GoogleService-Info.plist not found"))
             return
         }
         do {
@@ -55,6 +55,6 @@ final class CloudSession {
 
     enum CloudError: LocalizedError {
         case timeout
-        var errorDescription: String? { "Tempo esgotado ao conectar ao Firebase" }
+        var errorDescription: String? { String(localized: "Timed out connecting to Firebase") }
     }
 }

@@ -5,7 +5,7 @@ import SwiftUI
 struct LoadFailedView: View {
     let title: String
     let onRetry: () -> Void
-    /// When set, a "Treino livre" button stays available (Today).
+    /// When set, a "Free Workout" button stays available (Today).
     var onFreeWorkout: (() -> Void)?
 
     var body: some View {
@@ -20,12 +20,12 @@ struct LoadFailedView: View {
 
     private var content: some View {
         VStack(spacing: 0) {
-            ClosedPlansMessage(icon: "exclamationmark.triangle", title: "Não foi possível carregar",
-                               message: "Seus dados salvos não foram alterados. Verifique a conexão e tente de novo.",
-                               retryTitle: "Tentar de novo", onRetry: onRetry)
+            ClosedPlansMessage(icon: "exclamationmark.triangle", title: String(localized: "Could not load"),
+                               message: String(localized: "Your saved data was not changed. Check your connection and try again."),
+                               retryTitle: String(localized: "Try again"), onRetry: onRetry)
             if let onFreeWorkout {
                 Button(action: onFreeWorkout) {
-                    Label("Treino livre", systemImage: "infinity").frame(maxWidth: .infinity)
+                    Label("Free Workout", systemImage: "infinity").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered).controlSize(.extraLarge)
                 .buttonBorderShape(.capsule).tint(RW.Palette.ink)
@@ -36,12 +36,12 @@ struct LoadFailedView: View {
 }
 
 #Preview("Today · dark") {
-    NavigationStack { LoadFailedView(title: "Hoje", onRetry: {}, onFreeWorkout: {}) }.preferredColorScheme(.dark)
+    NavigationStack { LoadFailedView(title: String(localized: "Today"), onRetry: {}, onFreeWorkout: {}) }.preferredColorScheme(.dark)
 }
 #Preview("Plan · light") {
-    NavigationStack { LoadFailedView(title: "Plano", onRetry: {}) }.preferredColorScheme(.light)
+    NavigationStack { LoadFailedView(title: String(localized: "Plan"), onRetry: {}) }.preferredColorScheme(.light)
 }
 #Preview("Dynamic Type XXXL · dark") {
-    NavigationStack { LoadFailedView(title: "Hoje", onRetry: {}, onFreeWorkout: {}) }
+    NavigationStack { LoadFailedView(title: String(localized: "Today"), onRetry: {}, onFreeWorkout: {}) }
         .preferredColorScheme(.dark).dynamicTypeSize(.accessibility3)
 }

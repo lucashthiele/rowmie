@@ -55,7 +55,7 @@ final class PlanEditorViewModel {
 
     func addSession(week id: UUID, day: Int) {
         guard let i = weeks.firstIndex(where: { $0.id == id }) else { return }
-        weeks[i].sessions.append(PlanEditorSession(name: "Nova Sessão", day: day))
+        weeks[i].sessions.append(PlanEditorSession(name: String(localized: "New Session"), day: day))
     }
 
     func copy(session: PlanEditorSession, week id: UUID, toDay day: Int) {
@@ -87,11 +87,11 @@ final class PlanEditorViewModel {
 
     static var mock: PlanEditorViewModel {
         PlanEditorViewModel(
-            name: "2000 m em 8 semanas", goal: "Baixar o tempo dos 2000 m",
+            name: "2000 m in 8 weeks", goal: "Bring down the 2000 m time",
             weeks: (0..<3).map { _ in PlanEditorWeek(sessions: [
-                PlanEditorSession(name: "Base aeróbica", day: 0),
-                PlanEditorSession(name: "Intervalos 4×500 m", day: 2),
-                PlanEditorSession(name: "Longo contínuo", day: 5)]) })
+                PlanEditorSession(name: "Aerobic base", day: 0),
+                PlanEditorSession(name: "Intervals 4×500 m", day: 2),
+                PlanEditorSession(name: "Long continuous", day: 5)]) })
     }
 
     static var mockWithDone: PlanEditorViewModel {

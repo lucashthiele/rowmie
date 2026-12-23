@@ -4,7 +4,7 @@ import SwiftUI
 
 struct PersonalBestDetailMark: Identifiable, Hashable {
     var id = UUID()
-    let value: String        // "1:48,2" ou "7.912 m"
+    let value: String        // "1:48.2" ou "7.912 m"
     let date: Date
     let sourceWorkout: String
 }
@@ -32,7 +32,7 @@ struct PersonalBestDetailView: View {
                 case .noPrevious(let current):
                     hero(current)
                     PersonalBestDetailNotice(icon: "clock.arrow.circlepath",
-                                        text: "Ainda não há marcas anteriores. Quando você bater este Recorde pessoal, a marca atual entra na linha do tempo.")
+                                        text: String(localized: "No previous marks yet. When you beat this Personal Best, the current mark joins the timeline."))
                 case .notRecorded:
                     emptyState
                 }
@@ -47,19 +47,19 @@ struct PersonalBestDetailView: View {
 
     private func hero(_ m: PersonalBestDetailMark) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Melhor marca").metricLabel()
+            Text("Best mark").metricLabel()
             Text(m.value)
                 .metricXL()
                 .foregroundStyle(RW.Palette.ink)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
-            Text(m.date.formatted(.dateTime.day().month(.wide).year()))
+            Text(RWFormat.longDate(m.date))
                 .font(.subheadline)
                 .foregroundStyle(RW.Palette.ink2)
             Button { onOpenWorkout(m) } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: RW.Space.s1) {
-                        Text("Treino de origem").font(.footnote).foregroundStyle(RW.Palette.ink2)
+                        Text("Source Workout").font(.footnote).foregroundStyle(RW.Palette.ink2)
                         Text(m.sourceWorkout).font(.headline).foregroundStyle(RW.Palette.ink)
                     }
                     Spacer()
@@ -70,7 +70,7 @@ struct PersonalBestDetailView: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Abre o Treino em que o Recorde pessoal foi batido")
+            .accessibilityHint("Opens the Workout where the Personal Best was set")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .rwCard()
@@ -79,7 +79,7 @@ struct PersonalBestDetailView: View {
 
     private func timeline(current: PersonalBestDetailMark, previous: [PersonalBestDetailMark]) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Linha do tempo").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
+            Text("Timeline").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 let all = [current] + previous
@@ -96,12 +96,12 @@ struct PersonalBestDetailView: View {
     private var emptyState: some View {
         VStack(spacing: RW.Space.s3) {
             Text("—").metricXL().foregroundStyle(RW.Palette.ink3)
-                .accessibilityLabel("Sem marca registrada")
+                .accessibilityLabel("No mark recorded")
             Image(systemName: "medal").font(.largeTitle).foregroundStyle(RW.Palette.ink3)
                 .accessibilityHidden(true)
-            Text("Recorde ainda não registrado")
+            Text("No record yet")
                 .font(.headline).foregroundStyle(RW.Palette.ink)
-            Text("Complete um Treino de \(title) e sua melhor marca aparece aqui.")
+            Text("Complete a \(title) Workout and your best mark shows up here.")
                 .font(.subheadline).foregroundStyle(RW.Palette.ink2)
                 .multilineTextAlignment(.center)
         }
@@ -137,13 +137,13 @@ private struct PersonalBestDetailRow: View {
                         Text(mark.value).metricMD()
                             .foregroundStyle(isCurrent ? RW.Palette.accent : RW.Palette.ink)
                         if isCurrent {
-                            Text("Atual").font(.caption.weight(.semibold))
+                            Text("Current").font(.caption.weight(.semibold))
                                 .foregroundStyle(RW.Palette.onAccent)
                                 .padding(.horizontal, RW.Space.s2).padding(.vertical, 2)
                                 .background(RW.Palette.accent, in: .capsule)
                         }
                     }
-                    Text(mark.date.formatted(.dateTime.day().month(.abbreviated).year()))
+                    Text(RWFormat.shortDateYear(mark.date))
                         .font(.footnote).foregroundStyle(RW.Palette.ink2)
                     Text(mark.sourceWorkout).font(.footnote).foregroundStyle(RW.Palette.ink2)
                 }
@@ -155,8 +155,8 @@ private struct PersonalBestDetailRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(isCurrent ? "Marca atual" : "Marca anterior"): \(mark.value), \(mark.date.formatted(date: .long, time: .omitted)), \(mark.sourceWorkout)")
-        .accessibilityHint("Abre o Treino de origem")
+        .accessibilityLabel("\(isCurrent ? String(localized: "Current mark") : String(localized: "Previous mark")): \(mark.value), \(RWFormat.longDate(mark.date)), \(mark.sourceWorkout)")
+        .accessibilityHint("Opens the source Workout")
     }
 }
 
@@ -179,11 +179,11 @@ private struct PersonalBestDetailNotice: View {
 
 enum PersonalBestDetailMock {
     private static func d(_ days: Int) -> Date { Calendar.current.date(byAdding: .day, value: -days, to: .now)! }
-    static let current = PersonalBestDetailMark(value: "7:12,4", date: d(9), sourceWorkout: "Intervalado 8×500 m")
+    static let current = PersonalBestDetailMark(value: "7:12.4", date: d(9), sourceWorkout: "Intervals 8×500 m")
     static let previous = [
-        PersonalBestDetailMark(value: "7:21,0", date: d(75), sourceWorkout: "Teste de 2000 m"),
-        PersonalBestDetailMark(value: "7:34,8", date: d(160), sourceWorkout: "Limiar 3×10 min"),
-        PersonalBestDetailMark(value: "7:49,1", date: d(300), sourceWorkout: "Treino livre"),
+        PersonalBestDetailMark(value: "7:21.0", date: d(75), sourceWorkout: "2000 m test"),
+        PersonalBestDetailMark(value: "7:34.8", date: d(160), sourceWorkout: "Threshold 3×10 min"),
+        PersonalBestDetailMark(value: "7:49.1", date: d(300), sourceWorkout: "Free Workout"),
     ]
 }
 

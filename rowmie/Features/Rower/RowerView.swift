@@ -14,23 +14,23 @@ struct RowerView: View {
                 VStack(alignment: .leading, spacing: RW.Space.s6) {
                     RowerStatusCard(viewModel: viewModel)
                     if viewModel.phase == .connected || viewModel.phase == .disconnected { diagnostics }
-                    RowerNotice(icon: "info.circle.fill", title: "Conexão única",
-                                  text: "A Remadora aceita um aparelho por vez. Se outro app ou iPhone estiver conectado, feche-o antes de procurar.",
+                    RowerNotice(icon: "info.circle.fill", title: String(localized: "One connection"),
+                                  text: String(localized: "The Rower accepts one device at a time. If another app or iPhone is connected, close it before searching."),
                                   tint: RW.Palette.info, background: RW.Palette.infoSoft)
                 }
                 .padding(.horizontal, RW.Space.s4)
                 .padding(.vertical, RW.Space.s4)
             }
             .background(RW.Palette.bg)
-            .navigationTitle("Remadora")
+            .navigationTitle("Rower")
             .navigationBarTitleDisplayMode(.large)
         }
         .animation(.smooth, value: viewModel.phase)
-        .confirmationDialog("Esquecer a Remadora?", isPresented: $viewModel.confirmingForget, titleVisibility: .visible) {
-            Button("Esquecer", role: .destructive) { viewModel.forget() }
-            Button("Cancelar", role: .cancel) {}
+        .confirmationDialog("Forget the Rower?", isPresented: $viewModel.confirmingForget, titleVisibility: .visible) {
+            Button("Forget", role: .destructive) { viewModel.forget() }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Você precisará procurar e conectar de novo antes do próximo Treino.")
+            Text("You will need to search and connect again before the next Workout.")
         }
     }
 
@@ -38,8 +38,8 @@ struct RowerView: View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
             Toggle(isOn: $viewModel.diagnosticsEnabled) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Modo de diagnóstico").font(.headline)
-                    Text("Mostra o que a Remadora envia (FTMS).").font(.subheadline).foregroundStyle(RW.Palette.ink2)
+                    Text("Diagnostics mode").font(.headline)
+                    Text("Shows what the Rower sends (FTMS).").font(.subheadline).foregroundStyle(RW.Palette.ink2)
                 }
             }
             .tint(RW.Palette.accent)
@@ -47,7 +47,7 @@ struct RowerView: View {
             .rwCard()
 
             if viewModel.diagnosticsEnabled {
-                Text("Campos enviados").metricLabel().accessibilityAddTraits(.isHeader)
+                Text("Fields sent").metricLabel().accessibilityAddTraits(.isHeader)
                 VStack(spacing: 0) {
                     ForEach(Array(viewModel.fields.enumerated()), id: \.element.id) { i, c in
                         RowerFieldRow(field: c, stale: viewModel.phase == .disconnected)
@@ -56,7 +56,7 @@ struct RowerView: View {
                 }
                 .rwCard(padding: RW.Space.s2)
                 if viewModel.missingFieldCount > 0 {
-                    Text("Campos ausentes marcados como “app calcula” são derivados da distância e do tempo.")
+                    Text("Missing fields marked “calculated by app” are derived from distance and time.")
                         .font(.footnote).foregroundStyle(RW.Palette.ink2)
                 }
             }
@@ -74,7 +74,7 @@ private struct RowerStatusCard: View {
                     .frame(width: 44, height: 44).background(RW.Palette.lakeSoft, in: .circle)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(viewModel.hasDevice ? viewModel.aparelho : "Nenhuma Remadora").font(.headline)
+                    Text(viewModel.hasDevice ? viewModel.aparelho : String(localized: "No Rower")).font(.headline)
                     RowerPill(phase: viewModel.phase)
                 }
                 Spacer(minLength: 0)
@@ -91,33 +91,33 @@ private struct RowerStatusCard: View {
 
     private var descriptionText: String {
         switch viewModel.phase {
-        case .unpaired: "Ligue a Remadora e toque em Procurar para parear."
-        case .searching: "Procurando a Remadora por Bluetooth…"
-        case .connecting: "Conectando à \(viewModel.aparelho)…"
-        case .connected: "Pronta para o Treino. Os dados chegam a cada golpe."
-        case .disconnected: "A conexão foi perdida. Remar de novo não reconecta sozinho fora de um Treino."
-        case .bluetoothOff: "O Bluetooth está desligado. Ative-o em Ajustes para conectar."
-        case .noPermission: "O Rowmie não tem permissão de Bluetooth. Permita em Ajustes do iPhone."
+        case .unpaired: String(localized: "Turn on the Rower and tap Search to pair.")
+        case .searching: String(localized: "Searching for the Rower over Bluetooth…")
+        case .connecting: String(localized: "Connecting to \(viewModel.aparelho)…")
+        case .connected: String(localized: "Ready for the Workout. Data arrives with every stroke.")
+        case .disconnected: String(localized: "The connection was lost. Outside a Workout, rowing again does not reconnect on its own.")
+        case .bluetoothOff: String(localized: "Bluetooth is off. Turn it on in Settings to connect.")
+        case .noPermission: String(localized: "Rowmie does not have Bluetooth permission. Allow it in iPhone Settings.")
         }
     }
 
     @ViewBuilder private var actions: some View {
         switch viewModel.phase {
         case .unpaired:
-            button("Procurar Remadora", "magnifyingglass", prominent: true) { viewModel.search() }
+            button(String(localized: "Search for Rower"), "magnifyingglass", prominent: true) { viewModel.search() }
         case .searching, .connecting:
-            HStack(spacing: RW.Space.s3) { ProgressView(); Text(viewModel.phase == .searching ? "Procurando…" : "Conectando…").font(.body) }
+            HStack(spacing: RW.Space.s3) { ProgressView(); Text(viewModel.phase == .searching ? String(localized: "Searching…") : String(localized: "Connecting…")).font(.body) }
                 .frame(minHeight: RW.Size.tap)
                 .accessibilityElement(children: .combine)
         case .connected:
-            button("Procurar Remadora", "magnifyingglass", prominent: false) { viewModel.search() }
+            button(String(localized: "Search for Rower"), "magnifyingglass", prominent: false) { viewModel.search() }
             forgetButton
         case .disconnected:
-            button("Reconectar", "arrow.clockwise", prominent: true) { viewModel.reconnect() }
+            button(String(localized: "Reconnect"), "arrow.clockwise", prominent: true) { viewModel.reconnect() }
             forgetButton
         case .bluetoothOff, .noPermission:
             Button { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } } label: {
-                Label("Abrir Ajustes", systemImage: "gear").frame(maxWidth: .infinity)
+                Label("Open Settings", systemImage: "gear").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).controlSize(.extraLarge).buttonBorderShape(.capsule)
         }
@@ -125,7 +125,7 @@ private struct RowerStatusCard: View {
 
     private var forgetButton: some View {
         Button(role: .destructive) { viewModel.confirmingForget = true } label: {
-            Text("Esquecer").frame(maxWidth: .infinity)
+            Text("Forget").frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered).controlSize(.large).buttonBorderShape(.capsule)
     }
@@ -147,13 +147,13 @@ private struct RowerPill: View {
 
     private var info: (text: String, icon: String, tint: Color, isError: Bool) {
         switch phase {
-        case .connected: ("Conectada · FTMS", "checkmark.circle.fill", RW.Palette.positive, false)
-        case .connecting: ("Conectando…", "antenna.radiowaves.left.and.right", RW.Palette.caution, false)
-        case .searching: ("Procurando…", "magnifyingglass", RW.Palette.caution, false)
-        case .unpaired: ("Sem pareamento", "link.badge.plus", RW.Palette.ink2, false)
-        case .disconnected: ("Desconectada · toque para reconectar", "exclamationmark.triangle.fill", RW.Palette.danger, true)
-        case .bluetoothOff: ("Bluetooth desligado", "exclamationmark.triangle.fill", RW.Palette.danger, true)
-        case .noPermission: ("Sem permissão de Bluetooth", "exclamationmark.triangle.fill", RW.Palette.danger, true)
+        case .connected: (String(localized: "Connected · FTMS"), "checkmark.circle.fill", RW.Palette.positive, false)
+        case .connecting: (String(localized: "Connecting…"), "antenna.radiowaves.left.and.right", RW.Palette.caution, false)
+        case .searching: (String(localized: "Searching…"), "magnifyingglass", RW.Palette.caution, false)
+        case .unpaired: (String(localized: "Not paired yet"), "link.badge.plus", RW.Palette.ink2, false)
+        case .disconnected: (String(localized: "Disconnected · tap to reconnect"), "exclamationmark.triangle.fill", RW.Palette.danger, true)
+        case .bluetoothOff: (String(localized: "Bluetooth is off"), "exclamationmark.triangle.fill", RW.Palette.danger, true)
+        case .noPermission: (String(localized: "No Bluetooth permission"), "exclamationmark.triangle.fill", RW.Palette.danger, true)
         }
     }
 
@@ -167,7 +167,7 @@ private struct RowerPill: View {
             .background(i.isError ? RW.Palette.dangerSoft : RW.Palette.surface2, in: .capsule)
             .overlay(alignment: .leading) { EmptyView() }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Estado da Remadora: \(i.text)")
+            .accessibilityLabel("Rower status: \(i.text)")
     }
 }
 
@@ -204,9 +204,9 @@ private struct RowerFieldRow: View {
     }
     private var value: String {
         switch field.status {
-        case .sent(let v): stale ? "\(v) (último)" : v
-        case .missing: field.computedByApp ? "app calcula" : "não enviado"
-        case .waiting: "aguardando"
+        case .sent(let v): stale ? String(localized: "\(v) (last)") : v
+        case .missing: field.computedByApp ? String(localized: "calculated by app") : String(localized: "not sent")
+        case .waiting: String(localized: "waiting")
         }
     }
 }

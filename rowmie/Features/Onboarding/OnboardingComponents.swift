@@ -66,7 +66,7 @@ struct OnboardingNotice: View {
                 .foregroundStyle(RW.Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if showSettings {
-                Button("Abrir Ajustes") {
+                Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
                 .buttonStyle(.bordered)
@@ -139,7 +139,7 @@ struct OnboardingZoneList: View {
                         .font(.body).monospacedDigit().foregroundStyle(RW.Palette.ink2)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("Zona \(z.id), \(z.lower) a \(z.upper) batimentos por minuto")
+                .accessibilityLabel("Zone \(z.id), \(z.lower) to \(z.upper) beats per minute")
             }
         }
         .rwCard()

@@ -8,6 +8,7 @@
     "development": "en",
     "supported": [
       "Base",
+      "pt-BR",
     ],
   },
   "packages": [
@@ -23,6 +24,7 @@
     { "kind": "folder", "path": "rowmie", "target-membership": [ "rowmie" ] },
     { "kind": "folder", "path": "rowmie Watch", "target-membership": [ "rowmie Watch" ] },
     { "kind": "folder", "path": "rowmieTests", "target-membership": [ "rowmieTests" ] },
+    { "path": "rowmie/Localizable.xcstrings", "target-membership": [ "rowmie Watch/resources" ] },
     { "path": "rowmie/Features/AppleWatch/AppleWatchView.swift", "target-membership": [ "rowmie Watch/compile-sources" ] },
     { "path": "rowmie/Features/AppleWatch/AppleWatchModels.swift", "target-membership": [ "rowmie Watch/compile-sources" ] },
     {
@@ -158,6 +160,7 @@
   "build-settings": {
     "ALWAYS_SEARCH_USER_PATHS": "NO",
     "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": "YES",
+    "CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED": "YES",
     "CLANG_ANALYZER_NONNULL": "YES",
     "CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION": "YES_AGGRESSIVE",
     "CLANG_CXX_LANGUAGE_STANDARD": "gnu++20",
@@ -215,11 +218,12 @@
     "MTL_FAST_MATH": "YES",
     "ONLY_ACTIVE_ARCH[config=Debug]": "YES",
     "SDKROOT": "iphoneos",
+    "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG $(inherited)",
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
     "VALIDATE_PRODUCT[config=Release]": "YES",
   },
-  "last-upgrade": "27.2",
+  "last-upgrade": "27.3",
   "last-swift-update": "27.2",
 }

@@ -13,11 +13,11 @@ struct AppleWatchView: View {
             Spacer(minLength: 0)
             if state.showsStop {
                 Button(role: .destructive, action: onStop) {
-                    Text("Parar").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+                    Text("Stop").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(AppleWatchTheme.danger)
-                .accessibilityHint("Encerra o envio de FC ao iPhone")
+                .accessibilityHint("Stops sending HR to the iPhone")
             }
         }
         .padding(.horizontal, AppleWatchTheme.s2)
@@ -29,10 +29,10 @@ struct AppleWatchView: View {
 extension AppleWatchState {
     var title: String {
         switch self {
-        case .waiting: "Aguardando o iPhone"
-        case .sending: "Enviando FC"
-        case .noConnection: "Sem conexão com o iPhone"
-        case .noPermission: "Sem permissão de FC"
+        case .waiting: String(localized: "Waiting for iPhone")
+        case .sending: String(localized: "Sending HR")
+        case .noConnection: String(localized: "Not connected to iPhone")
+        case .noPermission: String(localized: "No HR permission")
         }
     }
     var icon: String {
@@ -66,10 +66,10 @@ extension AppleWatchState {
     }
     var guidance: String? {
         switch self {
-        case .waiting: "Inicie o treino no iPhone."
-        case .noConnection: "A FC será reenviada ao reconectar."
-        case .noPermission: "Permita a FC em Ajustes do iPhone."
-        case .sending(let b): b == nil ? "Ajuste o relógio ao pulso." : nil
+        case .waiting: String(localized: "Start the workout on iPhone.")
+        case .noConnection: String(localized: "HR will be resent once reconnected.")
+        case .noPermission: String(localized: "Allow HR in iPhone Settings.")
+        case .sending(let b): b == nil ? String(localized: "Adjust the watch on your wrist.") : nil
         }
     }
 }
@@ -105,7 +105,7 @@ struct AppleWatchHeartRate: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(state.bpm.map { "Frequência cardíaca, \($0) batimentos por minuto" } ?? "Frequência cardíaca indisponível")
+        .accessibilityLabel(state.bpm.map { String(localized: "Heart rate, \($0) beats per minute") } ?? String(localized: "Heart rate unavailable"))
     }
 }
 

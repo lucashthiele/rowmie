@@ -48,6 +48,8 @@ struct AthleteDataSettingsDocument: Codable, Equatable {
     var calendar = AthleteDataCalendarPrefs()
     var backup = AthleteDataBackupPrefs()
     var didFinishOnboarding = false
+    /// nil until the athlete chooses one: the region decides.
+    var weightUnit: AthleteWeightUnit?
     var updatedAt: Date = .now
 }
 
@@ -72,20 +74,12 @@ extension AthleteDataCalendarPrefs {
 }
 
 enum AthleteDataFormat {
-    static func time(minutes: Int) -> String { String(format: "%02d:%02d", minutes / 60, minutes % 60) }
+    static func time(minutes: Int) -> String { RWFormat.time(minutes: minutes) }
+    static func shortDate(_ date: Date) -> String { RWFormat.shortDate(date) }
 
-    /// "12 out"
-    static func shortDate(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "pt_BR")
-        f.dateFormat = "d MMM"
-        return f.string(from: date).replacingOccurrences(of: ".", with: "")
-    }
-
-    /// "Hoje, 07:12" / "12 out, 07:12"
+    /// "Today, 7:12 AM" / "Oct 12, 7:12 AM"
     static func lastBackup(_ date: Date) -> String {
-        let hm = DateFormatter(); hm.dateFormat = "HH:mm"
-        let day = Calendar.current.isDateInToday(date) ? "Hoje" : shortDate(date)
-        return "\(day), \(hm.string(from: date))"
+        let day = Calendar.current.isDateInToday(date) ? String(localized: "Today") : shortDate(date)
+        return "\(day), \(RWFormat.time(date))"
     }
 }

@@ -3,7 +3,7 @@ import SwiftUI
 
 enum ClosedPlansReason: String, Codable {
     case completed, closed
-    var label: String { self == .completed ? "Concluído" : "Encerrado" }
+    var label: String { self == .completed ? String(localized: "Finished") : String(localized: "Ended") }
     var symbol: String { self == .completed ? "checkmark.circle" : "xmark.circle" }
     var fg: Color { self == .completed ? RW.Palette.positive : RW.Palette.ink2 }
     var bg: Color { self == .completed ? RW.Palette.positiveSoft : RW.Palette.surface2 }
@@ -12,7 +12,7 @@ enum ClosedPlansReason: String, Codable {
 enum ClosedPlansSessionStatus: String, Codable {
     case completed, partial, skipped
     var label: String {
-        switch self { case .completed: "Realizada"; case .partial: "Parcial"; case .skipped: "Pulada" }
+        switch self { case .completed: String(localized: "Completed"); case .partial: String(localized: "Partial"); case .skipped: String(localized: "Skipped") }
     }
     var symbol: String {
         switch self { case .completed: "checkmark"; case .partial: "circle.lefthalf.filled"; case .skipped: "minus" }
@@ -35,7 +35,7 @@ struct ClosedPlansSession: Identifiable, Codable {
 struct ClosedPlansWeek: Identifiable, Codable {
     let id: Int
     let sessions: [ClosedPlansSession]
-    var title: String { "Semana \(id)" }
+    var title: String { String(localized: "Week \(id)") }
 }
 
 struct ClosedPlansPlan: Identifiable, Codable {
@@ -57,13 +57,8 @@ enum ClosedPlansState {
 }
 
 enum ClosedPlansFormat {
-    static let day: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "pt_BR"); f.setLocalizedDateFormatFromTemplate("d MMM"); return f
-    }()
-    static let dayYear: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "pt_BR"); f.setLocalizedDateFormatFromTemplate("d MMM yyyy"); return f
-    }()
-    static func period(_ s: Date, _ e: Date) -> String { "\(day.string(from: s)) – \(dayYear.string(from: e))" }
+    static func day(_ d: Date) -> String { RWFormat.shortDate(d) }
+    static func period(_ s: Date, _ e: Date) -> String { "\(day(s)) – \(RWFormat.shortDateYear(e))" }
 }
 
 enum ClosedPlansMock {
@@ -72,25 +67,25 @@ enum ClosedPlansMock {
     }
     static let plans: [ClosedPlansPlan] = [
         ClosedPlansPlan(
-            name: "Base 5K – 8 semanas", start: d(2026, 6, 1), end: d(2026, 7, 26), adherence: 0.92, reason: .completed,
+            name: "5K base – 8 weeks", start: d(2026, 6, 1), end: d(2026, 7, 26), adherence: 0.92, reason: .completed,
             weeks: [
                 ClosedPlansWeek(id: 1, sessions: [
-                    .init(name: "Teste de 2000 m", date: d(2026, 6, 2), status: .completed),
-                    .init(name: "Intervalos 4×500 m", date: d(2026, 6, 4), status: .completed),
-                    .init(name: "Ritmo constante 30 min", date: d(2026, 6, 7), status: .partial)]),
+                    .init(name: "2000 m test", date: d(2026, 6, 2), status: .completed),
+                    .init(name: "Intervals 4×500 m", date: d(2026, 6, 4), status: .completed),
+                    .init(name: "Steady pace 30 min", date: d(2026, 6, 7), status: .partial)]),
                 ClosedPlansWeek(id: 2, sessions: [
-                    .init(name: "Intervalos 5×500 m", date: d(2026, 6, 9), status: .completed),
-                    .init(name: "Ritmo constante 35 min", date: d(2026, 6, 12), status: .completed)])
+                    .init(name: "Intervals 5×500 m", date: d(2026, 6, 9), status: .completed),
+                    .init(name: "Steady pace 35 min", date: d(2026, 6, 12), status: .completed)])
             ]),
         ClosedPlansPlan(
-            name: "Resistência 10K", start: d(2026, 3, 2), end: d(2026, 4, 12), adherence: 0.48, reason: .closed,
+            name: "10K endurance", start: d(2026, 3, 2), end: d(2026, 4, 12), adherence: 0.48, reason: .closed,
             weeks: [
                 ClosedPlansWeek(id: 1, sessions: [
-                    .init(name: "Teste de 2000 m", date: d(2026, 3, 3), status: .completed),
-                    .init(name: "Longo 45 min", date: d(2026, 3, 6), status: .skipped)]),
+                    .init(name: "2000 m test", date: d(2026, 3, 3), status: .completed),
+                    .init(name: "Long 45 min", date: d(2026, 3, 6), status: .skipped)]),
                 ClosedPlansWeek(id: 2, sessions: [
-                    .init(name: "Intervalos 6×500 m", date: d(2026, 3, 10), status: .partial),
-                    .init(name: "Longo 50 min", date: d(2026, 3, 13), status: .skipped)])
+                    .init(name: "Intervals 6×500 m", date: d(2026, 3, 10), status: .partial),
+                    .init(name: "Long 50 min", date: d(2026, 3, 13), status: .skipped)])
             ])
     ]
 }

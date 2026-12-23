@@ -58,7 +58,7 @@ extension WorkoutStore {
     func personalBestState(for kind: ProgressTabPersonalBestDistance) -> PersonalBestDetailState {
         let marks = progression(for: kind).map { m in
             PersonalBestDetailMark(id: m.record.id, value: Self.format(m.value, for: kind), date: m.record.date,
-                                   sourceWorkout: m.record.name ?? "Treino livre")
+                                   sourceWorkout: m.record.name ?? String(localized: "Free Workout"))
         }
         guard let current = marks.last else { return .notRecorded }
         let previous = Array(marks.dropLast().reversed())
@@ -87,7 +87,7 @@ extension WorkoutStore {
         }
         func label(_ w: Int) -> String {
             let start = cal.date(byAdding: .day, value: -7 * w, to: thisWeek)!
-            return "\(cal.component(.day, from: start))/\(cal.component(.month, from: start))"
+            return RWFormat.numericDate(start)
         }
         let byWeek = Dictionary(grouping: records) { weeksAgo($0.date) }
 
@@ -127,24 +127,8 @@ extension WorkoutStore {
 // MARK: - Formatting
 
 enum WorkoutRecordsFormat {
-    private static let grouping: NumberFormatter = {
-        let f = NumberFormatter(); f.locale = Locale(identifier: "pt_BR"); f.numberStyle = .decimal; return f
-    }()
-    static func integer(_ n: Int) -> String { grouping.string(from: NSNumber(value: n)) ?? "\(n)" }
-
-    private static let short: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "pt_BR"); f.dateFormat = "d MMM"; return f
-    }()
-    static func shortDate(_ d: Date) -> String { short.string(from: d).replacingOccurrences(of: ".", with: "") }
-
-    private static let long: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "pt_BR")
-        f.dateFormat = "EEEE, d 'de' MMM. · HH:mm"; return f
-    }()
-    static func longDate(_ d: Date) -> String { long.string(from: d).capitalized }
-
-    private static let clockFormatter: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "pt_BR"); f.dateFormat = "HH:mm"; return f
-    }()
-    static func time(_ d: Date) -> String { clockFormatter.string(from: d) }
+    static func integer(_ n: Int) -> String { RWFormat.integer(n) }
+    static func shortDate(_ d: Date) -> String { RWFormat.shortDate(d) }
+    static func longDate(_ d: Date) -> String { RWFormat.fullDateTime(d) }
+    static func time(_ d: Date) -> String { RWFormat.time(d) }
 }

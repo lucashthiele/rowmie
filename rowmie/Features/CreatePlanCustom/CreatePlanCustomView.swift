@@ -43,16 +43,16 @@ struct CreatePlanCustomView: View {
                 footer
             }
             .background(RW.Palette.bg.ignoresSafeArea())
-            .navigationTitle("Plano personalizado")
+            .navigationTitle("Custom Plan")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Fechar", action: onClose) }
+                ToolbarItem(placement: .cancellationAction) { Button("Close", action: onClose) }
             }
-            .confirmationDialog("Encerrar o Plano ativo?", isPresented: $vm.showConfirmationEnd, titleVisibility: .visible) {
-                Button("Encerrar e criar Plano", role: .destructive) { save() }
-                Button("Cancelar", role: .cancel) {}
+            .confirmationDialog("End the active Plan?", isPresented: $vm.showConfirmationEnd, titleVisibility: .visible) {
+                Button("End and create Plan", role: .destructive) { save() }
+                Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Só existe um Plano ativo por vez. O Plano atual vai para os Planos encerrados.")
+                Text("There is only one active Plan at a time. The current Plan moves to Ended Plans.")
             }
         }
         .tint(RW.Palette.accent)
@@ -61,15 +61,15 @@ struct CreatePlanCustomView: View {
     // MARK: Sections
 
     private var identification: some View {
-        CreatePlanCustomSection(title: "Nome e objetivo") {
+        CreatePlanCustomSection(title: String(localized: "Name and goal")) {
             VStack(spacing: 0) {
-                TextField("Nome do Plano", text: $vm.name)
+                TextField("Plan name", text: $vm.name)
                     .focused($fieldFocused)
                     .textInputAutocapitalization(.sentences)
                     .font(.body)
                     .frame(minHeight: RW.Size.tap)
                 Divider().overlay(RW.Palette.separator)
-                TextField("Objetivo (opcional)", text: $vm.goal, axis: .vertical)
+                TextField("Goal (optional)", text: $vm.goal, axis: .vertical)
                     .focused($fieldFocused)
                     .font(.body)
                     .lineLimit(1...3)
@@ -77,28 +77,28 @@ struct CreatePlanCustomView: View {
             }
             .rwCard()
             if vm.triedSave && !vm.nameValid {
-                Text("Dê um nome ao Plano.").font(.footnote).foregroundStyle(RW.Palette.danger)
+                Text("Give the Plan a name.").font(.footnote).foregroundStyle(RW.Palette.danger)
             }
         }
     }
 
     private var duration: some View {
-        CreatePlanCustomSection(title: "Duração") {
+        CreatePlanCustomSection(title: String(localized: "Duration")) {
             VStack(spacing: 0) {
                 Stepper(value: Binding(get: { vm.weeks.count }, set: { vm.definirWeeks($0) }),
                         in: 1...CreatePlanCustomViewModel.limitWeeks) {
-                    Text("\(vm.weeks.count) \(vm.weeks.count == 1 ? "semana" : "semanas")")
+                    Text("\(vm.weeks.count) weeks")
                         .font(.body)
                 }
                 .frame(minHeight: RW.Size.tap)
                 Divider().overlay(RW.Palette.separator)
-                DatePicker("Início", selection: $vm.start, displayedComponents: .date)
+                DatePicker("Start", selection: $vm.start, displayedComponents: .date)
                     .frame(minHeight: RW.Size.tap)
                 Divider().overlay(RW.Palette.separator)
                 HStack {
-                    Text("Termina em").foregroundStyle(RW.Palette.ink2)
+                    Text("Ends on").foregroundStyle(RW.Palette.ink2)
                     Spacer()
-                    Text(vm.end.formatted(.dateTime.day().month(.abbreviated).year()))
+                    Text(RWFormat.shortDateYear(vm.end))
                         .foregroundStyle(RW.Palette.ink)
                 }
                 .font(.body)
@@ -110,10 +110,10 @@ struct CreatePlanCustomView: View {
     }
 
     private var weeksSection: some View {
-        CreatePlanCustomSection(title: "Semanas") {
+        CreatePlanCustomSection(title: String(localized: "Weeks")) {
             if !vm.hasSession {
                 CreatePlanCustomNotice(tone: .info, symbol: "calendar.badge.plus",
-                    text: "Comece adicionando uma Sessão em um dia da semana. Depois você monta os Blocos no Editor de Sessão.")
+                    text: String(localized: "Start by adding a Session on a weekday. Then build its Blocks in the Session Editor."))
             }
             ForEach(Array(vm.weeks.enumerated()), id: \.element.id) { i, week in
                 CreatePlanCustomWeekCard(
@@ -129,22 +129,22 @@ struct CreatePlanCustomView: View {
                     onRemove: { vm.removeWeek(week.id) })
             }
             if vm.triedSave && !vm.hasSession {
-                Text("Adicione ao menos uma Sessão.").font(.footnote).foregroundStyle(RW.Palette.danger)
+                Text("Add at least one Session.").font(.footnote).foregroundStyle(RW.Palette.danger)
             }
         }
     }
 
     private var testSection: some View {
-        CreatePlanCustomSection(title: "Pace de referência") {
+        CreatePlanCustomSection(title: String(localized: "Reference Pace")) {
             if vm.testRequired {
                 CreatePlanCustomNotice(tone: .info, symbol: "stopwatch",
-                    text: "Você ainda não tem Pace de referência. O Plano começa com uma Sessão de teste de 2000 m, obrigatória.")
+                    text: String(localized: "You do not have a Reference Pace yet. The Plan starts with a required 2000 m Test Session."))
             } else {
                 VStack(alignment: .leading, spacing: RW.Space.s2) {
                     Toggle(isOn: $vm.includeTest) {
                         VStack(alignment: .leading, spacing: RW.Space.s1) {
-                            Text("Começar com Sessão de teste").font(.body)
-                            Text("Pace de referência atual: \(vm.paceText ?? "")")
+                            Text("Start with a Test Session").font(.body)
+                            Text("Current Reference Pace: \(vm.paceText ?? "")")
                                 .font(.subheadline).foregroundStyle(RW.Palette.ink2)
                         }
                     }
@@ -161,7 +161,7 @@ struct CreatePlanCustomView: View {
                 CreatePlanCustomNotice(tone: .danger, symbol: "exclamationmark.triangle", text: msg)
             }
             if vm.hasPlanActive {
-                Text("Salvar um Plano encerra o ativo atual.")
+                Text("Saving a Plan ends the active one.")
                     .font(.footnote).foregroundStyle(RW.Palette.ink2)
             }
             Button {
@@ -170,7 +170,7 @@ struct CreatePlanCustomView: View {
             } label: {
                 HStack(spacing: RW.Space.s2) {
                     if vm.state == .saving { ProgressView() }
-                    Text(vm.state == .saving ? "Salvando…" : (vm.state == .editing ? "Salvar Plano" : "Tentar de novo"))
+                    Text(vm.state == .saving ? String(localized: "Saving…") : (vm.state == .editing ? String(localized: "Save Plan") : String(localized: "Try again")))
                         .fontWeight(.semibold)
                 }
                 .frame(maxWidth: .infinity, minHeight: RW.Size.control - 20)
@@ -201,7 +201,7 @@ struct CreatePlanCustomView: View {
 #Preview("Dark — save error, large Dynamic Type") {
     CreatePlanCustomView(vm: {
         let v = CreatePlanCustomViewModel.mock()
-        v.state = .error("Não foi possível salvar o Plano. Seus dados continuam aqui — tente de novo.")
+        v.state = .error("Could not save the Plan. Your data is still here — try again.")
         return v
     }())
     .preferredColorScheme(.dark)

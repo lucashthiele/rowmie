@@ -35,15 +35,15 @@ struct WorkoutPrepSession {
     let accessibilityProfile: String
 
     static let mock = WorkoutPrepSession(
-        name: "Intervalado 4×1000 m",
+        name: String(localized: "Intervals") + " 4×1000 m",
         summary: "4 × 1000 m · 44 min",
-        instruction: "Remadora na resistência 6",
+        instruction: String(localized: "Rower at resistance 6"),
         blocks: [WorkoutPrepBlock(kind: .warmup, seconds: 600)]
             + (0..<4).flatMap { _ in
                 [WorkoutPrepBlock(kind: .work, seconds: 255), WorkoutPrepBlock(kind: .rest, seconds: 180)]
             }
             + [WorkoutPrepBlock(kind: .cooldown, seconds: 480)],
-        accessibilityProfile: "Aquecimento 10 min, 4 vezes 1000 m trabalho e 3 min descanso, desaquecimento 8 min"
+        accessibilityProfile: String(localized: "Warm-up 10 min, 4 times 1000 m work and 3 min rest, cool-down 8 min")
     )
 }
 
@@ -76,7 +76,7 @@ final class WorkoutPrepViewModel {
 
     var watchIsOptionalNote: String? {
         if case .connected = watch { return nil }
-        return "Sem o Apple Watch o Treino roda sem FC e sem Alvo de zona."
+        return String(localized: "Without the Apple Watch, the Workout runs with no HR and no zone Target.")
     }
 
     func reconnectRower() {
