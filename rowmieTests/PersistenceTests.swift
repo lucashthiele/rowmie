@@ -73,15 +73,21 @@ struct LocalDocumentStoreTests {
 struct PlanPersistenceTests {
     private let documents = MemoryDocumentStore()
 
-    // The initial state is not saved yet: LUC-148.
-    @Test("First launch has no Plan")
-    func firstLaunch() async {
+    @Test("First launch has no Plan and saves nothing until one is created")
+    func firstLaunch() async throws {
         let store = PlanStore()
         #expect(!store.isLoaded)
         await store.attach(documents)
         #expect(store.isLoaded)
         #expect(store.plan == nil)
         #expect(store.saveError == nil)
+        await store.saveTask?.value
+        #expect(try await documents.load(PlanSnapshot.self, from: PlanStore.snapshotRef) == nil)
+
+        store.createCustomPlan(name: "Meu plano", goal: "", start: day(2026, 10, 12), weeks: [.init(sessions: [
+            .init(name: "Tiros", day: 0, blocks: [.init(kind: .work, minutes: 4)])])], referenceSeconds: 120, includeTest: true)
+        await store.saveTask?.value
+        #expect(try await documents.load(PlanSnapshot.self, from: PlanStore.snapshotRef)?.plan?.name == "Meu plano")
     }
 
     @Test("Changes are saved and restored, closed Plans included")
@@ -97,6 +103,48 @@ struct PlanPersistenceTests {
         #expect(reopened.plan?.name == "2000 m — melhorar o tempo")
         #expect(reopened.session(id)?.status == .skipped)
         #expect(reopened.closedPlans.map(\.name) == ["Base 5K – 8 semanas", "Resistência 10K"])
+    }
+
+    private func savedPlanName() async throws -> String? {
+        try await documents.load(PlanSnapshot.self, from: PlanStore.snapshotRef)?.plan?.name
+    }
+
+    private func createPlan(named name: String, in store: PlanStore) async {
+        store.createCustomPlan(name: name, goal: "", start: day(2026, 10, 12), weeks: [.init(sessions: [
+            .init(name: "Tiros", day: 0, blocks: [.init(kind: .work, minutes: 4)])])], referenceSeconds: 120, includeTest: false)
+        await store.saveTask?.value
+    }
+
+    @Test("After a failed load the saved Plan is not overwritten, and a successful load brings it back")
+    func failedLoadKeepsSavedPlan() async throws {
+        let first = PlanStore()
+        await first.attach(documents)
+        await createPlan(named: "Salvo", in: first)
+
+        documents.failsLoading = true
+        let store = PlanStore()
+        await store.attach(documents)
+        #expect(store.loadFailed)
+        await createPlan(named: "Novo", in: store)
+        #expect(store.saveError == "sem conexão")
+        documents.failsLoading = false
+        #expect(try await savedPlanName() == "Salvo")
+
+        await store.attach(documents)
+        #expect(!store.loadFailed)
+        #expect(store.plan?.name == "Salvo")
+        await createPlan(named: "Outro", in: store)
+        #expect(try await savedPlanName() == "Outro")
+    }
+
+    @Test("An incompatible saved Plan is not overwritten")
+    func incompatiblePlan() async throws {
+        try await documents.save(["version": 99], to: PlanStore.snapshotRef)
+        let store = PlanStore()
+        await store.attach(documents)
+        #expect(store.loadFailed)
+        await createPlan(named: "Novo", in: store)
+        #expect(try await documents.load([String: Int].self, from: PlanStore.snapshotRef) == ["version": 99])
     }
 
     @Test("Load and save failures show up as an error, and the next save clears it")
@@ -183,6 +231,52 @@ struct WorkoutPersistenceTests {
         #expect(try await documents.load(WorkoutCheckpoint.self, from: WorkoutStore.checkpointRef)?.elapsed == 1122)
     }
 
+    @Test("After a failed load a new Workout is saved without touching the interrupted one")
+    func failedLoadKeepsCheckpoint() async throws {
+        try await documents.save(checkpoint, to: WorkoutStore.checkpointRef)
+        documents.failsLoading = true
+        let store = WorkoutStore()
+        await store.attach(documents)
+        #expect(store.loadFailed)
+        documents.failsLoading = false
+
+        var other = checkpoint; other.elapsed = 5
+        store.saveCheckpoint(other)
+        let new = store.add(makeRecord())
+        try await eventually { try await saved().map(\.id) == [new.id] }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(try await documents.load(WorkoutCheckpoint.self, from: WorkoutStore.checkpointRef) == checkpoint)
+
+        await store.attach(documents)
+        #expect(!store.loadFailed)
+        #expect(store.interrupted == checkpoint)
+        #expect(store.records.map(\.id) == [new.id])
+        store.clearCheckpoint()
+        try await eventually { try await documents.load(WorkoutCheckpoint.self, from: WorkoutStore.checkpointRef) == nil }
+    }
+
+    @Test("An unreadable Workout does not hide the interrupted one, and an unreadable checkpoint does not hide the Workouts")
+    func independentLoads() async throws {
+        try await documents.save(checkpoint, to: WorkoutStore.checkpointRef)
+        documents.unreadable = [WorkoutStore.checkpointRef]
+        let record = makeRecord()
+        try await documents.save(record, to: DocumentRef(collection: CloudCollection.workouts, id: record.id.uuidString))
+        let store = WorkoutStore()
+        await store.attach(documents)
+        #expect(!store.loadFailed)
+        #expect(store.records.map(\.id) == [record.id])
+        #expect(store.saveError == "sem conexão")
+        store.clearCheckpoint()
+        try await Task.sleep(for: .milliseconds(100))
+
+        documents.unreadable = []
+        try await documents.save(["broken": 1], to: DocumentRef(collection: CloudCollection.workouts, id: "broken"))
+        let reopened = WorkoutStore()
+        await reopened.attach(documents)
+        #expect(reopened.loadFailed)
+        #expect(reopened.interrupted == checkpoint)
+    }
+
     @Test("Failures show up as an error without losing the Workout in memory")
     func errors() async throws {
         documents.failsLoading = true
@@ -248,6 +342,44 @@ struct AthleteStoreTests {
         documents.failsWriting = true
         #expect(await store.saveReferencePace(time2000: 480) == false)
         #expect(store.saveError == "sem conexão")
+    }
+
+    /// Fills the three documents the way a previous launch would have.
+    private func saveAthlete() async {
+        let store = AthleteStore(defaults: defaults)
+        await store.attach(documents)
+        await store.completeOnboarding(restingHR: 60, maxHR: 190, age: 34, useAge: false, fromHealth: false,
+                                       publishCalendar: true, eventMinutes: 450, referenceTime2000: 496)
+        await finish(store)
+    }
+
+    @Test("After a failed load no saved document is overwritten, and a successful load brings them back",
+          arguments: [[AthleteDataDocumentKind.profile, .referencePace, .settings], [.profile], [.referencePace], [.settings]])
+    func failedLoadKeepsSavedData(unreadable: [AthleteDataDocumentKind]) async throws {
+        await saveAthlete()
+        documents.unreadable = Set(unreadable.map(\.ref))
+        let store = AthleteStore(defaults: defaults)
+        await store.attach(documents)
+        #expect(store.loadFailed)
+        // The Onboarding writes all three documents.
+        await store.completeOnboarding(restingHR: 50, maxHR: 170, age: 40, useAge: false, fromHealth: false,
+                                       publishCalendar: false, eventMinutes: 600, referenceTime2000: 600)
+        #expect(await store.saveReferencePace(time2000: 700) == false)
+        await finish(store)
+        #expect(store.saveError == "sem conexão")
+
+        documents.unreadable = []
+        await store.attach(documents)
+        #expect(!store.loadFailed)
+        #expect(store.profileSummary == "FC máx. 190 bpm · Z1–Z5")
+        #expect(store.referencePaceHistory.map(\.paceSeconds) == [124])
+        #expect(store.calendarSummary == "Ativo · 07:30")
+
+        // Writing works again.
+        #expect(await store.saveReferencePace(time2000: 480))
+        let reopened = AthleteStore(defaults: defaults)
+        await reopened.attach(documents)
+        #expect(reopened.referencePaceHistory.map(\.paceSeconds) == [124, 120])
     }
 
     @Test("Load and save failures show up as an error")
