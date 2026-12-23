@@ -54,6 +54,7 @@ enum WorkoutFormat {
         let tenths = Int((s * 10).rounded())
         return String(format: "%d:%02d,%d", tenths / 600, (tenths / 10) % 60, tenths % 10)
     }
+    /// Pace without tenths, rounded to the nearest second: 127,9 → "2:08". The only rule for this format.
     static func paceShort(_ s: Double) -> String {
         let t = Int(s.rounded())
         return String(format: "%d:%02d", t / 60, t % 60)
