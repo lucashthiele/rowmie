@@ -30,6 +30,17 @@ struct LocalDocumentStoreTests {
         #expect(try await store.load(Note.self, from: ref) == nil)
     }
 
+    @Test("By default, documents live in the RowmieStore folder of Application Support")
+    func defaultFolder() async throws {
+        let collection = "rowmieTests-\(UUID().uuidString)"
+        let folder = URL.applicationSupportDirectory.appending(path: "RowmieStore/\(collection)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalDocumentStore()
+        let ref = DocumentRef(collection: collection, id: "a")
+        try await store.save(Note(text: "remada", date: day(2026, 10, 12)), to: ref)
+        #expect(FileManager.default.fileExists(atPath: folder.appending(path: "a.json").path))
+    }
+
     @Test("A corrupt file throws instead of returning no data")
     func corruptFile() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
