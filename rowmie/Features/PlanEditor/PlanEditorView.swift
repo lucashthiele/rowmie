@@ -21,14 +21,14 @@ struct PlanEditorView: View {
                 VStack(alignment: .leading, spacing: RW.Space.s5) {
                     if vm.hasDoneSessions {
                         PlanEditorNotice(symbol: "lock.fill", tone: RW.Palette.info, background: RW.Palette.infoSoft,
-                            text: "Este Plano tem Sessões realizadas. Nelas, os Alvos ficam congelados e só o texto pode ser editado.")
+                            text: String(localized: "This Plan has completed Sessions. Their Targets are frozen and only the text can be edited."))
                     }
                     identification
                     ForEach(Array(vm.weeks.enumerated()), id: \.element.id) { i, week in
                         weekCard(number: i + 1, week: week)
                     }
                     Button { vm.addWeek() } label: {
-                        Label("Adicionar semana", systemImage: "plus")
+                        Label("Add week", systemImage: "plus")
                             .frame(maxWidth: .infinity, minHeight: RW.Size.tap)
                     }
                     .buttonStyle(.bordered)
@@ -41,7 +41,7 @@ struct PlanEditorView: View {
             footer
         }
         .background(RW.Palette.bg.ignoresSafeArea())
-        .navigationTitle("Editar Plano")
+        .navigationTitle("Edit Plan")
         .navigationBarTitleDisplayMode(.inline)
         .tint(RW.Palette.accent)
         .onAppear { vm.onSaved = onSaved }
@@ -51,17 +51,17 @@ struct PlanEditorView: View {
 
     private var identification: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
-            Text("Nome e objetivo").metricLabel()
+            Text("Name and goal").metricLabel()
             VStack(spacing: 0) {
-                TextField("Nome do Plano", text: $vm.name)
+                TextField("Plan name", text: $vm.name)
                     .focused($focused).frame(minHeight: RW.Size.tap)
                 Divider().overlay(RW.Palette.separator)
-                TextField("Objetivo (opcional)", text: $vm.goal, axis: .vertical)
+                TextField("Goal (optional)", text: $vm.goal, axis: .vertical)
                     .focused($focused).lineLimit(1...3).frame(minHeight: RW.Size.tap)
             }
             .rwCard()
             if vm.triedSave && !vm.nameValid {
-                Text("Dê um nome ao Plano.").font(.footnote).foregroundStyle(RW.Palette.danger)
+                Text("Give the Plan a name.").font(.footnote).foregroundStyle(RW.Palette.danger)
             }
         }
     }
@@ -69,19 +69,19 @@ struct PlanEditorView: View {
     private func weekCard(number: Int, week: PlanEditorWeek) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
             HStack {
-                Text("Semana \(number)").font(.headline).foregroundStyle(RW.Palette.ink)
+                Text("Week \(number)").font(.headline).foregroundStyle(RW.Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Menu {
-                    Button("Duplicar semana", systemImage: "plus.square.on.square") { vm.duplicate(week: week.id) }
+                    Button("Duplicate week", systemImage: "plus.square.on.square") { vm.duplicate(week: week.id) }
                         .disabled(vm.weeks.count >= PlanEditorViewModel.weeksLimit)
-                    Button("Remover semana", systemImage: "trash", role: .destructive) { vm.remove(week: week.id) }
+                    Button("Remove week", systemImage: "trash", role: .destructive) { vm.remove(week: week.id) }
                         .disabled(vm.weeks.count <= 1 || vm.isLocked(week: week))
                 } label: {
                     Image(systemName: "ellipsis.circle").font(.title3)
                         .frame(minWidth: RW.Size.tap, minHeight: RW.Size.tap)
                 }
-                .accessibilityLabel("Opções da semana \(number)")
+                .accessibilityLabel("Options for week \(number)")
             }
             VStack(spacing: 0) {
                 ForEach(0..<7, id: \.self) { day in dayRow(week: week, day: day) }
@@ -100,7 +100,7 @@ struct PlanEditorView: View {
                 Button { vm.addSession(week: week.id, day: day) } label: {
                     Image(systemName: "plus").frame(minWidth: RW.Size.tap, minHeight: RW.Size.tap)
                 }
-                .accessibilityLabel("Adicionar Sessão na \(PlanEditorDay.names[day])")
+                .accessibilityLabel("Add a Session on \(PlanEditorDay.names[day])")
             }
             .padding(.leading, RW.Space.s4)
             ForEach(sessions) { s in
@@ -121,7 +121,7 @@ struct PlanEditorView: View {
             if vm.saveState == .error {
                 PlanEditorNotice(symbol: "exclamationmark.triangle.fill", tone: RW.Palette.danger,
                                  background: RW.Palette.dangerSoft,
-                                 text: "Não foi possível salvar o Plano. Suas alterações continuam aqui; tente de novo.")
+                                 text: String(localized: "Could not save the Plan. Your changes are still here; try again."))
             }
             Button {
                 focused = false
@@ -129,7 +129,7 @@ struct PlanEditorView: View {
             } label: {
                 HStack(spacing: RW.Space.s2) {
                     if vm.saveState == .saving { ProgressView().tint(RW.Palette.onAccent) }
-                    Text(vm.saveState == .saving ? "Salvando…" : vm.saveState == .error ? "Tentar de novo" : "Salvar Plano")
+                    Text(vm.saveState == .saving ? String(localized: "Saving…") : vm.saveState == .error ? String(localized: "Try again") : String(localized: "Save Plan"))
                         .font(.headline)
                 }
                 .frame(maxWidth: .infinity, minHeight: RW.Size.control)
@@ -177,7 +177,7 @@ private struct PlanEditorSessionRow: View {
                     Text(session.name).font(.body).foregroundStyle(RW.Palette.ink)
                     Spacer(minLength: RW.Space.s2)
                     if session.done {
-                        Label("Realizada", systemImage: "checkmark.circle.fill")
+                        Label("Completed", systemImage: "checkmark.circle.fill")
                             .font(.footnote).foregroundStyle(RW.Palette.positive)
                     }
                     Image(systemName: "chevron.right").font(.footnote).foregroundStyle(RW.Palette.ink3)
@@ -187,13 +187,13 @@ private struct PlanEditorSessionRow: View {
             }
             .buttonStyle(.plain)
             Menu {
-                Button("Copiar para o dia seguinte", systemImage: "doc.on.doc", action: onCopy)
-                Button("Remover Sessão", systemImage: "trash", role: .destructive, action: onRemove)
+                Button("Copy to the next day", systemImage: "doc.on.doc", action: onCopy)
+                Button("Remove Session", systemImage: "trash", role: .destructive, action: onRemove)
                     .disabled(session.done)
             } label: {
                 Image(systemName: "ellipsis").frame(minWidth: RW.Size.tap, minHeight: RW.Size.tap)
             }
-            .accessibilityLabel("Opções de \(session.name)")
+            .accessibilityLabel("Options for \(session.name)")
         }
         .padding(.leading, RW.Space.s4)
     }
@@ -202,20 +202,20 @@ private struct PlanEditorSessionRow: View {
 #Preview("Dark") {
     NavigationStack { PlanEditorView() }.preferredColorScheme(.dark)
 }
-#Preview("Light, Sessões realizadas") {
+#Preview("Light, completed Sessions") {
     NavigationStack { PlanEditorView(viewModel: .mockWithDone) }.preferredColorScheme(.light)
 }
 #Preview("Dynamic Type XXXL") {
     NavigationStack { PlanEditorView(viewModel: .mockWithDone) }
         .preferredColorScheme(.dark).dynamicTypeSize(.accessibility3)
 }
-#Preview("Salvando") {
+#Preview("Saving") {
     NavigationStack { PlanEditorView(viewModel: PlanEditorViewModel(
-        name: "Plano", goal: "", weeks: [PlanEditorWeek()], saveState: .saving)) }
+        name: "Plan", goal: "", weeks: [PlanEditorWeek()], saveState: .saving)) }
         .preferredColorScheme(.dark)
 }
 #Preview("Erro") {
     NavigationStack { PlanEditorView(viewModel: PlanEditorViewModel(
-        name: "Plano", goal: "", weeks: [PlanEditorWeek()], saveState: .error)) }
+        name: "Plan", goal: "", weeks: [PlanEditorWeek()], saveState: .error)) }
         .preferredColorScheme(.dark)
 }

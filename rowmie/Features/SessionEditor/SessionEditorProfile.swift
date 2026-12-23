@@ -12,7 +12,7 @@ struct SessionEditorProfile: View {
             if blocks.isEmpty {
                 RoundedRectangle(cornerRadius: RW.Radius.sm, style: .continuous)
                     .fill(RW.Palette.surface2).frame(height: height)
-                    .overlay(Text("Adicione Blocos para ver o perfil").font(.footnote).foregroundStyle(RW.Palette.ink2))
+                    .overlay(Text("Add Blocks to see the profile").font(.footnote).foregroundStyle(RW.Palette.ink2))
             } else {
                 GeometryReader { geo in
                     let gaps = CGFloat(blocks.count - 1) * 2
@@ -30,7 +30,7 @@ struct SessionEditorProfile: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Perfil da Sessão")
-        .accessibilityValue(blocks.isEmpty ? "Sem Blocos" : blocks.map { "\($0.kind.name) \($0.duration.text)" }.joined(separator: ", "))
+        .accessibilityLabel("Session profile")
+        .accessibilityValue(blocks.isEmpty ? String(localized: "No Blocks") : blocks.map { "\($0.kind.name) \($0.duration.text)" }.joined(separator: ", "))
     }
 }

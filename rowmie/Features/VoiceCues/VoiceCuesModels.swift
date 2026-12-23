@@ -4,7 +4,7 @@ import Foundation
 enum VoiceCuesSummaryInterval: Int, Codable, CaseIterable, Identifiable, Equatable {
     case min5 = 5, min10 = 10, min15 = 15
     var id: Int { rawValue }
-    var label: String { "A cada \(rawValue) min" }
+    var label: String { String(localized: "Every \(rawValue) min") }
 }
 
 struct VoiceCuesState: Codable, Equatable {

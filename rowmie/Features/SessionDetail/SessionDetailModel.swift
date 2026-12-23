@@ -5,10 +5,10 @@ enum SessionDetailBlockKind {
 
     var name: String {
         switch self {
-        case .warmup: "Aquecimento"
-        case .work: "Trabalho"
-        case .rest: "Descanso"
-        case .cooldown: "Desaquecimento"
+        case .warmup: String(localized: "Warm-up")
+        case .work: String(localized: "Work")
+        case .rest: String(localized: "Rest")
+        case .cooldown: String(localized: "Cool-down")
         }
     }
     var color: Color {
@@ -33,14 +33,49 @@ enum SessionDetailBlockKind {
 struct SessionDetailBlock: Identifiable {
     let id = UUID()
     let kind: SessionDetailBlockKind
-    /// Already formatted title, e.g. "Trabalho · 1000 m".
+    /// Already formatted title, e.g. "Work · 1000 m".
     let title: String
+    let targets: [SessionDetailTarget]
     /// Absolute Target, e.g. "Pace 2:06–2:08 · 24–26 spm".
-    let target: String?
+    var target: String? { targets.isEmpty ? nil : targets.map(\.text).joined(separator: " · ") }
     /// Formatted duration (with "≈" when by distance).
     let duration: String
     /// Estimated duration in seconds, for the Session Profile.
     let seconds: Double
+}
+
+/// One Target of a Block, with its texts for the Block list (`text`) and for the Today chips (`name` and `value`).
+struct SessionDetailTarget {
+    enum Kind { case pace, heartRate, strokeRate, effort }
+    let kind: Kind
+    let value: String
+    let text: String
+
+    var name: String {
+        switch kind {
+        case .pace: String(localized: "Pace")
+        case .heartRate: String(localized: "HR")
+        case .strokeRate: String(localized: "Stroke rate")
+        case .effort: String(localized: "Effort")
+        }
+    }
+
+    static func pace(_ v: String) -> Self { .init(kind: .pace, value: v, text: String(localized: "Pace \(v)")) }
+    static func heartRate(_ v: String) -> Self { .init(kind: .heartRate, value: v, text: String(localized: "HR \(v)")) }
+    static func strokeRate(_ v: String) -> Self { .init(kind: .strokeRate, value: "\(v) spm", text: "\(v) spm") }
+    static func effort(_ v: String) -> Self { .init(kind: .effort, value: v.lowercased(), text: v) }
+}
+
+extension SessionDetailTarget {
+    init(_ t: SessionEditorTarget, reference: Double) {
+        let text = SessionEditorFormat.target(t, reference: reference)
+        let kind: Kind = switch t {
+        case .pace: .pace
+        case .strokeRate: .strokeRate
+        case .heartRateZone: .heartRate
+        }
+        self.init(kind: kind, value: text, text: text)
+    }
 }
 
 enum SessionDetailItem: Identifiable {
@@ -60,10 +95,10 @@ enum SessionDetailStatus {
 
     var name: String {
         switch self {
-        case .pending: "Pendente"
-        case .done: "Realizada"
-        case .partial: "Parcial"
-        case .skipped: "Pulada"
+        case .pending: String(localized: "Pending")
+        case .done: String(localized: "Completed")
+        case .partial: String(localized: "Partial")
+        case .skipped: String(localized: "Skipped")
         }
     }
     var symbol: String {
@@ -121,7 +156,7 @@ struct SessionDetailDate {
             switch item {
             case .block(let b): "\(b.title.lowercased())"
             case .repeatGroup(let n, let blocks):
-                "\(n) vezes " + blocks.map { $0.title.lowercased() }.joined(separator: " e ")
+                String(localized: "\(n) times \(RWFormat.list(blocks.map { $0.title.lowercased() }))")
             }
         }.joined(separator: ", ")
     }
@@ -132,46 +167,59 @@ struct SessionDetailDate {
     var hasWorkout: Bool { status == .done || status == .partial }
 }
 
-// MARK: - Mock
+// MARK: - Default content by Session shape
 
 extension SessionDetailDate {
-    private static func block(_ kind: SessionDetailBlockKind, _ title: String, _ target: String?, _ duration: String, _ secs: Double) -> SessionDetailBlock {
-        SessionDetailBlock(kind: kind, title: title, target: target, duration: duration, seconds: secs)
+    private static func block(_ kind: SessionDetailBlockKind, _ measure: String?, _ targets: [SessionDetailTarget],
+                              _ duration: String, _ secs: Double) -> SessionDetailBlock {
+        SessionDetailBlock(kind: kind, title: measure.map { "\(kind.name) · \($0)" } ?? kind.name,
+                           targets: targets, duration: duration, seconds: secs)
     }
 
-    static let intervals = SessionDetailDate(
-        date: "sábado, 31 out", week: "Semana 3", title: "Intervalos 4 × 1000 m",
-        status: .pending, isTest: false,
-        duration: "≈ 44 min", distance: "7.600 m", distanceWork: "4.000 m",
-        paceReference: "2:04,0 /500 m",
-        items: [
-            .block(block(.warmup, "Aquecimento", "Pace 2:24 · ref +20 s", "10:00", 600)),
-            .repeatGroup(times: 4, blocks: [
-                block(.work, "Trabalho · 1000 m", "Pace 2:06–2:08 · 24–26 spm", "≈ 4:14", 254),
-                block(.rest, "Descanso · 3:00", "Remada leve", "3:00", 180),
-            ]),
-            .block(block(.cooldown, "Desaquecimento", "FC Z1–Z2", "8:00", 480)),
-        ],
-        instructions: "Remadora na resistência 6. Nos tiros, mantenha o mesmo pace do primeiro ao último.")
+    private static var easy: SessionDetailTarget { .effort(String(localized: "Easy rowing")) }
+    private static var warmupPace: [SessionDetailTarget] { [.pace("2:24"), .effort("ref +20 s")] }
+    private static var workPace: [SessionDetailTarget] { [.pace("2:06–2:08"), .strokeRate("24–26")] }
 
-    static let done = { var d = intervals; d.status = .done; return d }()
-    static let partial = { var d = intervals; d.status = .partial; return d }()
-    static let skipped = { var d = intervals; d.status = .skipped; return d }()
+    static var intervals: SessionDetailDate {
+        SessionDetailDate(
+            date: RWFormat.fullDate(PlanActionsCalendar.date(2026, 10, 31)), week: String(localized: "Week \(3)"),
+            title: PlanActionsShape.intervals(reps: 4, meters: 1000).fullName,
+            status: .pending, isTest: false,
+            duration: "≈ 44 min", distance: RWFormat.meters(7600), distanceWork: RWFormat.meters(4000),
+            paceReference: "\(RWFormat.pace(124)) /500 m",
+            items: [
+                .block(block(.warmup, nil, warmupPace, "10:00", 600)),
+                .repeatGroup(times: 4, blocks: [
+                    block(.work, "1000 m", workPace, "≈ 4:14", 254),
+                    block(.rest, "3:00", [easy], "3:00", 180),
+                ]),
+                .block(block(.cooldown, nil, [.heartRate("Z1–Z2")], "8:00", 480)),
+            ],
+            instructions: String(localized: "Rower at resistance 6. Hold the same pace from the first interval to the last."))
+    }
 
-    static let test = SessionDetailDate(
-        date: "segunda, 2 nov", week: "Semana 1", title: "Sessão de teste 2000 m",
-        status: .pending, isTest: true,
-        duration: "≈ 28 min", distance: "3.500 m", distanceWork: "2.000 m",
-        paceReference: "2:04,0 /500 m",
-        items: [
-            .block(block(.warmup, "Aquecimento", "FC Z1–Z2", "12:00", 720)),
-            .block(block(.rest, "Descanso · 3:00", "Remada leve", "3:00", 180)),
-            .block(block(.work, "Trabalho · 2000 m", "Esforço máximo", "≈ 8:20", 500)),
-            .block(block(.cooldown, "Desaquecimento", "FC Z1", "6:00", 360)),
-        ],
-        instructions: "Remadora na resistência 5. Comece controlado e acelere nos últimos 500 m.")
+    static var done: SessionDetailDate { with(.done) }
+    static var partial: SessionDetailDate { with(.partial) }
+    static var skipped: SessionDetailDate { with(.skipped) }
+    private static func with(_ status: SessionDetailStatus) -> SessionDetailDate { var d = intervals; d.status = status; return d }
 
-    static let testNoReference = { var d = test; d.paceReference = nil; return d }()
+    static var test: SessionDetailDate {
+        SessionDetailDate(
+            date: RWFormat.fullDate(PlanActionsCalendar.date(2026, 11, 2)), week: String(localized: "Week \(1)"),
+            title: PlanActionsShape.test.fullName,
+            status: .pending, isTest: true,
+            duration: "≈ 28 min", distance: RWFormat.meters(3500), distanceWork: RWFormat.meters(2000),
+            paceReference: "\(RWFormat.pace(124)) /500 m",
+            items: [
+                .block(block(.warmup, nil, [.heartRate("Z1–Z2")], "12:00", 720)),
+                .block(block(.rest, "3:00", [easy], "3:00", 180)),
+                .block(block(.work, "2000 m", [.effort(String(localized: "Maximum effort"))], "≈ 8:20", 500)),
+                .block(block(.cooldown, nil, [.heartRate("Z1")], "6:00", 360)),
+            ],
+            instructions: String(localized: "Rower at resistance 5. Start controlled and speed up over the last 500 m."))
+    }
+
+    static var testNoReference: SessionDetailDate { var d = test; d.paceReference = nil; return d }
 }
 
 // MARK: - Lookup by identity (mock)
@@ -179,11 +227,6 @@ extension SessionDetailDate {
 extension SessionDetailDate {
     /// Well-known id for the Session shown on Today.
     static let todayID = UUID(uuidString: "00000000-0000-0000-0000-0000000000A1")!
-
-    private static let weekdayNames = [
-        "seg": "segunda", "ter": "terça", "qua": "quarta", "qui": "quinta",
-        "sex": "sexta", "sáb": "sábado", "dom": "domingo",
-    ]
 
     /// Mock Session for a tapped item: a Plan row id, or `todayID`. Unknown ids fall back to `.intervals`.
     static func mock(for id: UUID) -> SessionDetailDate {
@@ -200,9 +243,8 @@ extension SessionDetailDate {
 
     static func fromPlanRow(_ row: PlanSessionRow, week: Int) -> SessionDetailDate {
         var d: SessionDetailDate = row.status == .test ? .test : .intervals
-        let month = row.dayNumber >= 20 ? "out" : "nov"
-        d.date = "\(weekdayNames[row.weekday] ?? row.weekday), \(row.dayNumber) \(month)"
-        d.week = "Semana \(week)"
+        d.date = "\(row.weekday), \(row.dayNumber)"
+        d.week = String(localized: "Week \(week)")
         d.title = row.summary.isEmpty ? row.title : "\(row.title) \(row.summary)"
         switch row.status {
         case .done: d.status = .done
@@ -210,31 +252,33 @@ extension SessionDetailDate {
         case .skipped: d.status = .skipped
         default: d.status = .pending
         }
-        let numbers = row.summary.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
-        if row.status != .test, row.title == "Rodagem", let minutes = numbers.first {
+        guard row.status != .test else { return d }
+        switch row.shape {
+        case .steady(let minutes):
             d.items = [
-                .block(block(.warmup, "Aquecimento", "FC Z1", "5:00", 300)),
-                .block(block(.work, "Trabalho · \(minutes) min", "FC Z2 · 18–20 spm", "\(minutes):00", Double(minutes * 60))),
-                .block(block(.cooldown, "Desaquecimento", "FC Z1", "5:00", 300)),
+                .block(block(.warmup, nil, [.heartRate("Z1")], "5:00", 300)),
+                .block(block(.work, "\(minutes) min", [.heartRate("Z2"), .strokeRate("18–20")], "\(minutes):00", Double(minutes * 60))),
+                .block(block(.cooldown, nil, [.heartRate("Z1")], "5:00", 300)),
             ]
             d.duration = "≈ \(minutes + 10) min"
-            d.distance = "\((minutes + 10) * 150) m"
-            d.distanceWork = "\(minutes * 150) m"
-        } else if row.status != .test, numbers.count >= 2 {
-            let reps = numbers[0], meters = numbers[1]
+            d.distance = RWFormat.meters((minutes + 10) * 150)
+            d.distanceWork = RWFormat.meters(minutes * 150)
+        case .intervals(let reps, let meters):
             let workSeconds = Double(meters) / 500 * 127
             d.items = [
-                .block(block(.warmup, "Aquecimento", "Pace 2:24 · ref +20 s", "10:00", 600)),
+                .block(block(.warmup, nil, warmupPace, "10:00", 600)),
                 .repeatGroup(times: reps, blocks: [
-                    block(.work, "Trabalho · \(meters) m", "Pace 2:06–2:08 · 24–26 spm", "≈ \(clock(workSeconds))", workSeconds),
-                    block(.rest, "Descanso · 2:00", "Remada leve", "2:00", 120),
+                    block(.work, "\(meters) m", workPace, "≈ \(clock(workSeconds))", workSeconds),
+                    block(.rest, "2:00", [easy], "2:00", 120),
                 ]),
-                .block(block(.cooldown, "Desaquecimento", "FC Z1–Z2", "8:00", 480)),
+                .block(block(.cooldown, nil, [.heartRate("Z1–Z2")], "8:00", 480)),
             ]
             let total = 1080 + Double(reps) * (workSeconds + 120)
             d.duration = "≈ \(Int(total / 60)) min"
-            d.distance = "\(reps * meters + 3000) m"
-            d.distanceWork = "\(reps * meters) m"
+            d.distance = RWFormat.meters(reps * meters + 3000)
+            d.distanceWork = RWFormat.meters(reps * meters)
+        case .test, .rest, nil:
+            break
         }
         return d
     }

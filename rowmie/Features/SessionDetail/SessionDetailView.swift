@@ -35,9 +35,9 @@ struct SessionDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menuActions } }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
-        .confirmationDialog("Remover Sessão de teste?", isPresented: $confirmRemoval, titleVisibility: .visible) {
-            Button("Remover", role: .destructive, action: onRemove)
-            Button("Cancelar", role: .cancel) {}
+        .confirmationDialog("Remove the Test Session?", isPresented: $confirmRemoval, titleVisibility: .visible) {
+            Button("Remove", role: .destructive, action: onRemove)
+            Button("Cancel", role: .cancel) {}
         }
     }
 
@@ -52,7 +52,7 @@ struct SessionDetailView: View {
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: RW.Space.s2) {
                 if date.status != .pending { badge(date.status.name, date.status.symbol, date.status.color, date.status.colorBackground, struck: date.status == .skipped) }
-                if date.isTest { badge("Sessão de teste", "stopwatch", RW.Palette.lake, RW.Palette.lakeSoft) }
+                if date.isTest { badge(String(localized: "Test Session"), "stopwatch", RW.Palette.lake, RW.Palette.lakeSoft) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -79,9 +79,9 @@ struct SessionDetailView: View {
     }
 
     @ViewBuilder private var tiles: some View {
-        tile("Duração", date.duration)
-        tile("Distância", date.distance)
-        tile("Trabalho", date.distanceWork)
+        tile(String(localized: "Duration"), date.duration)
+        tile(String(localized: "Distance"), date.distance)
+        tile(String(localized: "Work"), date.distanceWork)
     }
 
     private func tile(_ label: String, _ value: String) -> some View {
@@ -100,15 +100,15 @@ struct SessionDetailView: View {
     @ViewBuilder private var noticeStatus: some View {
         if date.isTest {
             notice("stopwatch", RW.Palette.lake, RW.Palette.lakeSoft,
-                  "O resultado desta Sessão de teste redefine o Pace de referência" +
-                  (date.paceReference.map { " (hoje \($0))." } ?? ". Ainda não há Pace de referência no Plano."))
+                  date.paceReference.map { String(localized: "The result of this Test Session resets the Reference Pace (now \($0)).") }
+                    ?? String(localized: "The result of this Test Session sets the Reference Pace. The Plan does not have one yet."))
         }
         if date.hasWorkout {
             VStack(alignment: .leading, spacing: RW.Space.s2) {
-                Text("Alvos congelados do dia. Eles não mudam se o Pace de referência mudar depois.")
+                Text("Targets frozen on the day. They do not change if the Reference Pace changes later.")
                     .font(.callout).foregroundStyle(RW.Palette.ink2)
                 Button(action: onViewWorkout) {
-                    Label("Ver Detalhe do Treino", systemImage: "chevron.right")
+                    Label("View Workout details", systemImage: "chevron.right")
                         .labelStyle(.titleAndIcon).font(.body.weight(.semibold))
                 }
                 .frame(minHeight: RW.Size.tap, alignment: .leading)
@@ -118,7 +118,7 @@ struct SessionDetailView: View {
         }
         if date.status == .skipped {
             notice("minus", RW.Palette.ink2, RW.Palette.surface2,
-                  "Você pulou esta Sessão. Dá para reagendar dentro da semana.")
+                  String(localized: "You skipped this Session. You can reschedule it within the week."))
         }
     }
 
@@ -138,11 +138,11 @@ struct SessionDetailView: View {
     private var blocks: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Blocos").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
+                Text("Blocks").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if let ref = date.paceReference {
-                    Text("Pace de referência \(ref)")
+                    Text("Reference Pace \(ref)")
                         .font(.footnote).foregroundStyle(date.isTest ? RW.Palette.lake : RW.Palette.ink2)
                         .multilineTextAlignment(.trailing)
                 }
@@ -156,19 +156,19 @@ struct SessionDetailView: View {
     private var menuActions: some View {
         Menu {
             if date.status == .pending || date.status == .skipped {
-                Button("Reagendar", systemImage: "calendar.badge.clock", action: onReschedule)
+                Button("Reschedule", systemImage: "calendar.badge.clock", action: onReschedule)
             }
             if date.status == .pending {
-                Button("Editar", systemImage: "pencil", action: onEdit)
-                Button("Pular", systemImage: "forward", action: onSkip)
+                Button("Edit", systemImage: "pencil", action: onEdit)
+                Button("Skip", systemImage: "forward", action: onSkip)
             }
             if date.canRemove {
-                Button("Remover", systemImage: "trash", role: .destructive) { confirmRemoval = true }
+                Button("Remove", systemImage: "trash", role: .destructive) { confirmRemoval = true }
             }
         } label: {
             Image(systemName: "ellipsis").frame(minWidth: RW.Size.tap, minHeight: RW.Size.tap)
         }
-        .accessibilityLabel("Ações da Sessão")
+        .accessibilityLabel("Session actions")
         .disabled(date.hasWorkout && !date.canRemove)
     }
 
@@ -176,7 +176,7 @@ struct SessionDetailView: View {
         if date.canStart || date.status == .skipped {
             VStack(spacing: 0) {
                 Button(action: date.canStart ? onStart : onReschedule) {
-                    Label(date.canStart ? "Começar treino" : "Reagendar",
+                    Label(date.canStart ? String(localized: "Start workout") : String(localized: "Reschedule"),
                           systemImage: date.canStart ? "play.fill" : "calendar.badge.clock")
                         .font(.headline)
                         .frame(maxWidth: .infinity)

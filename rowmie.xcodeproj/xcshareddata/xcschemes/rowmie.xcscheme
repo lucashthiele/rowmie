@@ -7,7 +7,7 @@
          </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
-   <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES" codeCoverageEnabled="YES" onlyGenerateCoverageForSpecifiedTargets="YES">
+   <TestAction buildConfiguration="Debug" language="en" region="US" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES" codeCoverageEnabled="YES" onlyGenerateCoverageForSpecifiedTargets="YES">
       <CodeCoverageTargets>
          <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A0E6008230964EC800A2CA5D" BuildableName="rowmie.app" BlueprintName="rowmie" ReferencedContainer="container:rowmie.xcodeproj"></BuildableReference>
       </CodeCoverageTargets>

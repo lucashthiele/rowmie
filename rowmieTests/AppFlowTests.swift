@@ -82,7 +82,7 @@ struct HeartRateZoneTests {
     @Test("Zones by heart rate reserve: 60 to 190 bpm")
     func karvonen() {
         #expect(profile().zones.map(\.range) == ["125–138 bpm", "139–151 bpm", "152–164 bpm", "165–177 bpm", "178–190 bpm"])
-        #expect(profile().zones.map(\.label) == ["Recuperação", "Aeróbica", "Ritmo", "Limiar", "Máximo"])
+        #expect(profile().zones.map(\.label) == ["Recovery", "Aerobic", "Tempo", "Threshold", "Maximum"])
         let onboarding = OnboardingHRZone.zones(resting: 60, maxHR: 190)
         #expect(onboarding.map(\.lower) == [125, 139, 152, 165, 178])
         #expect(onboarding.map(\.upper) == [138, 151, 164, 177, 190])
@@ -93,7 +93,7 @@ struct HeartRateZoneTests {
     func byAge() {
         #expect(profile(max: nil, age: 30, mode: .age).effectiveMaxHR == 190)
         #expect(profile(max: nil, age: 30, mode: .age).zones.count == 5)
-        #expect(ProfileHRZonesMaxMode.allCases.map(\.title) == ["FC máxima", "Idade"])
+        #expect(ProfileHRZonesMaxMode.allCases.map(\.title) == ["Max HR", "Age"])
     }
 
     @Test("Values that do not allow computing the zones", arguments: [(nil, 190), (60, nil), (29, 190), (121, 190), (60, 119), (60, 231), (110, 130)] as [(Int?, Int?)])
@@ -177,9 +177,9 @@ struct DeviceTests {
     }
 
     @Test("Watch connection test", arguments: [
-        (WatchPairingStatus.mockReady, "Pronto para treinar", WatchPairingTestResult.success(bpm: 64)),
-        (.mockUnreachable, "Watch fora de alcance", .failure(.notReachable)),
-        (.mockNoPermission, "Pronto para treinar", .failure(.noPermission)),
+        (WatchPairingStatus.mockReady, "Ready to train", WatchPairingTestResult.success(bpm: 64)),
+        (.mockUnreachable, "Watch out of range", .failure(.notReachable)),
+        (.mockNoPermission, "Ready to train", .failure(.noPermission)),
     ])
     func watch(status: WatchPairingStatus, headline: String, result: WatchPairingTestResult) async {
         let vm = WatchPairingViewModel(status: status)
@@ -191,8 +191,8 @@ struct DeviceTests {
 
     @Test("Cannot test without a Watch or without the app")
     func watchUnavailable() {
-        #expect(WatchPairingViewModel(status: .mockNotPaired).headline == "Apple Watch não pareado")
-        #expect(WatchPairingViewModel(status: .mockNoApp).headline == "App Rowmie não instalado")
+        #expect(WatchPairingViewModel(status: .mockNotPaired).headline == "Apple Watch not paired")
+        #expect(WatchPairingViewModel(status: .mockNoApp).headline == "Rowmie app not installed")
         #expect(!WatchPairingViewModel(status: .mockNoApp).canTest)
     }
 
@@ -221,24 +221,28 @@ struct DeviceTests {
         vm.onResume = { resumed = true }
         vm.resume()
         #expect(resumed && vm.phase == .resuming)
-        #expect(vm.info.body == "Seu Treino livre de sábado foi interrompido em 18:42. Retome ou encerre.")
-        #expect(InterruptedWorkoutInfo.mock.body.hasPrefix("Seu Treino de sábado"))
+        #expect(vm.info.body == "Your Free Workout on Saturday was interrupted at 18:42. Resume or end it.")
+        #expect(InterruptedWorkoutInfo.mock.body.hasPrefix("Your Workout on Saturday"))
     }
 }
 
 @Suite("Texts and formats")
 struct FormatTests {
-    @Test("The week starts on Monday")
+    @Test("In the UK, the week starts on Monday")
     func calendar() {
-        #expect(PlanActionsCalendar.weekStart(of: day(2026, 11, 1)) == day(2026, 10, 26))
-        #expect(PlanActionsCalendar.position(ofWeekday: 1) == 6)
-        #expect(PlanActionsCalendar.position(ofWeekday: 2) == 0)
-        #expect(PlanFactory.weekday(ofPosition: 6) == 1)
-        #expect(RescheduleSessionFormat.weekStart(of: day(2026, 11, 1)) == day(2026, 10, 26))
-        #expect(RescheduleSessionFormat.weekRange(day(2026, 11, 2)).hasPrefix("2 de nov"))
-        #expect(CalendarScheduleTime(date: CalendarScheduleTime(hour: 6, minute: 30).date).minutes == 390)
-        #expect(CalendarScheduleWeekday.monday.name == "Segunda-feira")
-        #expect(CalendarScheduleWeekday.sunday.name == "Domingo")
+        withRegion("en_GB") {
+            #expect(PlanActionsCalendar.weekStart(of: day(2026, 11, 1)) == day(2026, 10, 26))
+            #expect(PlanActionsCalendar.position(ofWeekday: 1) == 6)
+            #expect(PlanActionsCalendar.position(ofWeekday: 2) == 0)
+            #expect(PlanFactory.weekday(ofPosition: 6) == 1)
+            #expect(RescheduleSessionFormat.weekStart(of: day(2026, 11, 1)) == day(2026, 10, 26))
+            #expect(RescheduleSessionFormat.weekRange(day(2026, 11, 2)).hasPrefix("2 Nov"))
+            #expect(CalendarScheduleTime(date: CalendarScheduleTime(hour: 6, minute: 30).date).minutes == 390)
+            #expect(CalendarScheduleWeekday.monday.name == "Monday")
+            #expect(CalendarScheduleWeekday.sunday.name == "Sunday")
+            #expect(CalendarScheduleWeekday.ordered.first == .monday)
+        }
+        #expect(CalendarScheduleWeekday.ordered.first == .sunday)
     }
 
     @Test("A Plan phase out of range uses the nearest one")
@@ -248,31 +252,31 @@ struct FormatTests {
         #expect(plan.phase(ofWeek: 99) == .taper)
         plan.phases = []
         #expect(plan.phase(ofWeek: 3) == .base)
-        #expect(PlanPhase.allCases.map(\.name) == ["Base", "Construção", "Recuperação", "Pico", "Polimento"])
+        #expect(PlanPhase.allCases.map(\.name) == ["Base", "Build", "Recovery", "Peak", "Taper"])
     }
 
     @Test("Session Detail: VoiceOver description and action rules")
     func sessionDetail() {
-        #expect(SessionDetailDate.intervals.descriptionProfile == "aquecimento, 4 vezes trabalho · 1000 m e descanso · 3:00, desaquecimento")
+        #expect(SessionDetailDate.intervals.descriptionProfile == "warm-up, 4 times work · 1000 m and rest · 3:00, cool-down")
         #expect(SessionDetailDate.test.canRemove)
         #expect(!SessionDetailDate.testNoReference.canRemove)
         #expect(!SessionDetailDate.intervals.canRemove)
         #expect(SessionDetailDate.intervals.canStart && !SessionDetailDate.done.canStart)
         #expect(SessionDetailDate.partial.hasWorkout && !SessionDetailDate.skipped.hasWorkout)
-        #expect([SessionDetailStatus.pending, .done, .partial, .skipped].map(\.name) == ["Pendente", "Realizada", "Parcial", "Pulada"])
+        #expect([SessionDetailStatus.pending, .done, .partial, .skipped].map(\.name) == ["Pending", "Completed", "Partial", "Skipped"])
     }
 
     @Test("Backup and closed Plans")
     func backup() {
-        #expect(BackupFormat.lastBackup(nil) == "Nenhum backup ainda")
-        #expect(BackupFormat.lastBackup(day(2026, 10, 12).addingTimeInterval(7 * 3600)).hasSuffix("às 07:00"))
+        #expect(BackupFormat.lastBackup(nil) == "No backup yet")
+        #expect(BackupFormat.lastBackup(day(2026, 10, 12).addingTimeInterval(7 * 3600)).hasSuffix("7:00\u{202F}AM"))
         #expect(BackupOperation.exporting.label != BackupOperation.importing.label)
         let failures: [BackupFailure] = [.inaccessibleFolder, .invalidFile, .noSpace]
         #expect(Set(failures.map(\.title)).count == 3 && Set(failures.map(\.message)).count == 3)
         #expect(ClosedPlansFormat.period(day(2026, 6, 1), day(2026, 7, 26)).contains("2026"))
-        #expect(ClosedPlansReason.completed.label == "Concluído" && ClosedPlansReason.closed.label == "Encerrado")
-        #expect([ClosedPlansSessionStatus.completed, .partial, .skipped].map(\.label) == ["Realizada", "Parcial", "Pulada"])
-        #expect(ClosedPlansWeek(id: 2, sessions: []).title == "Semana 2")
-        #expect(VoiceCuesSummaryInterval.min10.label == "A cada 10 min")
+        #expect(ClosedPlansReason.completed.label == "Finished" && ClosedPlansReason.closed.label == "Ended")
+        #expect([ClosedPlansSessionStatus.completed, .partial, .skipped].map(\.label) == ["Completed", "Partial", "Skipped"])
+        #expect(ClosedPlansWeek(id: 2, sessions: []).title == "Week 2")
+        #expect(VoiceCuesSummaryInterval.min10.label == "Every 10 min")
     }
 }

@@ -26,7 +26,7 @@ struct SessionDetailProfile: View {
             }
             .frame(height: height)
             .accessibilityElement()
-            .accessibilityLabel("Perfil da Sessão")
+            .accessibilityLabel("Session profile")
             .accessibilityValue(description)
 
             caption

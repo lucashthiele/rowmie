@@ -7,14 +7,14 @@ struct InterruptedWorkoutInfo: Equatable {
     let weekday: String      // weekday name
     let elapsed: String      // elapsed time, mm:ss
 
-    var title: String { "Treino interrompido" }
+    var title: String { String(localized: "Interrupted Workout") }
     var body: String {
-        let workoutName = sessionName == nil ? "Treino livre" : "Treino"
-        return "Seu \(workoutName) de \(weekday) foi interrompido em \(elapsed). Retome ou encerre."
+        let workoutName = sessionName == nil ? String(localized: "Free Workout") : String(localized: "Workout")
+        return String(localized: "Your \(workoutName) on \(weekday) was interrupted at \(elapsed). Resume or end it.")
     }
 
-    static let mock = InterruptedWorkoutInfo(sessionName: "Intervalado 4×500 m", weekday: "sábado", elapsed: "18:42")
-    static let mockFree = InterruptedWorkoutInfo(sessionName: nil, weekday: "sábado", elapsed: "18:42")
+    static let mock = InterruptedWorkoutInfo(sessionName: "Intervals 4×500 m", weekday: "Saturday", elapsed: "18:42")
+    static let mockFree = InterruptedWorkoutInfo(sessionName: nil, weekday: "Saturday", elapsed: "18:42")
 }
 
 enum InterruptedWorkoutPhase: Equatable {

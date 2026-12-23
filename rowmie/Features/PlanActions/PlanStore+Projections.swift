@@ -16,17 +16,17 @@ extension PlanStore {
             let done = real.filter { $0.status == .done || $0.status == .partial }.count
             return PlanWeekGroup(
                 number: n, phase: plan.phase(ofWeek: n),
-                countText: isCurrent ? "\(done) de \(real.count)" : "\(real.count) \(real.count == 1 ? "Sessão" : "Sessões")",
+                countText: isCurrent ? String(localized: "\(done) of \(real.count)") : String(localized: "\(real.count) Sessions"),
                 rows: items.map(row(for:)), isCurrent: isCurrent)
         }
         return .active(PlanActive(
-            subtitle: "\(plan.goal) · \(plan.daysPerWeek) dias por semana",
-            progressTitle: "Semana \(currentWeek) de \(plan.totalWeeks)",
-            progressTrailing: plan.raceText,
+            subtitle: "\(plan.displayGoal) · \(String(localized: "\(plan.daysPerWeek) days per week"))",
+            progressTitle: String(localized: "Week \(currentWeek) of \(plan.totalWeeks)"),
+            progressTrailing: plan.displayRace,
             weeks: (1...plan.totalWeeks).map {
                 PlanWeekChip(id: $0, phase: plan.phase(ofWeek: $0), isCurrent: $0 == currentWeek, isPast: $0 < currentWeek)
             },
-            reference: plan.reference, groups: groups))
+            reference: plan.displayReference, groups: groups))
     }
 
     private func planBlocks(_ shape: PlanActionsShape) -> [PlanBlock] {
@@ -51,7 +51,7 @@ extension PlanStore {
     func row(for s: PlanActionsSession) -> PlanSessionRow {
         PlanSessionRow(id: s.id, dayNumber: PlanActionsCalendar.cal.component(.day, from: s.date),
                        weekday: Cal.short(s.date), title: s.title, summary: s.summary,
-                       blocks: planBlocks(s.shape), status: displayStatus(s), isRest: s.isRest)
+                       blocks: planBlocks(s.shape), status: displayStatus(s), isRest: s.isRest, shape: s.shape)
     }
 
     private func sameDay(_ a: Date, _ b: Date) -> Bool { Cal.cal.isDate(a, inSameDayAs: b) }
@@ -61,11 +61,11 @@ extension PlanStore {
     func detail(for id: UUID) -> SessionDetailDate? {
         guard let s = session(id), !s.isRest, let plan else { return nil }
         var d: SessionDetailDate = s.isTest ? .test : .fromPlanRow(row(for: s), week: weekNumber(of: s.date))
-        d.date = "\(Cal.long(s.date)), \(Cal.cal.component(.day, from: s.date)) \(Cal.month(s.date))"
-        d.week = "Semana \(weekNumber(of: s.date))"
+        d.date = RWFormat.fullDate(s.date)
+        d.week = String(localized: "Week \(weekNumber(of: s.date))")
         d.title = s.fullName
         d.isTest = s.isTest
-        d.paceReference = plan.reference.pace
+        d.paceReference = plan.displayReference.pace
         d.status = switch s.status {
         case .pending: .pending
         case .done: .done
@@ -88,7 +88,7 @@ extension PlanStore {
             let clock = SessionEditorFormat.time(b.duration.secondsEstimated)
             return SessionDetailBlock(
                 kind: kind, title: title,
-                target: b.target.map { SessionEditorFormat.target($0, reference: draft.paceReference) },
+                targets: b.target.map { [SessionDetailTarget($0, reference: draft.paceReference)] } ?? [],
                 duration: b.duration.byDistance ? "≈ \(clock)" : clock,
                 seconds: Double(b.duration.secondsEstimated))
         }
@@ -104,8 +104,8 @@ extension PlanStore {
             if case .distance(let m) = b.duration { m } else { b.duration.secondsEstimated * 500 / 130 }
         }
         d.duration = "≈ \(seconds / 60) min"
-        d.distance = "\(blocks.reduce(0) { $0 + meters($1) }) m"
-        d.distanceWork = "\(blocks.filter { $0.kind == .work }.reduce(0) { $0 + meters($1) }) m"
+        d.distance = RWFormat.meters(blocks.reduce(0) { $0 + meters($1) })
+        d.distanceWork = RWFormat.meters(blocks.filter { $0.kind == .work }.reduce(0) { $0 + meters($1) })
         d.instructions = draft.instruction.isEmpty ? nil : draft.instruction
     }
 
@@ -142,7 +142,7 @@ extension PlanStore {
 
     func rescheduleSession(for id: UUID) -> RescheduleSessionSession? {
         guard let s = session(id) else { return nil }
-        return RescheduleSessionSession(name: s.fullName, origin: s.date, timeOfDay: "06:30", isTest: s.isTest)
+        return RescheduleSessionSession(name: s.fullName, origin: s.date, timeOfDay: RWFormat.time(minutes: 6 * 60 + 30), isTest: s.isTest)
     }
     func busyDays(excluding id: UUID?) -> Set<Date> {
         Set(sessions.filter { $0.id != id }.map { Cal.cal.startOfDay(for: $0.date) })
@@ -153,7 +153,7 @@ extension PlanStore {
     var todaySessionID: UUID? { sessions.first { !$0.isRest && sameDay($0.date, today) }?.id }
 
     var todayContent: TodayContent {
-        let dateText = Cal.fullFormatter.string(from: today)
+        let dateText = RWFormat.fullDate(today)
         guard let plan else {
             var c = TodayMock.noPlan; c.dateText = dateText; return c
         }
@@ -163,11 +163,10 @@ extension PlanStore {
         let planned = weekSessions.count
         let done = weekSessions.filter { $0.status == .done || $0.status == .partial }.count
         let skipped = weekSessions.filter { $0.status == .skipped }.count
-        var adherence = "\(done) de \(planned) realizadas"
-        if skipped > 0 { adherence += " · \(skipped) \(skipped == 1 ? "pulada" : "puladas")" }
+        var adherence = String(localized: "\(done) of \(planned) completed")
+        if skipped > 0 { adherence += " · " + String(localized: "\(skipped) skipped") }
 
-        let letters = ["S", "T", "Q", "Q", "S", "S", "D"]
-        let strip = week.enumerated().map { i, day -> TodayWeekDay in
+        let strip = week.map { day -> TodayWeekDay in
             let s = weekSessions.first { sameDay($0.date, day) }
             let marker: TodayDayMarker = switch s?.status {
             case .done: .done
@@ -176,7 +175,7 @@ extension PlanStore {
             case .pending: s?.isTest == true ? .test : .pending
             case nil: .none
             }
-            return TodayWeekDay(letter: letters[i], number: Cal.cal.component(.day, from: day),
+            return TodayWeekDay(letter: RWFormat.weekdayLetter(Cal.cal.component(.weekday, from: day)), number: Cal.cal.component(.day, from: day),
                                 marker: marker, isToday: sameDay(day, today))
         }
 
@@ -188,8 +187,8 @@ extension PlanStore {
         } else {
             let next = sorted.first { !$0.isRest && $0.status == .pending && $0.date > today }
             state = .rest(TodayNextSession(
-                title: next?.fullName ?? "Nenhuma Sessão agendada",
-                when: next.map { Cal.fullFormatter.string(from: $0.date) } ?? ""))
+                title: next?.fullName ?? String(localized: "No Session scheduled"),
+                when: next.map { RWFormat.fullDate($0.date) } ?? ""))
         }
         return TodayContent(dateText: dateText, state: state, suggestion: missedSuggestion(weekSessions, week: week),
                             week: strip, adherence: adherence, showsWeek: true)
@@ -201,9 +200,9 @@ extension PlanStore {
         let free = week.first { day in day > today && !weekSessions.contains { sameDay($0.date, day) } }
         return TodaySuggestion(
             tone: .caution, icon: "calendar.badge.exclamationmark",
-            title: "Você perdeu a \(missed.title) de \(Cal.long(missed.date))",
-            body: free.map { "\(Cal.long($0).capitalized) está livre nesta semana." } ?? "Sem dias livres nesta semana.",
-            primary: free.map { "Mover para \(Cal.long($0))" } ?? "Remarcar", secondary: "Pular")
+            title: String(localized: "You missed \(Cal.long(missed.date))’s \(missed.title)"),
+            body: free.map { String(localized: "\(RWFormat.capitalizedFirst(Cal.long($0))) is free this week.") } ?? String(localized: "No free days this week."),
+            primary: free.map { String(localized: "Move to \(Cal.long($0))") } ?? String(localized: "Reschedule"), secondary: String(localized: "Skip"))
     }
 
     private func todaySession(_ s: PlanActionsSession, detail: SessionDetailDate, plan: PlanActionsPlan) -> TodaySession {
@@ -217,16 +216,10 @@ extension PlanStore {
             }
             return TodayBlock(kind: kind, weight: max(b.seconds / 60, 1))
         }
-        let targets = (detail.blocksExpanded.first { $0.kind == .work }?.target ?? "")
-            .components(separatedBy: " · ").filter { !$0.isEmpty }
-            .map { part -> TodayTarget in
-                if part.hasPrefix("Pace ") { return TodayTarget(name: "Pace", value: String(part.dropFirst(5))) }
-                if part.hasPrefix("FC ") { return TodayTarget(name: "FC", value: String(part.dropFirst(3))) }
-                if part.hasSuffix(" spm") { return TodayTarget(name: "Stroke rate", value: part) }
-                return TodayTarget(name: "Esforço", value: part.lowercased())
-            }
+        let targets = (detail.blocksExpanded.first { $0.kind == .work }?.targets ?? [])
+            .map { TodayTarget(name: $0.name, value: $0.value) }
         return TodaySession(
-            title: detail.title, eyebrow: "Semana \(n) de \(plan.totalWeeks) · \(plan.phase(ofWeek: n).name)",
+            title: detail.title, eyebrow: String(localized: "Week \(n) of \(plan.totalWeeks) · \(plan.phase(ofWeek: n).name)"),
             duration: detail.duration, distance: detail.distance, blocks: blocks, targets: targets, isTest: s.isTest)
     }
 }

@@ -20,7 +20,7 @@ struct CreatePlanCatalogProfile: View {
         }
         .frame(height: height)
         .accessibilityElement()
-        .accessibilityLabel("Perfil da Sessão: " + blocks.map { "\($0.kind.name) \(Int($0.minutes)) minutos" }.joined(separator: ", "))
+        .accessibilityLabel("Session profile: \(blocks.map { "\($0.kind.name) \(RWFormat.spokenDuration($0.minutes * 60))" }.joined(separator: ", "))")
     }
 }
 
@@ -89,7 +89,7 @@ struct CreatePlanCatalogHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s1) {
-            Text("Passo \((CreatePlanCatalogStep.allCases.firstIndex(of: step) ?? 0) + 1) de \(CreatePlanCatalogStep.allCases.count)")
+            Text("Step \((CreatePlanCatalogStep.allCases.firstIndex(of: step) ?? 0) + 1) of \(CreatePlanCatalogStep.allCases.count)")
                 .metricLabel()
             Text(title).font(.title2.bold()).foregroundStyle(RW.Palette.ink)
             if let subtitle { Text(subtitle).font(.body).foregroundStyle(RW.Palette.ink2) }

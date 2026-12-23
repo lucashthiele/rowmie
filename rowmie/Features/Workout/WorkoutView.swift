@@ -28,11 +28,11 @@ struct WorkoutView: View {
                 model.captureSample()
             }
         }
-        .confirmationDialog("Encerrar o Treino?", isPresented: $model.showEndConfirm, titleVisibility: .visible) {
-            Button("Encerrar Treino", role: .destructive) { model.end() }
-            Button("Continuar", role: .cancel) {}
+        .confirmationDialog("End the Workout?", isPresented: $model.showEndConfirm, titleVisibility: .visible) {
+            Button("End Workout", role: .destructive) { model.end() }
+            Button("Continue", role: .cancel) {}
         } message: {
-            Text("O que foi feito fica salvo. Os Blocos de trabalho concluídos definem se a Sessão foi Realizada ou Parcial.")
+            Text("What you did is saved. The work Blocks you finished decide whether the Session was Completed or Partial.")
         }
     }
 
@@ -40,20 +40,20 @@ struct WorkoutView: View {
     private var topBar: some View {
         VStack(spacing: RW.Space.s2) {
             HStack {
-                WorkoutConnectionPill(name: "Remadora", symbol: "figure.rower", ok: model.phase != .rowerLost,
-                                     detail: model.phase == .rowerLost ? "toque para reconectar" : nil,
+                WorkoutConnectionPill(name: String(localized: "Rower"), symbol: "figure.rower", ok: model.phase != .rowerLost,
+                                     detail: model.phase == .rowerLost ? String(localized: "tap to reconnect") : nil,
                                      action: model.phase == .rowerLost ? { model.reconnectRower() } : nil)
-                WorkoutConnectionPill(name: "Watch", symbol: "applewatch", ok: model.watch == .connected)
+                WorkoutConnectionPill(name: String(localized: "Watch"), symbol: "applewatch", ok: model.watch == .connected)
                 Spacer(minLength: 0)
                 Text(WorkoutFormat.clock(model.elapsed)).font(.headline).monospacedDigit()
-                    .accessibilityLabel("Tempo total \(WorkoutFormat.clock(model.elapsed))")
+                    .accessibilityLabel("Total time \(WorkoutFormat.clock(model.elapsed))")
             }
             if model.phase == .autoPause {
-                WorkoutBanner(symbol: "pause.circle", text: "Pausa automática · retoma no próximo golpe",
+                WorkoutBanner(symbol: "pause.circle", text: String(localized: "Auto-pause · resumes on the next stroke"),
                              tint: RW.Palette.caution, soft: RW.Palette.cautionSoft)
             }
             if model.phase == .rowerLost {
-                WorkoutBanner(symbol: "wifi.exclamationmark", text: "Remadora desconectada · Treino em pausa, distância preservada",
+                WorkoutBanner(symbol: "wifi.exclamationmark", text: String(localized: "Rower disconnected · Workout paused, distance kept"),
                              tint: RW.Palette.danger, soft: RW.Palette.dangerSoft)
             }
         }
@@ -66,7 +66,7 @@ struct WorkoutView: View {
                 HStack {
                     Text(blockTitle(block)).metricLabel().foregroundStyle(block.kind.color)
                     Spacer()
-                    Text("Bloco \(model.currentIndex + 1) de \(model.blocks.count)").font(.footnote).foregroundStyle(RW.Palette.ink2)
+                    Text("Block \(model.currentIndex + 1) of \(model.blocks.count)").font(.footnote).foregroundStyle(RW.Palette.ink2)
                 }
                 WorkoutProfile(blocks: model.blocks, currentIndex: model.currentIndex)
             }
@@ -78,7 +78,7 @@ struct WorkoutView: View {
             blockMetrics(block)
             if let next = model.next {
                 HStack {
-                    Text("A seguir").font(.subheadline).foregroundStyle(RW.Palette.ink2)
+                    Text("Up next").font(.subheadline).foregroundStyle(RW.Palette.ink2)
                     Spacer()
                     Text("**\(next.kind.title)** · \(WorkoutFormat.clock(Double(next.seconds)))").font(.subheadline)
                 }
@@ -90,7 +90,7 @@ struct WorkoutView: View {
 
     private func blockTitle(_ b: WorkoutBlock) -> String {
         guard let r = model.repetition, b.kind == .work || b.kind == .rest else { return b.kind.title }
-        return "\(b.kind.title) · \(r.index) de \(r.total)"
+        return String(localized: "\(b.kind.title) · \(r.index) of \(r.total)")
     }
 
     private func paceHero(_ block: WorkoutBlock) -> some View {
@@ -110,12 +110,12 @@ struct WorkoutView: View {
 
     private var restHero: some View {
         VStack(spacing: RW.Space.s2) {
-            Text("Descanso").metricLabel()
+            Text("Rest").metricLabel()
             Text(WorkoutFormat.clock(model.restCountdown)).metricHero()
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .accessibilityLabel("Restam \(WorkoutFormat.clock(model.restCountdown))")
-            Label("Pausa automática desativada", systemImage: "pause.slash")
+                .accessibilityLabel("\(WorkoutFormat.clock(model.restCountdown)) left")
+            Label("Auto-pause off", systemImage: "pause.slash")
                 .font(.footnote).foregroundStyle(RW.Palette.ink2)
         }
         .padding(.top, RW.Space.s2)
@@ -127,7 +127,7 @@ struct WorkoutView: View {
             if block.kind != .rest {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading) {
-                        Text("Restante").metricLabel()
+                        Text("Remaining").metricLabel()
                         HStack(alignment: .firstTextBaseline, spacing: RW.Space.s1) {
                             Text(model.remainingMeters.map(String.init) ?? "—").metricXL()
                             if model.remainingMeters != nil { Text("m").foregroundStyle(RW.Palette.ink2) }
@@ -135,15 +135,15 @@ struct WorkoutView: View {
                     }
                     Spacer()
                     VStack(alignment: .trailing) {
-                        Text("Bloco").metricLabel()
+                        Text("Block").metricLabel()
                         Text(WorkoutFormat.clock(model.blockSeconds)).metricLG()
                     }
                 }
                 .rwCard()
                 .accessibilityElement(children: .combine)
             }
-            let hr = WorkoutMetricTile(label: "FC", value: model.effectiveHeartRate.map(String.init), unit: "bpm",
-                                      footnote: model.watch == .lost ? "Watch desconectado" : nil) {
+            let hr = WorkoutMetricTile(label: String(localized: "HR"), value: model.effectiveHeartRate.map(String.init), unit: "bpm",
+                                      footnote: model.watch == .lost ? String(localized: "Watch disconnected") : nil) {
                 WorkoutHRZoneBar(zone: model.effectiveZone, dimmed: model.watch == .lost, tall: hrEmphasis)
                     .padding(.top, RW.Space.s1)
             }
@@ -151,8 +151,8 @@ struct WorkoutView: View {
                 hr
             } else {
                 HStack(alignment: .top, spacing: RW.Space.s3) {
-                    WorkoutMetricTile(label: "Stroke rate", value: model.strokeRate.map(String.init), unit: "spm",
-                                     footnote: model.strokeTarget.map { "alvo \($0.lowerBound)–\($0.upperBound)" })
+                    WorkoutMetricTile(label: String(localized: "Stroke rate"), value: model.strokeRate.map(String.init), unit: "spm",
+                                     footnote: model.strokeTarget.map { String(localized: "target \($0.lowerBound)–\($0.upperBound)") })
                     hr
                 }
             }
@@ -171,12 +171,12 @@ struct WorkoutView: View {
             .padding(.top, RW.Space.s2)
             .accessibilityElement(children: .combine)
             HStack(alignment: .top, spacing: RW.Space.s3) {
-                WorkoutMetricTile(label: "Distância", value: model.distance.map(String.init), unit: "m")
-                WorkoutMetricTile(label: "Tempo", value: WorkoutFormat.clock(model.elapsed))
+                WorkoutMetricTile(label: String(localized: "Distance"), value: model.distance.map(String.init), unit: "m")
+                WorkoutMetricTile(label: String(localized: "Time"), value: WorkoutFormat.clock(model.elapsed))
             }
             HStack(alignment: .top, spacing: RW.Space.s3) {
-                WorkoutMetricTile(label: "Stroke rate", value: model.strokeRate.map(String.init), unit: "spm")
-                WorkoutMetricTile(label: "FC", value: model.effectiveHeartRate.map(String.init), unit: "bpm") {
+                WorkoutMetricTile(label: String(localized: "Stroke rate"), value: model.strokeRate.map(String.init), unit: "spm")
+                WorkoutMetricTile(label: String(localized: "HR"), value: model.effectiveHeartRate.map(String.init), unit: "bpm") {
                     WorkoutHRZoneBar(zone: model.effectiveZone, dimmed: model.watch == .lost).padding(.top, RW.Space.s1)
                 }
             }
@@ -193,7 +193,7 @@ struct WorkoutView: View {
                 } else {
                     Button { } label: { Image(systemName: "speaker.wave.2.fill").frame(minHeight: RW.Size.control) }
                         .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.extraLarge)
-                        .accessibilityLabel("Avisos de voz")
+                        .accessibilityLabel("Voice Cues")
                     pauseButton
                 }
             }
@@ -203,7 +203,7 @@ struct WorkoutView: View {
 
     private var pauseButton: some View {
         Button { model.togglePause() } label: {
-            Label("Pausar", systemImage: "pause.fill").frame(maxWidth: .infinity)
+            Label("Pause", systemImage: "pause.fill").frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.extraLarge)
         .shadow(color: .black.opacity(0.45), radius: 16, y: 6)
@@ -214,8 +214,8 @@ struct WorkoutView: View {
             Color.black.opacity(0.7).ignoresSafeArea()
             VStack(spacing: RW.Space.s4) {
                 Image(systemName: "pause.circle.fill").font(.largeTitle).foregroundStyle(RW.Palette.ink2).accessibilityHidden(true)
-                Text("Pausado").font(.title.bold())
-                Button { model.togglePause() } label: { Label("Retomar", systemImage: "play.fill").frame(maxWidth: .infinity) }
+                Text("Paused").font(.title.bold())
+                Button { model.togglePause() } label: { Label("Resume", systemImage: "play.fill").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.extraLarge)
                 EndHoldButton(progress: $endProgress) { model.showEndConfirm = true }
             }
@@ -233,7 +233,7 @@ private struct EndHoldButton: View {
     @State private var pressing = false
 
     var body: some View {
-        Label("Segure para encerrar", systemImage: "stop.fill")
+        Label("Hold to end", systemImage: "stop.fill")
             .font(.headline).foregroundStyle(RW.Palette.danger)
             .frame(maxWidth: .infinity, minHeight: RW.Size.control)
             .background(RW.Palette.dangerSoft, in: .capsule)
@@ -251,8 +251,8 @@ private struct EndHoldButton: View {
                 onConfirm()
             }, onPressingChanged: { pressing = $0 })
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Encerrar Treino")
-            .accessibilityHint("Pressione e segure por um segundo")
+            .accessibilityLabel("End Workout")
+            .accessibilityHint("Press and hold for one second")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { onConfirm() }
     }

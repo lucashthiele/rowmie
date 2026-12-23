@@ -34,6 +34,22 @@ _Evitar_: etapa, fase, segmento, intervalo
 Um grupo de Blocos executado N vezes seguidas, como "4× [1000 m trabalho + 2 min descanso]".
 _Evitar_: série, set, loop
 
+**Rodagem** (Steady Row):
+Uma Sessão contínua, em ritmo leve e constante, medida em minutos.
+_Evitar_: longo, contínuo
+
+**Intervalos** (Intervals):
+Uma Sessão formada por uma Repetição de Blocos de trabalho e descanso, como "4 × 1000 m".
+_Evitar_: intervalado
+
+**Tiro** (Interval):
+Cada Bloco de trabalho feito num Treino, numerado na ordem ("Tiro 1").
+_Evitar_: série, volta
+
+**Polimento** (Taper):
+A fase final do Plano, com carga reduzida antes da Prova ou do fim.
+_Evitar_: descanso, redução
+
 **Alvo** (Target):
 A meta de um Bloco: pace por 500 m relativo ao Pace de referência, stroke rate, ou zona de frequência cardíaca.
 _Evitar_: meta, objetivo (reservado ao Plano), zona

@@ -16,6 +16,8 @@ final class AthleteStore {
     var voiceCues: VoiceCuesState { didSet { scheduleSave(.settings) } }
     var calendar: AthleteDataCalendarPrefs { didSet { scheduleSave(.settings) } }
     var backup: AthleteDataBackupPrefs { didSet { scheduleSave(.settings) } }
+    /// Unit picked in Settings; nil follows the region.
+    var chosenWeightUnit: AthleteWeightUnit? { didSet { scheduleSave(.settings) } }
 
     /// True once persisted data has been read (or there is nothing to read).
     var isLoaded = false
@@ -41,6 +43,7 @@ final class AthleteStore {
         if let settings {
             appearance = settings.appearance; didFinishOnboarding = settings.didFinishOnboarding
             voiceCues = settings.voiceCues; calendar = settings.calendar; backup = settings.backup
+            chosenWeightUnit = settings.weightUnit
         } else {
             appearance = defaults.string(forKey: Self.appearanceKey).flatMap(SettingsAppearance.init(rawValue:)) ?? .dark
             didFinishOnboarding = defaults.bool(forKey: Self.onboardingKey)
@@ -51,6 +54,11 @@ final class AthleteStore {
     // MARK: Derived
 
     var zones: [ProfileHRZonesZone] { profile?.zones ?? [] }
+
+    var weightUnit: AthleteWeightUnit {
+        get { chosenWeightUnit ?? .suggested(for: RWFormat.locale) }
+        set { chosenWeightUnit = newValue }
+    }
 
     /// Profile handed to the editor; empty (all missing) until the athlete provides values.
     var profileForEditing: ProfileHRZonesProfile {
@@ -113,17 +121,17 @@ final class AthleteStore {
     // MARK: Summaries (Settings rows)
 
     var profileSummary: String {
-        guard let profile, profile.validationMessage == nil, let max = profile.effectiveMaxHR else { return "Não configurado" }
-        return "FC máx. \(max) bpm · Z1–Z5"
+        guard let profile, profile.validationMessage == nil, let max = profile.effectiveMaxHR else { return String(localized: "Not set up") }
+        return String(localized: "Max HR \(max) bpm · Z1–Z5")
     }
 
     var referencePaceSummary: String {
-        guard let referencePace else { return "Não definido" }
+        guard let referencePace else { return String(localized: "Not set") }
         return "\(ReferencePaceFormat.pace(referencePace.pace)) /500 m"
     }
 
     var calendarSummary: String {
-        calendar.publishEnabled ? "Ativo · \(AthleteDataFormat.time(minutes: calendar.defaultMinutes))" : "Desligado"
+        calendar.publishEnabled ? String(localized: "On · \(AthleteDataFormat.time(minutes: calendar.defaultMinutes))") : String(localized: "Off")
     }
 
     /// Settings state with the athlete-owned rows filled from live data (other rows keep `base`).
@@ -145,9 +153,9 @@ final class AthleteStore {
         let ref: PlanReferencePace
         if let r = referencePace {
             ref = PlanReferencePace(pace: "\(ReferencePaceFormat.pace(r.pace)) /500 m",
-                                    detail: "2000 m em \(ReferencePaceFormat.time(r.time2000)) · \(AthleteDataFormat.shortDate(r.date))")
+                                    detail: String(localized: "2000 m in \(ReferencePaceFormat.time(r.time2000)) · \(AthleteDataFormat.shortDate(r.date))"))
         } else {
-            ref = PlanReferencePace(pace: "Não definido", detail: "Toque para definir")
+            ref = PlanReferencePace(pace: String(localized: "Not set"), detail: String(localized: "Tap to set"))
         }
         return .active(PlanActive(subtitle: a.subtitle, progressTitle: a.progressTitle,
                                   progressTrailing: a.progressTrailing, weeks: a.weeks, reference: ref, groups: a.groups))

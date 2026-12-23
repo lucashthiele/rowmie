@@ -3,8 +3,12 @@ import Foundation
 enum CalendarScheduleWeekday: Int, CaseIterable, Identifiable {
     case monday = 0, tuesday, wednesday, thursday, friday, saturday, sunday
     var id: Int { rawValue }
-    var name: String {
-        ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"][rawValue]
+    /// Calendar weekday number (Sunday = 1 ... Saturday = 7).
+    private var weekday: Int { (rawValue + 1) % 7 + 1 }
+    var name: String { RWFormat.capitalizedFirst(RWFormat.weekdayLong(weekday)) }
+    /// All days, from the region's first weekday.
+    static var ordered: [Self] {
+        allCases.sorted { RWFormat.position(ofWeekday: $0.weekday) < RWFormat.position(ofWeekday: $1.weekday) }
     }
 }
 

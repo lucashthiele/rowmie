@@ -367,7 +367,7 @@ Regras vindas do design system: quatro abas (Hoje, Plano, Progresso, Ajustes); T
 
 | Seção | Itens |
 |---|---|
-| Atleta | Perfil e Zonas de FC (20), Pace de referência (13) |
+| Atleta | Perfil e Zonas de FC (20), Pace de referência (13), Unidade de peso (kg ou lb; sugerida pela região) |
 | Equipamentos | Remadora (21), Apple Watch |
 | Treino | Avisos de voz (24) |
 | Integrações | Apple Health (status das permissões), Calendário e horários (22) |
@@ -463,5 +463,4 @@ Surgiram com o [novo escopo](escopo-v1.md) e serão definidos na issue de cada r
 | Proposta de **Ajuste do Plano** por desempenho | LUC-137 |
 | Retorno após ausência: readequar ou começar um Plano novo | LUC-137 |
 | Marcar a data final como **Prova** ao criar o Plano (telas 9 e 10) | LUC-137 |
-| Unidade de peso nos Ajustes (tela 19) | LUC-136 |
 | Lista de remos encontrados e aviso de modelo não testado (tela 21) | LUC-130 |

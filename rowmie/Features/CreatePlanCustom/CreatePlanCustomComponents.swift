@@ -20,7 +20,7 @@ struct CreatePlanCustomProfile: View {
         }
         .frame(height: height)
         .accessibilityElement()
-        .accessibilityLabel("Perfil da Sessão: " + blocks.map { "\($0.kind.name) \(Int($0.minutes)) minutos" }.joined(separator: ", "))
+        .accessibilityLabel("Session profile: \(blocks.map { "\($0.kind.name) \(RWFormat.spokenDuration($0.minutes * 60))" }.joined(separator: ", "))")
     }
 }
 
@@ -77,14 +77,14 @@ struct CreatePlanCustomSessionRow: View {
                         HStack(spacing: RW.Space.s2) {
                             Text(session.name).font(.headline).foregroundStyle(RW.Palette.ink)
                             if session.isTest {
-                                Text("Teste").font(.caption.weight(.semibold))
+                                Text("Test").font(.caption.weight(.semibold))
                                     .padding(.horizontal, RW.Space.s2).padding(.vertical, 2)
                                     .foregroundStyle(RW.Palette.onLake)
                                     .background(RW.Palette.lake, in: .capsule)
                             }
                         }
                         if session.blocks.isEmpty {
-                            Text("Sem Blocos — toque para montar").font(.subheadline).foregroundStyle(RW.Palette.caution)
+                            Text("No Blocks — tap to build").font(.subheadline).foregroundStyle(RW.Palette.caution)
                         } else {
                             CreatePlanCustomProfile(blocks: session.blocks, height: 24)
                             Text("\(session.durationMinutes) min").font(.subheadline).foregroundStyle(RW.Palette.ink2)
@@ -98,24 +98,24 @@ struct CreatePlanCustomSessionRow: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Abre o Editor de Sessão")
+            .accessibilityHint("Opens the Session Editor")
 
             Menu {
                 if !daysFree.isEmpty {
-                    Menu("Copiar para…") {
+                    Menu("Copy to…") {
                         ForEach(daysFree, id: \.self) { d in
-                            Button(CreatePlanCustomDay.longo[d].capitalized) { onCopy(d) }
+                            Button(CreatePlanCustomDay.longo[d]) { onCopy(d) }
                         }
                     }
                 }
-                Button("Excluir Sessão", systemImage: "trash", role: .destructive, action: onDelete)
+                Button("Delete Session", systemImage: "trash", role: .destructive, action: onDelete)
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.title3)
                     .foregroundStyle(RW.Palette.ink2)
                     .frame(width: RW.Size.tap, height: RW.Size.tap)
             }
-            .accessibilityLabel("Mais ações para \(session.name)")
+            .accessibilityLabel("More actions for \(session.name)")
         }
     }
 }
@@ -138,22 +138,22 @@ struct CreatePlanCustomWeekCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
             HStack {
-                Text("Semana \(number)").font(.headline).foregroundStyle(RW.Palette.ink)
+                Text("Week \(number)").font(.headline).foregroundStyle(RW.Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Menu {
-                    Button("Duplicar semana", systemImage: "plus.square.on.square", action: onDuplicate).disabled(!canDuplicate)
-                    Button("Limpar semana", systemImage: "eraser", action: onClear).disabled(week.sessions.isEmpty)
-                    Button("Remover semana", systemImage: "trash", role: .destructive, action: onRemove).disabled(!canRemove)
+                    Button("Duplicate week", systemImage: "plus.square.on.square", action: onDuplicate).disabled(!canDuplicate)
+                    Button("Clear week", systemImage: "eraser", action: onClear).disabled(week.sessions.isEmpty)
+                    Button("Remove week", systemImage: "trash", role: .destructive, action: onRemove).disabled(!canRemove)
                 } label: {
                     Image(systemName: "ellipsis.circle").font(.title3).foregroundStyle(RW.Palette.ink2)
                         .frame(width: RW.Size.tap, height: RW.Size.tap)
                 }
-                .accessibilityLabel("Ações da semana \(number)")
+                .accessibilityLabel("Actions for week \(number)")
             }
 
             if week.sessions.isEmpty {
-                Text("Semana de descanso. Adicione uma Sessão em um dia.")
+                Text("Rest week. Add a Session on a day.")
                     .font(.subheadline).foregroundStyle(RW.Palette.ink2)
             } else {
                 ForEach(week.sessions) { s in
@@ -168,10 +168,10 @@ struct CreatePlanCustomWeekCard: View {
 
             Menu {
                 ForEach(daysFree, id: \.self) { d in
-                    Button(CreatePlanCustomDay.longo[d].capitalized) { onAdd(d) }
+                    Button(CreatePlanCustomDay.longo[d]) { onAdd(d) }
                 }
             } label: {
-                Label("Adicionar Sessão", systemImage: "plus")
+                Label("Add Session", systemImage: "plus")
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: RW.Size.tap)
                     .foregroundStyle(RW.Palette.accent)

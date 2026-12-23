@@ -48,10 +48,10 @@ struct CreatePlanCatalogTests {
         #expect(vm.start == inDays(0))
         #expect(vm.end == inDays(42))
         vm.date = inDays(-1)
-        #expect(vm.errorDates == "A data de início já passou. Escolha hoje ou uma data futura.")
+        #expect(vm.errorDates == "The start date has passed. Choose today or a future date.")
         vm.choose(race)
         vm.date = inDays(55)
-        #expect(vm.errorDates?.contains("8 semanas") == true)
+        #expect(vm.errorDates?.contains("8 weeks") == true)
         vm.date = inDays(56)
         #expect(vm.errorDates == nil)
         #expect(vm.start == inDays(0))
@@ -107,11 +107,11 @@ struct CreatePlanCatalogTests {
 
     @Test("Catalog texts")
     func texts() {
-        #expect(beginner.durationText == "6 sem.")
-        #expect(CreatePlanCatalogFormat.date(day(2026, 10, 12)) == "12 de outubro de 2026")
-        #expect(CreatePlanCatalogFormat.dayShort(1) == "dom")
-        #expect(CreatePlanCatalogFormat.dayLongo(7) == "sábado")
-        #expect(CreatePlanCatalogStep.allCases.map(\.title) == ["Escolher modelo", "Frequência e dias", "Datas", "Pace de referência", "Prévia", "Calendário"])
+        #expect(beginner.durationText == "6 wk")
+        #expect(CreatePlanCatalogFormat.date(day(2026, 10, 12)) == "October 12, 2026")
+        #expect(CreatePlanCatalogFormat.dayShort(1) == "Sun")
+        #expect(CreatePlanCatalogFormat.dayLongo(7) == "Saturday")
+        #expect(CreatePlanCatalogStep.allCases.map(\.title) == ["Choose a template", "Frequency and days", "Dates", "Reference Pace", "Preview", "Calendar"])
     }
 }
 

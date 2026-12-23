@@ -95,7 +95,7 @@ extension SessionEditorViewModel {
         let rs = SessionEditorBlock(kind: .rest, duration: .time(seconds: 180))
         let cd = SessionEditorBlock(kind: .cooldown, duration: .time(seconds: 480))
         return SessionEditorViewModel(draft: SessionEditorDraft(
-            name: "Intervalado 4×1000", date: .now, timeOfDay: .now, instruction: "Resistência 5 no trabalho, 3 no descanso.",
+            name: "Intervals 4×1000", date: .now, timeOfDay: .now, instruction: "Resistance 5 for work, 3 for rest.",
             items: [.block(wu), .repeatGroup(id: UUID(), times: 4, blocks: [wk, rs]), .block(cd)],
             done: false, paceReference: 127.3))
     }

@@ -43,7 +43,7 @@ struct WorkoutSummaryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Concluir", action: onDone).fontWeight(.semibold)
+                    Button("Done", action: onDone).fontWeight(.semibold)
                 }
             }
         }
@@ -58,7 +58,7 @@ struct WorkoutSummaryView: View {
                 VStack(alignment: .leading, spacing: RW.Space.s2) { badge; session }
             }
             if !healthFailure {
-                Label("Salvo no Apple Health", systemImage: "heart.text.square")
+                Label("Saved to Apple Health", systemImage: "heart.text.square")
                     .font(.footnote).foregroundStyle(RW.Palette.ink2)
             }
         }
@@ -77,10 +77,10 @@ struct WorkoutSummaryView: View {
 
     private var failureBanner: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
-            Label("Não foi possível salvar no Apple Health", systemImage: "exclamationmark.triangle.fill")
+            Label("Could not save to Apple Health", systemImage: "exclamationmark.triangle.fill")
                 .font(.subheadline.weight(.semibold)).foregroundStyle(RW.Palette.caution)
-            Text("O Treino já está salvo no aparelho.").font(.footnote).foregroundStyle(RW.Palette.ink2)
-            Button("Tentar de novo") { onRetry() }
+            Text("The Workout is already saved on this device.").font(.footnote).foregroundStyle(RW.Palette.ink2)
+            Button("Try again") { onRetry() }
                 .font(.subheadline.weight(.semibold)).tint(RW.Palette.accent)
                 .frame(minHeight: RW.Size.tap)
         }
@@ -100,13 +100,13 @@ struct WorkoutSummaryView: View {
 
     private func testCard(_ time: String) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Sessão de teste").metricLabel()
+            Text("Test Session").metricLabel()
             Text(time).metricLG().foregroundStyle(RW.Palette.lake)
-            Text("Atualizar Pace de referência para 2:04,0?")
+            Text("Update the Reference Pace to \(RWFormat.pace(124))?")
                 .font(.callout).foregroundStyle(RW.Palette.ink)
-            Text("O Pace de referência só muda se você confirmar.")
+            Text("The Reference Pace only changes if you confirm.")
                 .font(.footnote).foregroundStyle(RW.Palette.ink2)
-            Button("Atualizar Pace de referência", action: onUpdateReferencePace)
+            Button("Update Reference Pace", action: onUpdateReferencePace)
                 .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
                 .tint(RW.Palette.lake)
                 .frame(minHeight: RW.Size.tap)
@@ -119,14 +119,14 @@ struct WorkoutSummaryView: View {
     private var chart: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
             ViewThatFits(in: .horizontal) {
-                HStack { Text("Pace × Alvo").font(.headline); Spacer(); Text(data.onTargetSummary).font(.footnote).foregroundStyle(RW.Palette.ink2) }
-                VStack(alignment: .leading) { Text("Pace × Alvo").font(.headline); Text(data.onTargetSummary).font(.footnote).foregroundStyle(RW.Palette.ink2) }
+                HStack { Text("Pace × Target").font(.headline); Spacer(); Text(data.onTargetSummary).font(.footnote).foregroundStyle(RW.Palette.ink2) }
+                VStack(alignment: .leading) { Text("Pace × Target").font(.headline); Text(data.onTargetSummary).font(.footnote).foregroundStyle(RW.Palette.ink2) }
             }
             Chart {
-                RectangleMark(yStart: .value("Alvo mín.", data.targetLower), yEnd: .value("Alvo máx.", data.targetUpper))
+                RectangleMark(yStart: .value("Min. target", data.targetLower), yEnd: .value("Max. target", data.targetUpper))
                     .foregroundStyle(RW.Palette.positiveSoft)
                 ForEach(data.series) { p in
-                    LineMark(x: .value("Tempo", p.second), y: .value("Pace", p.pace))
+                    LineMark(x: .value("Time", p.second), y: .value("Pace", p.pace))
                         .foregroundStyle(RW.Palette.ink)
                         .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 }
@@ -142,8 +142,8 @@ struct WorkoutSummaryView: View {
             }
             .frame(height: 140)
             .accessibilityElement()
-            .accessibilityLabel("Pace por tiro")
-            .accessibilityValue("\(data.onTargetSummary). Alvo entre \(Self.pace(data.targetLower)) e \(Self.pace(data.targetUpper))")
+            .accessibilityLabel("Pace per interval")
+            .accessibilityValue("\(data.onTargetSummary). Target between \(Self.pace(data.targetLower)) and \(Self.pace(data.targetUpper))")
         }
         .rwCard()
     }
@@ -154,7 +154,7 @@ struct WorkoutSummaryView: View {
 
     private var blocksList: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
-            Text("Blocos de trabalho").font(.title3.weight(.semibold))
+            Text("Work Blocks").font(.title3.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 ForEach(Array(data.blocks.enumerated()), id: \.element.id) { i, b in
@@ -169,7 +169,7 @@ struct WorkoutSummaryView: View {
 
     private var zones: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Tempo por Zona de FC").font(.headline)
+            Text("Time in each HR Zone").font(.headline)
             ForEach(data.zones) { z in
                 HStack(spacing: RW.Space.s3) {
                     Text("Z\(z.id)").font(.footnote.weight(.semibold)).foregroundStyle(RW.Palette.ink2)
@@ -184,7 +184,7 @@ struct WorkoutSummaryView: View {
                     Text(z.time).font(.footnote.monospacedDigit()).foregroundStyle(RW.Palette.ink)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Zona \(z.id)")
+                .accessibilityLabel("Zone \(z.id)")
                 .accessibilityValue(z.time)
             }
         }
@@ -197,7 +197,7 @@ struct WorkoutSummaryView: View {
             Image(systemName: "trophy.fill").font(.title2).foregroundStyle(RW.Palette.accent)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Novo recorde pessoal").font(.headline).foregroundStyle(RW.Palette.ink)
+                Text("New Personal Best").font(.headline).foregroundStyle(RW.Palette.ink)
                 Text(text).font(.subheadline).foregroundStyle(RW.Palette.ink2)
             }
             Spacer(minLength: 0)

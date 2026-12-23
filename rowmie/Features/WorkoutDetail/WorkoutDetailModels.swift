@@ -8,7 +8,7 @@ enum WorkoutDetailResult {
     case onTarget, slow, fast
 
     var label: String {
-        switch self { case .onTarget: "No alvo"; case .slow: "Lento"; case .fast: "Rápido" }
+        switch self { case .onTarget: String(localized: "On target"); case .slow: String(localized: "Slow"); case .fast: String(localized: "Fast") }
     }
     var icon: String {
         switch self { case .onTarget: "checkmark"; case .slow: "arrow.up"; case .fast: "arrow.down" }
@@ -23,8 +23,8 @@ enum WorkoutDetailBlockKind {
 
     var label: String {
         switch self {
-        case .warmup: "Aquecimento"; case .work: "Trabalho"
-        case .rest: "Descanso"; case .cooldown: "Desaquecimento"
+        case .warmup: String(localized: "Warm-up"); case .work: String(localized: "Work")
+        case .rest: String(localized: "Rest"); case .cooldown: String(localized: "Cool-down")
         }
     }
     var color: Color {
@@ -81,17 +81,17 @@ enum WorkoutDetailHealth {
 }
 
 struct WorkoutDetailData {
-    var date = "Sábado, 25 de out. · 18:05"
-    var session = "Intervalos 4 × 1000 m"
-    var statusLabel = "Realizada"
+    var date = "Saturday, October 25 · 6:05 PM"
+    var session = "Intervals 4 × 1000 m"
+    var statusLabel = "Completed"
     var health: WorkoutDetailHealth = .saved
     var metrics: [WorkoutDetailMetric] = [
-        .init(label: "Tempo", value: "44:12"),
-        .init(label: "Distância", value: "7.640", unit: "m"),
-        .init(label: "Pace médio", value: "2:12,4"),
-        .init(label: "FC média", value: "148", unit: "bpm"),
+        .init(label: "Time", value: "44:12"),
+        .init(label: "Distance", value: "7,640", unit: "m"),
+        .init(label: "Avg pace", value: "2:12.4"),
+        .init(label: "Avg HR", value: "148", unit: "bpm"),
         .init(label: "Stroke rate", value: "24", unit: "spm"),
-        .init(label: "Energia", value: "512", unit: "kcal"),
+        .init(label: "Energy", value: "512", unit: "kcal"),
     ]
     var bands: [WorkoutDetailBand] = [
         .init(kind: .warmup, start: 0, end: 240),
@@ -116,10 +116,10 @@ struct WorkoutDetailData {
         [0, 120, 240, 420, 500, 620, 800, 880, 1000, 1200, 1260, 1380, 1600, 1630, 1900],
         [105, 128, 150, 164, 150, 160, 168, 152, 166, 170, 154, 174, 178, 150, 118])
     var blocks: [WorkoutDetailBlock] = [
-        .init(name: "Tiro 1", time: "4:13,6", target: "2:06–2:08", result: .onTarget, detail: "2:06,8"),
-        .init(name: "Tiro 2", time: "4:14,8", target: "2:06–2:08", result: .onTarget, detail: "2:07,4"),
-        .init(name: "Tiro 3", time: "4:17,8", target: "2:06–2:08", result: .slow, detail: "+0,9 s"),
-        .init(name: "Tiro 4", time: "4:10,2", target: "2:06–2:08", result: .fast, detail: "−0,9 s"),
+        .init(name: "Interval 1", time: "4:13.6", target: "2:06–2:08", result: .onTarget, detail: "2:06.8"),
+        .init(name: "Interval 2", time: "4:14.8", target: "2:06–2:08", result: .onTarget, detail: "2:07.4"),
+        .init(name: "Interval 3", time: "4:17.8", target: "2:06–2:08", result: .slow, detail: "+0.9 s"),
+        .init(name: "Interval 4", time: "4:10.2", target: "2:06–2:08", result: .fast, detail: "−0.9 s"),
     ]
     var zones: [WorkoutDetailZone] = [
         .init(id: 1, range: "< 120", time: "6:10", fraction: 0.14),
@@ -129,7 +129,7 @@ struct WorkoutDetailData {
         .init(id: 5, range: "≥ 175", time: "2:12", fraction: 0.05),
     ]
     var showsTargets = true
-    var onTargetSummary = "2 de 4 tiros no alvo"
+    var onTargetSummary = "2 of 4 intervals on target"
 
     private static func series(_ x: [Double], _ y: [Double]) -> [WorkoutDetailPoint] {
         zip(x, y).map { WorkoutDetailPoint(second: $0, value: $1) }
@@ -140,15 +140,15 @@ struct WorkoutDetailData {
         switch v {
         case .standard: break
         case .free:
-            d.session = "Treino livre"
-            d.statusLabel = "Treino livre"
+            d.session = "Free Workout"
+            d.statusLabel = "Free Workout"
             d.showsTargets = false
             d.blocks = []
             d.bands = []
         case .noHeartRate:
             d.heartRate = nil
             d.zones = []
-            d.metrics[3] = .init(label: "FC média", value: "—")
+            d.metrics[3] = .init(label: "Avg HR", value: "—")
         case .healthFailure:
             d.health = .failed
         }
@@ -167,10 +167,10 @@ extension WorkoutDetailData {
         if id == todayID { return .mock(.standard) }
         if let item = WorkoutHistoryMock.items.first(where: { $0.id == id }) {
             var d = named(item.sessionName, date: item.date)
-            d.metrics[0] = .init(label: "Tempo", value: WorkoutHistoryFormat.duration(item.durationSeconds))
-            d.metrics[1] = .init(label: "Distância", value: String(item.distanceMeters), unit: "m")
-            d.metrics[2] = .init(label: "Pace médio", value: String(format: "%d:%02d", item.paceSeconds / 60, item.paceSeconds % 60))
-            if item.status == .partial { d.statusLabel = "Parcial" }
+            d.metrics[0] = .init(label: "Time", value: WorkoutHistoryFormat.duration(item.durationSeconds))
+            d.metrics[1] = .init(label: "Distance", value: String(item.distanceMeters), unit: "m")
+            d.metrics[2] = .init(label: "Avg pace", value: String(format: "%d:%02d", item.paceSeconds / 60, item.paceSeconds % 60))
+            if item.status == .partial { d.statusLabel = "Partial" }
             return d
         }
         let marks = [PersonalBestDetailMock.current] + PersonalBestDetailMock.previous
@@ -182,10 +182,7 @@ extension WorkoutDetailData {
 
     private static func named(_ name: String?, date: Date) -> WorkoutDetailData {
         var d = WorkoutDetailData.mock(name == nil ? .free : .standard)
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "pt_BR")
-        f.dateFormat = "EEEE, d 'de' MMM. · HH:mm"
-        d.date = f.string(from: date).capitalized
+        d.date = RWFormat.fullDateTime(date)
         guard let name else { return d }
         d.session = name
         if !name.localizedCaseInsensitiveContains("interval") {

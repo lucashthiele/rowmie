@@ -27,7 +27,7 @@ struct ProgressTabView: View {
                         ProgressTabAdherenceCard(data: d)
                         ProgressTabPersonalBestsGrid(personalBests: d.personalBests, onOpen: onOpenPersonalBest)
                         Button(action: onSeeAllWorkouts) {
-                            HStack { Text("Ver todos os Treinos"); Spacer(); Image(systemName: "chevron.right").accessibilityHidden(true) }
+                            HStack { Text("See all Workouts"); Spacer(); Image(systemName: "chevron.right").accessibilityHidden(true) }
                                 .frame(minHeight: RW.Size.tap)
                         }
                         .rwCard()
@@ -38,7 +38,7 @@ struct ProgressTabView: View {
                 .padding(.vertical, RW.Space.s4)
             }
             .background(RW.Palette.bg)
-            .navigationTitle("Progresso")
+            .navigationTitle("Progress")
             .navigationBarTitleDisplayMode(.large)
         }
     }
@@ -48,8 +48,8 @@ struct ProgressTabEmpty: View {
     var body: some View {
         VStack(spacing: RW.Space.s3) {
             Image(systemName: "chart.line.uptrend.xyaxis").font(.largeTitle).foregroundStyle(RW.Palette.ink3).accessibilityHidden(true)
-            Text("Ainda sem Treinos").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
-            Text("Depois do primeiro Treino, aqui aparecem a evolução do Pace de referência, o volume semanal, a aderência ao Plano e seus Recordes pessoais.")
+            Text("No Workouts yet").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
+            Text("After your first Workout, this shows your Reference Pace trend, weekly volume, Plan Adherence and Personal Bests.")
                 .font(.subheadline).foregroundStyle(RW.Palette.ink2).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -67,9 +67,9 @@ struct ProgressTabPaceCard: View {
                 VStack(alignment: .leading, spacing: 2) { label; change }
             }
             Chart(data.pace) { p in
-                LineMark(x: .value("Semanas atrás", -p.weeksAgo), y: .value("Pace", p.seconds))
+                LineMark(x: .value("Weeks ago", -p.weeksAgo), y: .value("Pace", p.seconds))
                     .foregroundStyle(RW.Palette.lake).lineStyle(StrokeStyle(lineWidth: 2.5, lineJoin: .round))
-                PointMark(x: .value("Semanas atrás", -p.weeksAgo), y: .value("Pace", p.seconds))
+                PointMark(x: .value("Weeks ago", -p.weeksAgo), y: .value("Pace", p.seconds))
                     .foregroundStyle(RW.Palette.lake)
                     .annotation(position: .top) {
                         Text(ProgressTabViewModel.formatPace(p.seconds)).font(.caption2)
@@ -83,17 +83,17 @@ struct ProgressTabPaceCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .rwCard()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Evolução do Pace de referência")
+        .accessibilityLabel("Reference Pace trend")
         .accessibilityValue(summary)
     }
-    private var label: some View { Text("Pace de referência").metricLabel().foregroundStyle(RW.Palette.lake) }
+    private var label: some View { Text("Reference Pace").metricLabel().foregroundStyle(RW.Palette.lake) }
     private var change: some View {
         Text(changeText).font(.footnote).foregroundStyle(RW.Palette.ink2)
     }
     private var changeText: String {
-        guard let v = data.paceChange, let weeks = data.pace.first?.weeksAgo else { return "Sem variação" }
+        guard let v = data.paceChange, let weeks = data.pace.first?.weeksAgo else { return String(localized: "No change") }
         let sign = v < 0 ? "−" : "+"
-        return "\(sign)\(ProgressTabViewModel.formatKm(abs(v))) s em \(weeks) semanas"
+        return String(localized: "\(sign)\(ProgressTabViewModel.formatKm(abs(v))) s in \(weeks) weeks")
     }
     private var summary: String {
         let p = data.pace.map { ProgressTabViewModel.formatPace($0.seconds) }.joined(separator: ", ")
@@ -110,7 +110,7 @@ struct ProgressTabVolumeCard: View {
                 VStack(alignment: .leading, spacing: 2) { title; total }
             }
             Chart(data.volume) { s in
-                BarMark(x: .value("Semana", s.label), y: .value("km", s.km))
+                BarMark(x: .value("Week", s.label), y: .value("km", s.km))
                     .foregroundStyle(RW.Palette.accent.opacity(s.isInProgress ? 0.45 : 1))
                     .cornerRadius(4)
             }
@@ -121,12 +121,12 @@ struct ProgressTabVolumeCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .rwCard()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Volume semanal")
-        .accessibilityValue(data.volume.map { "\($0.label) \(ProgressTabViewModel.formatKm($0.km)) quilômetros" }.joined(separator: ", "))
+        .accessibilityLabel("Weekly volume")
+        .accessibilityValue(data.volume.map { String(localized: "\($0.label) \(ProgressTabViewModel.formatKm($0.km)) kilometers") }.joined(separator: ", "))
     }
-    private var title: some View { Text("Volume semanal").font(.headline) }
+    private var title: some View { Text("Weekly volume").font(.headline) }
     private var total: some View {
-        Text("\(ProgressTabViewModel.formatKm(data.lastWeekTotalKm)) km na semana passada")
+        Text("\(ProgressTabViewModel.formatKm(data.lastWeekTotalKm)) km last week")
             .font(.footnote).foregroundStyle(RW.Palette.ink2)
     }
 }
@@ -135,16 +135,17 @@ struct ProgressTabAdherenceCard: View {
     let data: ProgressTabData
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Aderência ao Plano").font(.headline)
+            Text("Plan Adherence").font(.headline)
             ForEach(data.adherence) { s in
                 HStack(spacing: RW.Space.s3) {
-                    Text(s.label).font(.footnote).foregroundStyle(RW.Palette.ink2).frame(width: 32, alignment: .leading)
+                    Text(s.label).font(.footnote).foregroundStyle(RW.Palette.ink2)
+                        .fixedSize().frame(minWidth: RW.Size.tap, alignment: .leading)
                     ProgressView(value: s.fraction).tint(s.fraction >= 1 ? RW.Palette.positive : RW.Palette.accent)
                     Text("\(s.completed)/\(s.planned)").font(.footnote.monospacedDigit()).foregroundStyle(RW.Palette.ink)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Semana \(s.label)")
-                .accessibilityValue("\(s.completed) de \(s.planned) Sessões concluídas")
+                .accessibilityLabel("Week of \(s.label)")
+                .accessibilityValue("\(s.completed) of \(s.planned) Sessions completed")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -158,7 +159,7 @@ struct ProgressTabPersonalBestsGrid: View {
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
             HStack {
-                Text("Recordes pessoais").font(.title3.weight(.semibold))
+                Text("Personal Bests").font(.title3.weight(.semibold))
                 Spacer()
                 Image(systemName: "trophy").foregroundStyle(RW.Palette.ink2).accessibilityHidden(true)
             }
@@ -180,22 +181,22 @@ struct ProgressTabPersonalBestCell: View {
                 Text(personalBest.kind.rawValue).font(.subheadline).foregroundStyle(RW.Palette.ink2)
                 Spacer(minLength: 4)
                 if personalBest.isNew {
-                    Text("novo").font(.caption.weight(.semibold))
+                    Text("new").font(.caption.weight(.semibold))
                         .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(RW.Palette.positiveSoft, in: .capsule).foregroundStyle(RW.Palette.positive)
                 }
             }
             Text(personalBest.value ?? "—").metricMD().foregroundStyle(personalBest.value == nil ? RW.Palette.ink3 : RW.Palette.ink)
                 .minimumScaleFactor(0.7).lineLimit(1)
-            Text(personalBest.date ?? "Ainda não registrado").font(.footnote).foregroundStyle(RW.Palette.ink3)
+            Text(personalBest.date ?? String(localized: "Not recorded yet")).font(.footnote).foregroundStyle(RW.Palette.ink3)
         }
         .frame(maxWidth: .infinity, minHeight: RW.Size.tap, alignment: .leading)
         .rwCard()
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Recorde de \(personalBest.kind.rawValue)")
-        .accessibilityValue(personalBest.value.map { "\($0), \(personalBest.date ?? "")\(personalBest.isNew ? ", novo" : "")" } ?? "Ainda não registrado")
-        .accessibilityHint("Abre o detalhe do recorde")
+        .accessibilityLabel("\(personalBest.kind.rawValue) record")
+        .accessibilityValue(personalBest.value.map { "\($0), \(personalBest.date ?? "")\(personalBest.isNew ? ", " + String(localized: "new") : "")" } ?? String(localized: "Not recorded yet"))
+        .accessibilityHint("Opens the record details")
         .accessibilityAddTraits(.isButton)
     }
 }

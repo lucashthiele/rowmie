@@ -20,11 +20,11 @@ struct ReferencePaceView: View {
                 .padding(.vertical, RW.Space.s4)
             }
             .background(RW.Palette.bg)
-            .navigationTitle("Pace de referência")
+            .navigationTitle("Reference Pace")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fechar") { viewModel.onClose() }
+                    Button("Close") { viewModel.onClose() }
                 }
             }
         }
@@ -34,7 +34,7 @@ struct ReferencePaceView: View {
     @ViewBuilder private var content: some View {
         switch viewModel.phase {
         case .loading:
-            ProgressView("Carregando…").frame(maxWidth: .infinity).padding(.top, RW.Space.s10)
+            ProgressView("Loading…").frame(maxWidth: .infinity).padding(.top, RW.Space.s10)
         case .empty:
             emptyState
         case .showing, .testScheduled:
@@ -42,7 +42,7 @@ struct ReferencePaceView: View {
                 ReferencePaceSummaryCard(current: current, change: viewModel.periodChange)
                 if viewModel.history.count > 1 { ReferencePaceChart(points: viewModel.history) }
             }
-            if viewModel.phase == .testScheduled { notice("Sessão de teste agendada", "Ela aparece no seu Plano. O Pace de referência só muda quando você confirmar o resultado no Resumo.", "checkmark.circle.fill", RW.Palette.positive, RW.Palette.positiveSoft) }
+            if viewModel.phase == .testScheduled { notice(String(localized: "Test Session scheduled"), String(localized: "It shows up in your Plan. The Reference Pace only changes when you confirm the result in the Summary."), "checkmark.circle.fill", RW.Palette.positive, RW.Palette.positiveSoft) }
             actions
             rule
         case .entering:
@@ -60,9 +60,9 @@ struct ReferencePaceView: View {
             VStack(spacing: RW.Space.s3) {
                 Image(systemName: "stopwatch").font(.largeTitle).foregroundStyle(RW.Palette.lake)
                     .accessibilityHidden(true)
-                Text("Sem Pace de referência").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
+                Text("No Reference Pace").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text("Faça uma Sessão de teste de 2000 m ou informe um tempo que você já tem. Os Alvos do Plano partem dele.")
+                Text("Do a 2000 m Test Session or enter a time you already have. The Plan’s Targets are based on it.")
                     .font(.subheadline).foregroundStyle(RW.Palette.ink2).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity).rwCard(RW.Radius.md, padding: RW.Space.s6)
@@ -76,13 +76,13 @@ struct ReferencePaceView: View {
     @ViewBuilder private var actions: some View {
         VStack(spacing: RW.Space.s3) {
             Button { viewModel.scheduleTest() } label: {
-                Label("Fazer Sessão de teste", systemImage: "stopwatch").frame(maxWidth: .infinity)
+                Label("Do a Test Session", systemImage: "stopwatch").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).tint(RW.Palette.lake)
             .controlSize(.extraLarge).buttonBorderShape(.capsule)
             .disabled(viewModel.phase == .testScheduled)
             Button { viewModel.openManual() } label: {
-                Label("Informar tempo de 2000 m", systemImage: "pencil").frame(maxWidth: .infinity)
+                Label("Enter a 2000 m time", systemImage: "pencil").frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered).tint(RW.Palette.lake)
             .controlSize(.extraLarge).buttonBorderShape(.capsule)
@@ -90,7 +90,7 @@ struct ReferencePaceView: View {
     }
 
     private var rule: some View {
-        Text("O Pace de referência nunca muda sozinho a partir de outros Treinos: só por Sessão de teste confirmada no Resumo ou por tempo informado aqui.")
+        Text("The Reference Pace never changes on its own from other Workouts: only from a Test Session confirmed in the Summary or a time entered here.")
             .font(.footnote).foregroundStyle(RW.Palette.ink3)
     }
 
@@ -98,8 +98,8 @@ struct ReferencePaceView: View {
 
     private var manualField: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Tempo dos 2000 m").metricLabel()
-            TextField("m:ss, por exemplo 8:29", text: $viewModel.manualText)
+            Text("Your 2000 m time").metricLabel()
+            TextField("m:ss, for example 8:29", text: $viewModel.manualText)
                 .keyboardType(.numbersAndPunctuation)
                 .font(.title2.weight(.semibold).monospacedDigit())
                 .focused($isFieldFocused)
@@ -108,19 +108,19 @@ struct ReferencePaceView: View {
                 .background(RW.Palette.surface2, in: .rect(cornerRadius: RW.Radius.sm, style: .continuous))
                 .submitLabel(.done)
                 .onSubmit { viewModel.validateManual() }
-                .accessibilityLabel("Tempo dos 2000 metros")
-                .accessibilityHint("Formato minutos, dois pontos, segundos")
+                .accessibilityLabel("2000 meter time")
+                .accessibilityHint("Format: minutes, colon, seconds")
             if let error = viewModel.fieldError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote).foregroundStyle(RW.Palette.danger)
             }
             Button { viewModel.validateManual() } label: {
-                Text("Continuar").frame(maxWidth: .infinity)
+                Text("Continue").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).tint(RW.Palette.lake)
             .controlSize(.extraLarge).buttonBorderShape(.capsule)
             .disabled(viewModel.manualText.trimmingCharacters(in: .whitespaces).isEmpty)
-            Button("Cancelar") { viewModel.cancel() }
+            Button("Cancel") { viewModel.cancel() }
                 .frame(maxWidth: .infinity).frame(minHeight: RW.Size.tap)
                 .foregroundStyle(RW.Palette.ink2)
         }
@@ -131,8 +131,8 @@ struct ReferencePaceView: View {
 
     private var confirmation: some View {
         VStack(alignment: .leading, spacing: RW.Space.s4) {
-            notice("Todas as Sessões futuras serão recalibradas",
-                   "Os Alvos de pace do Plano passam a partir do novo Pace de referência.",
+            notice(String(localized: "All future Sessions will be recalibrated"),
+                   String(localized: "The Plan’s pace Targets will be based on the new Reference Pace."),
                    "arrow.triangle.2.circlepath", RW.Palette.lake, RW.Palette.lakeSoft)
             if let current = viewModel.current, let newPace = viewModel.newPace {
                 ReferencePaceBeforeAfter(sessionName: viewModel.example.name,
@@ -141,20 +141,20 @@ struct ReferencePaceView: View {
                                          paceBefore: current.pace, paceAfter: newPace)
             }
             if viewModel.phase == .error {
-                notice("Não foi possível salvar", "Seu Pace de referência continua o mesmo. Tente de novo.",
+                notice(String(localized: "Could not save"), String(localized: "Your Reference Pace has not changed. Try again."),
                        "exclamationmark.triangle.fill", RW.Palette.danger, RW.Palette.dangerSoft)
             }
             Button { Task { await viewModel.confirm() } } label: {
                 Group {
-                    if viewModel.phase == .saving { ProgressView().accessibilityLabel("Salvando") }
-                    else { Text(viewModel.phase == .error ? "Tentar de novo" : "Confirmar").frame(maxWidth: .infinity) }
+                    if viewModel.phase == .saving { ProgressView().accessibilityLabel("Saving") }
+                    else { Text(viewModel.phase == .error ? String(localized: "Try again") : String(localized: "Confirm")).frame(maxWidth: .infinity) }
                 }
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).tint(RW.Palette.lake)
             .controlSize(.extraLarge).buttonBorderShape(.capsule)
             .disabled(viewModel.phase == .saving)
-            Button("Voltar") { viewModel.backFromNotice() }
+            Button("Back") { viewModel.backFromNotice() }
                 .frame(maxWidth: .infinity).frame(minHeight: RW.Size.tap)
                 .foregroundStyle(RW.Palette.ink2)
                 .disabled(viewModel.phase == .saving)
@@ -185,7 +185,7 @@ struct ReferencePaceSummaryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Pace de referência").metricLabel()
+            Text("Reference Pace").metricLabel()
             HStack(alignment: .firstTextBaseline, spacing: RW.Space.s2) {
                 Text(ReferencePaceFormat.pace(current.pace)).metricXL().foregroundStyle(RW.Palette.lake)
                 Text("/500 m").font(.footnote).foregroundStyle(RW.Palette.ink2)
@@ -193,16 +193,16 @@ struct ReferencePaceSummaryCard: View {
             .lineLimit(1).minimumScaleFactor(0.6)
             Divider().overlay(RW.Palette.separator)
             row("2000 m", ReferencePaceFormat.time(current.time2000))
-            row("Data", current.date.formatted(ReferencePaceFormat.shortDate))
-            row("Origem", current.source.label)
+            row(String(localized: "Date"), ReferencePaceFormat.shortDate(current.date))
+            row(String(localized: "Source"), current.source.label)
             if let v = change {
-                row("Evolução", "\(ReferencePaceFormat.change(v)) no período")
+                row(String(localized: "Trend"), String(localized: "\(ReferencePaceFormat.change(v)) over the period"))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .rwCard(RW.Radius.lg, padding: RW.Space.s5)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Pace de referência \(ReferencePaceFormat.pace(current.pace)) por 500 metros. 2000 metros em \(ReferencePaceFormat.time(current.time2000)). \(current.source.label), \(current.date.formatted(ReferencePaceFormat.shortDate)).")
+        .accessibilityLabel("Reference Pace \(ReferencePaceFormat.pace(current.pace)) per 500 meters. 2000 meters in \(ReferencePaceFormat.time(current.time2000)). \(current.source.label), \(ReferencePaceFormat.shortDate(current.date)).")
     }
 
     private func row(_ label: String, _ value: String) -> some View {
@@ -219,11 +219,11 @@ struct ReferencePaceChart: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Evolução").metricLabel()
+            Text("Trend").metricLabel()
             Chart(points) { p in
-                LineMark(x: .value("Data", p.date), y: .value("Pace", p.paceSeconds))
+                LineMark(x: .value("Date", p.date), y: .value("Pace", p.paceSeconds))
                     .foregroundStyle(RW.Palette.lake).interpolationMethod(.monotone)
-                PointMark(x: .value("Data", p.date), y: .value("Pace", p.paceSeconds))
+                PointMark(x: .value("Date", p.date), y: .value("Pace", p.paceSeconds))
                     .foregroundStyle(RW.Palette.lake)
             }
             .chartYScale(domain: .automatic(includesZero: false, reversed: true))
@@ -238,8 +238,8 @@ struct ReferencePaceChart: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .rwCard()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Evolução do Pace de referência")
-        .accessibilityValue(points.map { "\($0.date.formatted(ReferencePaceFormat.shortDate)), \(ReferencePaceFormat.pace($0.paceSeconds))" }.joined(separator: "; "))
+        .accessibilityLabel("Reference Pace trend")
+        .accessibilityValue(points.map { "\(ReferencePaceFormat.shortDate($0.date)), \(ReferencePaceFormat.pace($0.paceSeconds))" }.joined(separator: "; "))
     }
 }
 
@@ -252,7 +252,7 @@ struct ReferencePaceBeforeAfter: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Exemplo · \(sessionName)").metricLabel()
+            Text("Example · \(sessionName)").metricLabel()
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: RW.Space.s3) { columns }
                 VStack(spacing: RW.Space.s3) { columns }
@@ -261,13 +261,13 @@ struct ReferencePaceBeforeAfter: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .rwCard()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Exemplo, \(sessionName). Alvo antes \(ReferencePaceFormat.pace(before)), depois \(ReferencePaceFormat.pace(after)) por 500 metros.")
+        .accessibilityLabel("Example, \(sessionName). Target before \(ReferencePaceFormat.pace(before)), after \(ReferencePaceFormat.pace(after)) per 500 meters.")
     }
 
     @ViewBuilder private var columns: some View {
-        column("Antes", before, RW.Palette.ink2)
+        column(String(localized: "Before"), before, RW.Palette.ink2)
         Image(systemName: "arrow.right").foregroundStyle(RW.Palette.ink3).accessibilityHidden(true)
-        column("Depois", after, RW.Palette.lake)
+        column(String(localized: "After"), after, RW.Palette.lake)
     }
 
     private func column(_ label: String, _ value: Double, _ color: Color) -> some View {

@@ -11,10 +11,10 @@ enum PlanActionsShape: Equatable, Codable {
 
     var title: String {
         switch self {
-        case .intervals: "Intervalos"
-        case .steady: "Rodagem"
-        case .test: "Sessão de teste"
-        case .rest: "Descanso"
+        case .intervals: String(localized: "Intervals")
+        case .steady: String(localized: "Steady Row")
+        case .test: String(localized: "Test Session")
+        case .rest: String(localized: "Rest")
         }
     }
     var summary: String {
@@ -25,6 +25,7 @@ enum PlanActionsShape: Equatable, Codable {
         case .rest: ""
         }
     }
+    var fullName: String { summary.isEmpty ? title : "\(title) \(summary)" }
 }
 
 enum PlanActionsStatus: String, Equatable, Codable {
@@ -55,6 +56,7 @@ struct PlanActionsPlan: Codable {
     var goal: String
     var start: Date
     var totalWeeks: Int
+    /// Only in Plans saved before `raceDate` existed.
     var raceText: String?
     var daysPerWeek: Int
     /// Calendar weekday numbers (Sunday = 1 ... Saturday = 7).
@@ -63,38 +65,60 @@ struct PlanActionsPlan: Codable {
     var reference: PlanReferencePace
     /// Reference Pace in seconds per 500 m when known (nil: the Plan starts with a test Session).
     var referenceSeconds: Int? = nil
+    /// Catalog template the name and goal come from (nil: written by the athlete).
+    var templateID: String? = nil
+    var raceDate: Date? = nil
 
     func phase(ofWeek n: Int) -> PlanPhase {
         phases.isEmpty ? .base : phases[min(max(n, 1), phases.count) - 1]
     }
 }
 
+// MARK: - Texts in the app's language
+
+extension PlanActionsPlan {
+    private var template: CreatePlanCatalogTemplate? {
+        templateID.flatMap { id in CreatePlanCatalogTemplate.catalog.first { $0.id == id } }
+    }
+    var displayName: String { template?.planName ?? name }
+    var displayGoal: String { template?.goal ?? goal }
+    var displayRace: String? { raceDate.map { String(localized: "race \(RWFormat.shortDate($0))") } ?? raceText }
+    var displayReference: PlanReferencePace {
+        referenceSeconds != nil || reference.pace == PlanFactory.noPace ? PlanFactory.reference(seconds: referenceSeconds) : reference
+    }
+
+    /// Name and goal the Catalog wrote, in Portuguese, before the app was translated.
+    private static let legacyTexts = [
+        "iniciante": ("Iniciante — primeiros 5000 m", "Primeiros 5000 m"), // pt-legacy
+        "2000": ("2000 m — melhorar o tempo", "Melhorar o tempo"), // pt-legacy
+        "resistencia": ("Resistência — condicionamento contínuo", "Condicionamento contínuo"), // pt-legacy
+    ]
+
+    /// Recognizes the texts of a Plan saved before the translation, so they follow the app's language too.
+    mutating func adoptGeneratedTexts() {
+        if templateID == nil {
+            templateID = Self.legacyTexts.first { $0.value == (name, goal) }?.key
+        }
+        let cal = PlanActionsCalendar.cal
+        if raceDate == nil, let raceText, let end = cal.date(byAdding: .weekOfYear, value: totalWeeks, to: start),
+           raceText.hasPrefix("prova \(cal.component(.day, from: end)) ") { // pt-legacy
+            raceDate = end
+        }
+    }
+}
+
 enum PlanActionsCalendar {
-    static let cal: Calendar = {
-        var c = Calendar(identifier: .gregorian)
-        c.locale = Locale(identifier: "pt_BR"); c.firstWeekday = 2
-        return c
-    }()
+    static var cal: Calendar { RWFormat.calendar }
 
     static func date(_ y: Int, _ m: Int, _ d: Int) -> Date {
         cal.date(from: DateComponents(year: y, month: m, day: d))!
     }
     static func weekStart(of d: Date) -> Date { cal.dateInterval(of: .weekOfYear, for: d)!.start }
-    /// Position of a Calendar weekday in a Monday-first week (0...6).
-    static func position(ofWeekday w: Int) -> Int { (w + 5) % 7 }
+    /// Position of a Calendar weekday in the region's week (0...6).
+    static func position(ofWeekday w: Int) -> Int { RWFormat.position(ofWeekday: w) }
 
-    static let weekdayShort = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"]
-    static let weekdayLong = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"]
-    static let monthShort = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
-
-    static func short(_ d: Date) -> String { weekdayShort[cal.component(.weekday, from: d) - 1] }
-    static func long(_ d: Date) -> String { weekdayLong[cal.component(.weekday, from: d) - 1] }
-    static func month(_ d: Date) -> String { monthShort[cal.component(.month, from: d) - 1] }
-
-    static let fullFormatter: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "pt_BR")
-        f.dateFormat = "EEEE, d 'de' MMMM"; return f
-    }()
+    static func short(_ d: Date) -> String { RWFormat.weekdayShort(cal.component(.weekday, from: d)) }
+    static func long(_ d: Date) -> String { RWFormat.weekdayLong(cal.component(.weekday, from: d)) }
 }
 
 enum PlanActionsMock {
@@ -104,12 +128,12 @@ enum PlanActionsMock {
     static let today = d(31)
 
     static let plan = PlanActionsPlan(
-        name: "2000 m — melhorar o tempo",
-        goal: "2000 m — melhorar o tempo",
-        start: d(12), totalWeeks: 8, raceText: "prova 21 dez", daysPerWeek: 3,
+        name: "2000 m — improve your time",
+        goal: "2000 m — improve your time",
+        start: d(12), totalWeeks: 8, raceText: "race Dec 21", daysPerWeek: 3,
         weekdays: [3, 5, 7],
         phases: [.base, .base, .build, .recovery, .build, .peak, .peak, .taper],
-        reference: PlanReferencePace(pace: "2:04,0 /500 m", detail: "2000 m em 8:16,0 · 12 out"))
+        reference: PlanReferencePace(pace: "2:04.0 /500 m", detail: "2000 m in 8:16.0 · Oct 12"))
 
     static var sessions: [PlanActionsSession] {
         [

@@ -121,7 +121,7 @@ final class PlanStore {
                 })
             }
         let adherence = ended.isEmpty ? 0 : Double(counted.count) / Double(ended.count)
-        closedPlans.insert(ClosedPlansPlan(name: plan.name, start: plan.start, end: today,
+        closedPlans.insert(ClosedPlansPlan(name: plan.displayName, start: plan.start, end: today,
                                            adherence: adherence, reason: .closed, weeks: weeks), at: 0)
         self.plan = nil
         sessions = []

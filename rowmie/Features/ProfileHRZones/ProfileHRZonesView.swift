@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProfileHRZonesView: View {
     var state: ProfileHRZonesState = ProfileHRZonesMock.health
+    var weightUnit: AthleteWeightUnit = .kg
     var onOpenHealthSettings: () -> Void = {}
     var onSave: (ProfileHRZonesProfile) -> Void = { _ in }
 
@@ -11,9 +12,11 @@ struct ProfileHRZonesView: View {
     private let original: ProfileHRZonesProfile
 
     init(state: ProfileHRZonesState = ProfileHRZonesMock.health,
+         weightUnit: AthleteWeightUnit = .kg,
          onOpenHealthSettings: @escaping () -> Void = {},
          onSave: @escaping (ProfileHRZonesProfile) -> Void = { _ in }) {
         self.state = state
+        self.weightUnit = weightUnit
         self.onOpenHealthSettings = onOpenHealthSettings
         self.onSave = onSave
         guard case .ready(let h, let p) = state else { fatalError() }
@@ -34,16 +37,16 @@ struct ProfileHRZonesView: View {
             .padding(.bottom, RW.Space.s6)
         }
         .background(RW.Palette.bg)
-        .navigationTitle("Perfil e Zonas de FC")
+        .navigationTitle("Profile and HR Zones")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Salvar") { onSave(profile) }
+                Button("Save") { onSave(profile) }
                     .disabled(profile == original || profile.validationMessage != nil)
             }
         }
         .sheet(item: $editing) { field in
-            ProfileHRZonesEditSheet(field: field, profile: $profile, healthAvailable: healthStatus == .authorized)
+            ProfileHRZonesEditSheet(field: field, profile: $profile, weightUnit: weightUnit, healthAvailable: healthStatus == .authorized)
                 .presentationDetents([.medium])
         }
     }
@@ -52,11 +55,11 @@ struct ProfileHRZonesView: View {
 
     private var deniedBanner: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Label("Apple Health sem permissão", systemImage: "heart.slash")
+            Label("No Apple Health permission", systemImage: "heart.slash")
                 .font(.headline).foregroundStyle(RW.Palette.caution)
-            Text("Não conseguimos ler sua FC de repouso, FC máxima e peso. Informe os valores manualmente ou libere o acesso nos Ajustes.")
+            Text("We could not read your resting HR, max HR and weight. Enter the values manually or allow access in Settings.")
                 .font(.subheadline).foregroundStyle(RW.Palette.ink2)
-            Button("Abrir Ajustes do Health", action: onOpenHealthSettings)
+            Button("Open Health settings", action: onOpenHealthSettings)
                 .buttonStyle(.bordered).frame(minHeight: RW.Size.tap)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -68,18 +71,18 @@ struct ProfileHRZonesView: View {
 
     private var valuesSection: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
-            Text("Atleta").metricLabel().accessibilityAddTraits(.isHeader)
+            Text("Athlete").metricLabel().accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 row(.resting, value: profile.restingHR.map { "\($0) bpm" }, source: profile.restingSource)
                 Divider().overlay(RW.Palette.separator)
                 if profile.maxMode == .heartRate {
                     row(.max, value: profile.maxHR.map { "\($0) bpm" }, source: profile.maxSource)
                 } else {
-                    row(.age, value: profile.age.map { "\($0) anos" }, source: .manual,
-                        footnote: profile.effectiveMaxHR.map { "FC máxima estimada: \($0) bpm" })
+                    row(.age, value: profile.age.map { String(localized: "\($0) years") }, source: .manual,
+                        footnote: profile.effectiveMaxHR.map { String(localized: "Estimated max HR: \($0) bpm") })
                 }
                 Divider().overlay(RW.Palette.separator)
-                row(.weight, value: profile.weightKg.map { String(format: "%.1f kg", $0).replacingOccurrences(of: ".", with: ",") },
+                row(.weight, value: profile.weightKg.map(weightUnit.text(kg:)),
                     source: profile.weightSource)
             }
             .padding(.horizontal, RW.Space.s4)
@@ -105,7 +108,7 @@ struct ProfileHRZonesView: View {
                 if healthStatus == .loading {
                     ProgressView()
                 } else {
-                    Text(value ?? "Não informado")
+                    Text(value ?? String(localized: "Not entered"))
                         .font(.body.monospacedDigit())
                         .foregroundStyle(value == nil ? RW.Palette.ink3 : RW.Palette.ink)
                 }
@@ -119,8 +122,8 @@ struct ProfileHRZonesView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(field.title)
-        .accessibilityValue("\(value ?? "Não informado"), \(source.accessibilityText)")
-        .accessibilityHint("Toque para editar")
+        .accessibilityValue("\(value ?? String(localized: "Not entered")), \(source.accessibilityText)")
+        .accessibilityHint("Tap to edit")
     }
 
     @ViewBuilder private func sourceTag(_ source: ProfileHRZonesSource) -> some View {
@@ -134,10 +137,10 @@ struct ProfileHRZonesView: View {
 
     private var zonesSection: some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
-            Text("Zonas de FC").metricLabel().accessibilityAddTraits(.isHeader)
+            Text("Heart Rate Zones").metricLabel().accessibilityAddTraits(.isHeader)
             let zones = profile.zones
             if zones.isEmpty {
-                Text("As Zonas de FC aparecem aqui assim que a FC de repouso e a FC máxima estiverem válidas.")
+                Text("Your Heart Rate Zones show up here once resting HR and max HR are valid.")
                     .font(.subheadline).foregroundStyle(RW.Palette.ink2)
                     .frame(maxWidth: .infinity, alignment: .leading).rwCard()
             } else {
@@ -149,7 +152,7 @@ struct ProfileHRZonesView: View {
                 }
                 .padding(.horizontal, RW.Space.s4)
                 .background(RW.Palette.surface, in: .rect(cornerRadius: RW.Radius.md, style: .continuous))
-                Text("Calculadas pela reserva de FC (FC máxima − FC de repouso).")
+                Text("Calculated from the HR reserve (max HR − resting HR).")
                     .font(.footnote).foregroundStyle(RW.Palette.ink3)
             }
         }
@@ -167,8 +170,8 @@ struct ProfileHRZonesView: View {
         }
         .padding(.vertical, RW.Space.s3)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Zona \(z.n), \(z.label)")
-        .accessibilityValue("de \(z.low) a \(z.high) batimentos por minuto")
+        .accessibilityLabel("Zone \(z.n), \(z.label)")
+        .accessibilityValue("from \(z.low) to \(z.high) beats per minute")
     }
 }
 
@@ -179,36 +182,37 @@ enum ProfileHRZonesField: String, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .resting: "FC de repouso"
-        case .max: "FC máxima"
-        case .age: "Idade"
-        case .weight: "Peso"
+        case .resting: String(localized: "Resting HR")
+        case .max: String(localized: "Max HR")
+        case .age: String(localized: "Age")
+        case .weight: String(localized: "Weight")
         }
     }
-    var unit: String {
+    func unit(weight: AthleteWeightUnit) -> String {
         switch self {
         case .resting, .max: "bpm"
-        case .age: "anos"
-        case .weight: "kg"
+        case .age: String(localized: "years")
+        case .weight: weight.symbol
         }
     }
 }
 
 extension ProfileHRZonesSource {
     var title: String {
-        switch self { case .health: "Apple Health"; case .manual: "Manual"; case .missing: "" }
+        switch self { case .health: String(localized: "Apple Health"); case .manual: String(localized: "Manual"); case .missing: "" }
     }
     var icon: String {
         switch self { case .health: "heart.fill"; case .manual: "pencil"; case .missing: "questionmark" }
     }
     var accessibilityText: String {
-        switch self { case .health: "do Apple Health"; case .manual: "informado manualmente"; case .missing: "sem origem" }
+        switch self { case .health: String(localized: "from Apple Health"); case .manual: String(localized: "entered manually"); case .missing: String(localized: "no source") }
     }
 }
 
 struct ProfileHRZonesEditSheet: View {
     let field: ProfileHRZonesField
     @Binding var profile: ProfileHRZonesProfile
+    let weightUnit: AthleteWeightUnit
     let healthAvailable: Bool
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
@@ -218,7 +222,7 @@ struct ProfileHRZonesEditSheet: View {
         NavigationStack {
             Form {
                 if field == .max || field == .age {
-                    Picker("Calcular a partir de", selection: $profile.maxMode) {
+                    Picker("Calculate from", selection: $profile.maxMode) {
                         ForEach(ProfileHRZonesMaxMode.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
@@ -235,7 +239,7 @@ struct ProfileHRZonesEditSheet: View {
                     .frame(minHeight: RW.Size.tap)
                 } footer: {
                     if healthAvailable {
-                        Button("Usar valor do Apple Health", action: restoreHealth)
+                        Button("Use the Apple Health value", action: restoreHealth)
                             .font(.footnote)
                     }
                 }
@@ -243,7 +247,7 @@ struct ProfileHRZonesEditSheet: View {
             .navigationTitle(field.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("OK", action: commit).disabled(parsed == nil) }
             }
             .onAppear { text = initialText; focused = true }
@@ -256,15 +260,15 @@ struct ProfileHRZonesEditSheet: View {
         default: field
         }
     }
-    private var currentUnit: String { effectiveField.unit }
-    private var parsed: Double? { Double(text.replacingOccurrences(of: ",", with: ".")) }
+    private var currentUnit: String { effectiveField.unit(weight: weightUnit) }
+    private var parsed: Double? { RWFormat.parseDecimal(text) }
 
     private var initialText: String {
         switch effectiveField {
         case .resting: profile.restingHR.map(String.init) ?? ""
         case .max: profile.maxHR.map(String.init) ?? ""
         case .age: profile.age.map(String.init) ?? ""
-        case .weight: profile.weightKg.map { String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",") } ?? ""
+        case .weight: profile.weightKg.map(weightUnit.value(kg:)) ?? ""
         }
     }
 
@@ -274,7 +278,7 @@ struct ProfileHRZonesEditSheet: View {
         case .resting: profile.restingHR = Int(v); profile.restingSource = .manual
         case .max: profile.maxHR = Int(v); profile.maxSource = .manual
         case .age: profile.age = Int(v)
-        case .weight: profile.weightKg = v; profile.weightSource = .manual
+        case .weight: profile.weightKg = weightUnit.kg(typed: text); profile.weightSource = .manual
         }
         dismiss()
     }

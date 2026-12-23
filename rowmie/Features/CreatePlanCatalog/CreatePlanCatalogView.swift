@@ -22,7 +22,7 @@ struct CreatePlanCatalogView: View {
         NavigationStack(path: $vm.path) {
             CreatePlanCatalogTemplateStep(vm: vm)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Fechar", action: onClose) }
+                    ToolbarItem(placement: .cancellationAction) { Button("Close", action: onClose) }
                 }
                 .navigationDestination(for: CreatePlanCatalogStep.self) { step in
                     switch step {

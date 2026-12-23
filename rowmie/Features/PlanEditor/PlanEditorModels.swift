@@ -4,7 +4,7 @@ import Foundation
 struct PlanEditorSession: Identifiable, Hashable {
     let id: UUID
     var name: String
-    var day: Int // 0 = Monday ... 6 = Sunday
+    var day: Int // position in the region's week (0...6)
     var done: Bool
 
     init(id: UUID = UUID(), name: String, day: Int, done: Bool = false) {
@@ -24,5 +24,5 @@ struct PlanEditorWeek: Identifiable, Hashable {
 enum PlanEditorSaveState: Equatable { case idle, saving, error }
 
 enum PlanEditorDay {
-    static let names = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
+    static var names: [String] { RWFormat.weekdays.map { RWFormat.capitalizedFirst(RWFormat.weekdayLong($0)) } }
 }

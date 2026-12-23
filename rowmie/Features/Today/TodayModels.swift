@@ -100,9 +100,9 @@ struct TodayContent {
 
 enum TodayMock {
     static let intervals = TodaySession(
-        title: "Intervalos 4 × 1000 m",
-        eyebrow: "Semana 3 de 8 · Construção",
-        duration: "≈ 44 min", distance: "7.600 m",
+        title: "Intervals 4 × 1000 m",
+        eyebrow: "Week 3 of 8 · Build",
+        duration: "≈ 44 min", distance: "7,600 m",
         blocks: [
             TodayBlock(kind: .warmup, weight: 10),
             TodayBlock(kind: .work, weight: 4.2), TodayBlock(kind: .rest, weight: 3),
@@ -116,12 +116,12 @@ enum TodayMock {
         isTest: false)
 
     static let test2000 = TodaySession(
-        title: "Teste de 2000 m",
-        eyebrow: "Semana 1 de 8 · Base",
-        duration: "≈ 25 min", distance: "4.000 m",
+        title: "2000 m test",
+        eyebrow: "Week 1 of 8 · Base",
+        duration: "≈ 25 min", distance: "4,000 m",
         blocks: [TodayBlock(kind: .warmup, weight: 8), TodayBlock(kind: .work, weight: 9),
                  TodayBlock(kind: .cooldown, weight: 5)],
-        targets: [TodayTarget(name: "Esforço", value: "máximo")],
+        targets: [TodayTarget(name: "Effort", value: "maximum")],
         isTest: true)
 
     static let week: [TodayWeekDay] = [
@@ -136,46 +136,46 @@ enum TodayMock {
 
     static let missed = TodaySuggestion(
         tone: .caution, icon: "calendar.badge.exclamationmark",
-        title: "Você perdeu a Rodagem de quinta",
-        body: "Domingo está livre nesta semana.",
-        primary: "Mover para domingo", secondary: "Pular")
+        title: "You missed Thursday’s Steady Row",
+        body: "Sunday is free this week.",
+        primary: "Move to Sunday", secondary: "Skip")
 
     static let missedTest = TodaySuggestion(
         tone: .caution, icon: "calendar.badge.exclamationmark",
-        title: "Você perdeu a Sessão de teste",
-        body: "Remarque para um dia livre desta semana.",
-        primary: "Remarcar", secondary: "Pular")
+        title: "You missed the Test Session",
+        body: "Move it to a free day this week.",
+        primary: "Reschedule", secondary: "Skip")
 
     static let interrupted = TodaySuggestion(
         tone: .caution, icon: "pause.circle",
-        title: "Seu último Treino foi interrompido",
-        body: "Faltam 2 Blocos de trabalho para concluir a Sessão.",
-        primary: "Retomar", secondary: "Encerrar")
+        title: "Your last Workout was interrupted",
+        body: "2 work Blocks left to complete the Session.",
+        primary: "Resume", secondary: "End")
 
     static let paceUpdate = TodaySuggestion(
         tone: .lake, icon: "stopwatch",
-        title: "Novo Pace de referência: 2:04",
-        body: "Seu teste de 2000 m foi mais rápido que o anterior (2:08).",
-        primary: "Atualizar Plano", secondary: "Manter")
+        title: "New Reference Pace: 2:04",
+        body: "Your 2000 m test was faster than the last one (2:08).",
+        primary: "Update Plan", secondary: "Keep")
 
     static let pending = TodayContent(
-        dateText: "sábado, 31 de outubro", state: .pending(intervals),
-        suggestion: missed, interrupted: .mock, week: week, adherence: "1 de 3 realizadas", showsWeek: true)
+        dateText: "Saturday, October 31", state: .pending(intervals),
+        suggestion: missed, interrupted: .mock, week: week, adherence: "1 of 3 completed", showsWeek: true)
     static let test = TodayContent(
-        dateText: "sábado, 31 de outubro", state: .test(test2000),
-        suggestion: nil, interrupted: nil, week: week, adherence: "0 de 1 realizadas", showsWeek: true)
+        dateText: "Saturday, October 31", state: .test(test2000),
+        suggestion: nil, interrupted: nil, week: week, adherence: "0 of 1 completed", showsWeek: true)
     static let rest = TodayContent(
-        dateText: "domingo, 1 de novembro",
-        state: .rest(TodayNextSession(title: "Rodagem 30 min", when: "terça, 3 de novembro")),
-        suggestion: nil, interrupted: nil, week: week, adherence: "2 de 3 realizadas", showsWeek: true)
+        dateText: "Sunday, November 1",
+        state: .rest(TodayNextSession(title: "Steady Row 30 min", when: "Tuesday, November 3")),
+        suggestion: nil, interrupted: nil, week: week, adherence: "2 of 3 completed", showsWeek: true)
     static let done = TodayContent(
-        dateText: "sábado, 31 de outubro", state: .done(intervals),
-        suggestion: nil, interrupted: nil, week: week, adherence: "2 de 3 realizadas", showsWeek: true)
+        dateText: "Saturday, October 31", state: .done(intervals),
+        suggestion: nil, interrupted: nil, week: week, adherence: "2 of 3 completed", showsWeek: true)
     static let noPlan = TodayContent(
-        dateText: "sábado, 31 de outubro", state: .noPlan,
+        dateText: "Saturday, October 31", state: .noPlan,
         suggestion: nil, interrupted: nil, week: [], adherence: "", showsWeek: false)
     static let completed = TodayContent(
-        dateText: "sábado, 31 de outubro",
-        state: .planCompleted(TodayPlanSummary(name: "Primeiros 2000 m", weeks: 8, adherence: "21 de 24 realizadas")),
+        dateText: "Saturday, October 31",
+        state: .planCompleted(TodayPlanSummary(name: "First 2000 m", weeks: 8, adherence: "21 of 24 completed")),
         suggestion: nil, interrupted: nil, week: [], adherence: "", showsWeek: false)
 }

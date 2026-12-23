@@ -25,8 +25,8 @@ struct PlanFactoryTests {
         #expect(r.plan.start == day(2026, 10, 12))
         #expect(r.plan.totalWeeks == 6)
         #expect(r.plan.daysPerWeek == 3)
-        #expect(r.plan.raceText == nil)
-        #expect(r.plan.name == "Iniciante — primeiros 5000 m")
+        #expect(r.plan.displayRace == nil)
+        #expect(r.plan.name == "Beginner — first 5000 m")
     }
 
     @Test("Starting midweek does not shorten the Plan")
@@ -69,7 +69,7 @@ struct PlanFactoryTests {
     func raceDates() throws {
         let r = try catalog("2000", weekdays: [3, 5, 7], date: day(2026, 12, 19))
         #expect(r.plan.start == day(2026, 10, 24))
-        #expect(r.plan.raceText == "prova 19 dez")
+        #expect(r.plan.displayRace == "race Dec 19")
         #expect(r.sessions.first?.date == day(2026, 10, 24))
         #expect(r.sessions.last?.date == day(2026, 12, 19))
         #expect(r.sessions.last?.isTest == true)
@@ -103,14 +103,14 @@ struct PlanFactoryTests {
         #expect(r.sessions.filter(\.isTest).count == 1)
         #expect(r.plan.referenceSeconds == nil)
         #expect(r.plan.reference.pace == "—")
-        #expect(r.plan.reference.detail == "Definido na Sessão de teste")
+        #expect(r.plan.reference.detail == "Set by the Test Session")
     }
 
     @Test("The given Reference Pace goes into the Plan")
     func keepsReference() throws {
         let r = try catalog("iniciante", weekdays: [2], date: day(2026, 10, 12), reference: 127)
         #expect(r.plan.referenceSeconds == 127)
-        #expect(r.plan.reference.pace == "2:07,0 /500 m")
+        #expect(r.plan.reference.pace == "2:07.0 /500 m")
     }
 
     // MARK: Custom
@@ -123,26 +123,26 @@ struct PlanFactoryTests {
 
     @Test("Sessions land on the chosen weekday, in order")
     func customDates() {
-        let r = custom([.init(sessions: [.init(name: "B", day: 6), .init(name: "A", day: 0)]),
-                        .init(sessions: [.init(name: "C", day: 2)])])
+        let r = custom([.init(sessions: [.init(name: "B", day: 6), .init(name: "A", day: 1)]),
+                        .init(sessions: [.init(name: "C", day: 3)])])
         #expect(r.sessions.map(\.title) == ["A", "B", "C"])
-        #expect(r.sessions.map(\.date) == [day(2026, 10, 12), day(2026, 10, 18), day(2026, 10, 21)])
+        #expect(r.sessions.map(\.date) == [day(2026, 10, 12), day(2026, 10, 17), day(2026, 10, 21)])
         #expect(r.plan.name == "Meu plano")
         #expect(r.plan.goal == "Remar mais")
         #expect(r.plan.totalWeeks == 2)
         #expect(r.plan.daysPerWeek == 2)
-        #expect(r.plan.weekdays == [1, 2, 4])
+        #expect(r.plan.weekdays == [2, 4, 7])
     }
 
     @Test("Days before the start are dropped")
     func customSkipsPast() {
-        let r = custom([.init(sessions: [.init(name: "Segunda", day: 0), .init(name: "Quinta", day: 3)])], start: day(2026, 10, 14))
+        let r = custom([.init(sessions: [.init(name: "Segunda", day: 1), .init(name: "Quinta", day: 4)])], start: day(2026, 10, 14))
         #expect(r.sessions.map(\.title) == ["Quinta"])
     }
 
     @Test("Without a Reference Pace, the test takes the first free day even if not requested")
     func customForcesTest() {
-        let r = custom([.init(sessions: [.init(name: "A", day: 0)])], reference: nil)
+        let r = custom([.init(sessions: [.init(name: "A", day: 1)])], reference: nil)
         #expect(r.sessions.map(\.isTest) == [false, true])
         #expect(r.sessions.last?.date == day(2026, 10, 13))
         #expect(r.sessions.first?.draft?.paceReference == 130)
@@ -150,7 +150,7 @@ struct PlanFactoryTests {
 
     @Test("The Blocks built by the athlete become the Session's Blocks")
     func customBlocks() throws {
-        let r = custom([.init(sessions: [.init(name: "Tiros", day: 0, blocks: [
+        let r = custom([.init(sessions: [.init(name: "Tiros", day: 1, blocks: [
             .init(kind: .warmup, minutes: 10), .init(kind: .work, minutes: 4.5), .init(kind: .rest, minutes: 2), .init(kind: .cooldown, minutes: 5),
         ])])])
         let session = try #require(r.sessions.first)
@@ -162,7 +162,7 @@ struct PlanFactoryTests {
 
     @Test("A Session without Blocks gets the default 30 min in zone 2")
     func customDefaultBlocks() throws {
-        let r = custom([.init(sessions: [.init(name: "Leve", day: 0)])])
+        let r = custom([.init(sessions: [.init(name: "Leve", day: 1)])])
         let blocks = try #require(r.sessions.first?.draft).items.flatMap(\.expanded)
         #expect(blocks.map(\.duration) == [.time(seconds: 300), .time(seconds: 1200), .time(seconds: 300)])
         #expect(blocks[1].target == .heartRateZone(2))

@@ -64,6 +64,8 @@ jobs:
             -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
             -derivedDataPath .build/derived -clonedSourcePackagesDirPath "$PACKAGES" \
             -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO
+      - name: Translations
+        run: scripts/check_translations.py --build .build/derived
       - name: Test
         timeout-minutes: 25
         run: |

@@ -37,19 +37,19 @@ struct WatchPairingView: View {
                 Spacer(minLength: 0)
             }
             VStack(spacing: 0) {
-                WatchPairingStatusRow(title: "Pareado com o iPhone", ok: viewModel.status.isPaired)
+                WatchPairingStatusRow(title: String(localized: "Paired with iPhone"), ok: viewModel.status.isPaired)
                 Divider().overlay(RW.Palette.separator)
-                WatchPairingStatusRow(title: "App Rowmie instalado", ok: viewModel.status.isAppInstalled)
+                WatchPairingStatusRow(title: String(localized: "Rowmie app installed"), ok: viewModel.status.isAppInstalled)
                 Divider().overlay(RW.Palette.separator)
-                WatchPairingStatusRow(title: "Watch ao alcance", ok: viewModel.status.isReachable)
+                WatchPairingStatusRow(title: String(localized: "Watch in range"), ok: viewModel.status.isReachable)
             }
             if !viewModel.status.isPaired {
-                WatchPairingNotice(icon: "exclamationmark.triangle.fill", title: "Nenhum Apple Watch pareado",
-                                   text: "Pareie o relógio ao iPhone no app Watch do sistema e volte aqui.",
+                WatchPairingNotice(icon: "exclamationmark.triangle.fill", title: String(localized: "No Apple Watch paired"),
+                                   text: String(localized: "Pair the watch with the iPhone in the system Watch app and come back here."),
                                    tint: RW.Palette.caution, background: RW.Palette.cautionSoft)
             } else if !viewModel.status.isAppInstalled {
-                WatchPairingNotice(icon: "arrow.down.app.fill", title: "Instale o app no Watch",
-                                   text: "No app Watch do iPhone, procure o Rowmie e toque em Instalar.",
+                WatchPairingNotice(icon: "arrow.down.app.fill", title: String(localized: "Install the app on the Watch"),
+                                   text: String(localized: "In the Watch app on the iPhone, find Rowmie and tap Install."),
                                    tint: RW.Palette.info, background: RW.Palette.infoSoft)
             }
         }
@@ -58,11 +58,11 @@ struct WatchPairingView: View {
 
     private var instructions: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Como abrir o app no Watch").metricLabel().accessibilityAddTraits(.isHeader)
+            Text("How to open the app on the Watch").metricLabel().accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: RW.Space.s3) {
-                WatchPairingStep(number: 1, text: "Pressione a Digital Crown e abra o app Rowmie.")
-                WatchPairingStep(number: 2, text: "Deixe o app aberto: ele mostra “Aguardando o iPhone”.")
-                WatchPairingStep(number: 3, text: "Inicie o Treino no iPhone. O Watch envia a FC sozinho.")
+                WatchPairingStep(number: 1, text: String(localized: "Press the Digital Crown and open the Rowmie app."))
+                WatchPairingStep(number: 2, text: String(localized: "Keep the app open: it shows “Waiting for iPhone”."))
+                WatchPairingStep(number: 3, text: String(localized: "Start the Workout on the iPhone. The Watch sends HR on its own."))
             }
             .rwCard()
         }
@@ -72,19 +72,19 @@ struct WatchPairingView: View {
 
     private var permissionCard: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Frequência cardíaca").metricLabel().accessibilityAddTraits(.isHeader)
+            Text("Heart rate").metricLabel().accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: RW.Space.s3) {
                 HStack {
-                    Text("Permissão de FC").font(.body)
+                    Text("HR permission").font(.body)
                     Spacer(minLength: 0)
                     Text(permissionText).font(.subheadline.weight(.semibold)).foregroundStyle(permissionTint)
                 }
                 .frame(minHeight: RW.Size.tap)
                 .accessibilityElement(children: .combine)
                 if viewModel.status.heartRatePermission == .denied {
-                    Text("Sem essa permissão o Watch não consegue enviar a FC durante o Treino.")
+                    Text("Without this permission the Watch cannot send HR during the Workout.")
                         .font(.footnote).foregroundStyle(RW.Palette.ink2)
-                    Button("Abrir Ajustes") {
+                    Button("Open Settings") {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     }
                     .buttonStyle(.bordered).tint(RW.Palette.accent)
@@ -97,9 +97,9 @@ struct WatchPairingView: View {
 
     private var permissionText: String {
         switch viewModel.status.heartRatePermission {
-        case .granted: "Permitida"
-        case .denied: "Negada"
-        case .unknown: "Não solicitada"
+        case .granted: String(localized: "Granted")
+        case .denied: String(localized: "Not granted")
+        case .unknown: String(localized: "Not asked yet")
         }
     }
     private var permissionTint: Color {
@@ -119,7 +119,7 @@ struct WatchPairingView: View {
             } label: {
                 HStack(spacing: RW.Space.s2) {
                     if viewModel.isTesting { ProgressView() }
-                    Text(viewModel.isTesting ? "Testando…" : "Testar conexão").font(.headline)
+                    Text(viewModel.isTesting ? String(localized: "Testing…") : String(localized: "Test connection")).font(.headline)
                 }
                 .frame(maxWidth: .infinity, minHeight: RW.Size.control)
             }
@@ -129,8 +129,8 @@ struct WatchPairingView: View {
 
             switch viewModel.status.testResult {
             case .success(let bpm):
-                WatchPairingNotice(icon: "checkmark.circle.fill", title: "Conexão funcionando",
-                                   text: "FC recebida do Watch: \(bpm) bpm.",
+                WatchPairingNotice(icon: "checkmark.circle.fill", title: String(localized: "Connection working"),
+                                   text: String(localized: "HR received from the Watch: \(bpm) bpm."),
                                    tint: RW.Palette.positive, background: RW.Palette.positiveSoft)
             case .failure(let error):
                 WatchPairingNotice(icon: "xmark.octagon.fill", title: error.title, text: error.message,
@@ -155,7 +155,7 @@ private struct WatchPairingStatusRow: View {
         }
         .frame(minHeight: RW.Size.tap)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title): \(ok ? "sim" : "não")")
+        .accessibilityLabel("\(title): \(ok ? String(localized: "yes") : String(localized: "no"))")
     }
 }
 
@@ -172,7 +172,7 @@ private struct WatchPairingStep: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Passo \(number): \(text)")
+        .accessibilityLabel("Step \(number): \(text)")
     }
 }
 

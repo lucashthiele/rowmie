@@ -57,7 +57,7 @@ struct WorkoutRecordTests {
         #expect(r.status == .completed)
         #expect(r.sessionID == id)
         #expect(r.name == "Intervalos")
-        #expect(r.blocks.map(\.name) == ["Aquecimento", "Tiro 1", "Descanso", "Tiro 2", "Desaquecimento"])
+        #expect(r.blocks.map(\.name) == ["Warm-up", "Interval 1", "Rest", "Interval 2", "Cool-down"])
         #expect(r.blocks.map(\.result) == [nil, .onTarget, nil, .slow, nil])
         #expect(r.blocks[3].averagePace == 140)
         #expect(r.blocks[2].averagePace == nil)
@@ -73,7 +73,7 @@ struct WorkoutRecordTests {
         let r = WorkoutRecord.make(from: workout(index: 2, elapsed: 20, samples: [sample(10, pace: 110)]), sessionID: nil, sessionName: nil)
         #expect(r.status == .partial)
         #expect(r.name == "Tiros")
-        #expect(r.blocks.map(\.name) == ["Aquecimento", "Tiro 1"])
+        #expect(r.blocks.map(\.name) == ["Warm-up", "Interval 1"])
         #expect(r.blocks[1].result == .fast)
     }
 
@@ -155,17 +155,17 @@ struct WorkoutRecordTests {
             + [.init(name: "Descanso", kind: "rest", start: 120, end: 180, seconds: 60), .init(name: "Fim", kind: "cooldown", start: 180, end: 240, seconds: 60)]
 
         let s = r.summaryData()
-        #expect(s.statusLabel == "Parcial")
-        #expect(s.session == "Tiros · 18:05")
-        #expect(s.metrics.map(\.value) == ["44:12", "7.640", "2:53,6", "148", "24"])
+        #expect(s.statusLabel == "Partial")
+        #expect(s.session == "Tiros · 6:05\u{202F}PM")
+        #expect(s.metrics.map(\.value) == ["44:12", "7,640", "2:53.6", "148", "24"])
         #expect(s.blocks.map(\.result) == [.onTarget, .slow, .fast])
-        #expect(s.onTargetSummary == "1 de 3 tiros no alvo")
-        #expect(s.partialInfo == "4 de 4 Blocos de trabalho cumpridos")
-        #expect(s.personalBest == "Novo recorde: 2000 m")
+        #expect(s.onTargetSummary == "1 of 3 intervals on target")
+        #expect(s.partialInfo == "4 of 4 work Blocks completed")
+        #expect(s.personalBest == "New record: 2000 m")
         #expect(s.zones.map(\.fraction) == [0.25, 0.75, 0, 0, 0])
 
         let d = r.detailData()
-        #expect(d.date.hasPrefix("Sábado, 31"))
+        #expect(d.date.hasPrefix("Saturday, October 31"))
         #expect(d.blocks.map(\.target).first == "2:06–2:08")
         #expect(d.blocks.map(\.result) == [.onTarget, .slow, .fast, nil])
         #expect(d.bands.map(\.kind) == [.warmup, .work, .work, .work, .work, .rest, .cooldown])
@@ -176,13 +176,13 @@ struct WorkoutRecordTests {
     @Test("A Free Workout without heart rate shows dashes and hides Targets")
     func freeScreens() {
         let r = makeRecord(name: nil, status: .free)
-        #expect(r.summaryData().statusLabel == "Treino livre")
-        #expect(r.summaryData().metrics.map(\.value) == ["20:50", "5.000", "2:05,0", "—", "—"])
+        #expect(r.summaryData().statusLabel == "Free Workout")
+        #expect(r.summaryData().metrics.map(\.value) == ["20:50", "5,000", "2:05.0", "—", "—"])
         #expect(!r.summaryData().showsTargets)
         #expect(r.summaryData().zones.isEmpty)
-        #expect(r.detailData().session == "Treino livre")
+        #expect(r.detailData().session == "Free Workout")
         #expect(r.detailData().heartRate == nil)
-        #expect(makeRecord().summaryData().statusLabel == "Realizada")
+        #expect(makeRecord().summaryData().statusLabel == "Completed")
         #expect(WorkoutSummaryData.empty.metrics.isEmpty)
     }
 }
@@ -210,8 +210,8 @@ struct WorkoutStoreProjectionTests {
         #expect(slower.recordsBroken.isEmpty)
         #expect(faster.recordsBroken == ["500 m", "2000 m"])
         guard case .withHistory(let current, let previous) = store.personalBestState(for: .m2000) else { Issue.record("expected a history"); return }
-        #expect(current.value == "8:00,0")
-        #expect(previous.map(\.value) == ["8:20,0"])
+        #expect(current.value == "8:00.0")
+        #expect(previous.map(\.value) == ["8:20.0"])
         guard case .notRecorded = store.personalBestState(for: .min30) else { Issue.record("expected no mark"); return }
     }
 
@@ -219,8 +219,8 @@ struct WorkoutStoreProjectionTests {
     func thirtyMinutes() {
         let store = WorkoutStore(records: [makeRecord(date: day(2026, 10, 1), name: nil, meters: 7000, seconds: 1800)])
         guard case .noPrevious(let mark) = store.personalBestState(for: .min30) else { Issue.record("expected one mark"); return }
-        #expect(mark.value == "7.000 m")
-        #expect(mark.sourceWorkout == "Treino livre")
+        #expect(mark.value == "7,000 m")
+        #expect(mark.sourceWorkout == "Free Workout")
         #expect(store.add(makeRecord(date: day(2026, 10, 2), meters: 7100, seconds: 1800)).recordsBroken.contains("30 min"))
         #expect(!store.add(makeRecord(date: day(2026, 10, 3), meters: 7050, seconds: 1800)).recordsBroken.contains("30 min"))
     }
@@ -242,13 +242,13 @@ struct WorkoutStoreProjectionTests {
         #expect(d.pace.map(\.weeksAgo) == [1, 0])
         #expect(d.paceChange == -5)
         #expect(d.volume.map(\.km) == [0, 0, 0, 0, 0, 0, 5, 4])
-        #expect(d.volume.last?.label == "26/10")
+        #expect(d.volume.last?.label == "10/25")
         #expect(d.volume.last?.isInProgress == true)
         #expect(d.lastWeekTotalKm == 5)
         #expect(d.adherence.map(\.completed) == [1])
         #expect(d.adherence.map(\.fraction) == [0.5])
         #expect(d.personalBests.first { $0.kind == .m500 }?.isNew == true)
-        #expect(d.personalBests.first { $0.kind == .m500 }?.date == "27 out")
+        #expect(d.personalBests.first { $0.kind == .m500 }?.date == "Oct 27")
         #expect(d.personalBests.first { $0.kind == .min30 }?.isNew == false)
         guard case .empty = WorkoutStore().progressState(plan: []) else { Issue.record("expected empty"); return }
     }
@@ -264,10 +264,10 @@ struct WorkoutStoreProjectionTests {
         #expect(months.map(\.id) == ["2026-10", "2026-9"])
         #expect(months.map(\.items.count) == [2, 1])
         #expect(months[1].items[0].isFree)
-        #expect(WorkoutHistoryFormat.distance(7240) == "7,2 km")
+        #expect(WorkoutHistoryFormat.distance(7240) == "7.2 km")
         #expect(WorkoutHistoryFormat.distance(800) == "800 m")
         #expect(WorkoutHistoryFormat.duration(3725) == "1:02:05")
         #expect(WorkoutHistoryFormat.duration(65) == "1:05")
-        #expect(ProgressTabViewModel.formatKm(31) == "31,0")
+        #expect(ProgressTabViewModel.formatKm(31) == "31.0")
     }
 }

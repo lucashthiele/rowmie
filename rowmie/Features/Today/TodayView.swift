@@ -65,7 +65,7 @@ struct TodayView: View {
         vm.onResume = { hideInterrupted(); onResumeInterrupted(info) }
         vm.onEnded = {
             Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(1200))  // let "Treino encerrado" show
+                try? await Task.sleep(for: .milliseconds(1200))  // let "Workout ended" show
                 hideInterrupted()
                 onEndInterrupted()
             }
@@ -86,7 +86,7 @@ struct TodayView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(content.dateText).font(.subheadline).foregroundStyle(RW.Palette.ink2)
-            Text("Hoje").font(.largeTitle.bold()).foregroundStyle(RW.Palette.ink)
+            Text("Today").font(.largeTitle.bold()).foregroundStyle(RW.Palette.ink)
                 .accessibilityAddTraits(.isHeader)
         }
     }
@@ -131,11 +131,11 @@ struct TodayView: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Abre o detalhe da Sessão")
+            .accessibilityHint("Opens the Session details")
 
             if done {
                 Button(action: onOpenWorkout) {
-                    Label("Ver Treino", systemImage: "chevron.right")
+                    Label("View Workout", systemImage: "chevron.right")
                         .labelStyle(TrailingIconLabelStyle())
                         .font(.body.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: RW.Size.tap, alignment: .leading)
@@ -143,7 +143,7 @@ struct TodayView: View {
                 .tint(RW.Palette.accent)
             } else {
                 Button(action: onStartWorkout) {
-                    Label("Começar treino", systemImage: "play.fill")
+                    Label("Start workout", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).controlSize(.extraLarge)
@@ -155,11 +155,11 @@ struct TodayView: View {
 
     private func restCard(_ next: TodayNextSession) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s2) {
-            Label("Dia de descanso", systemImage: "moon.zzz")
+            Label("Rest day", systemImage: "moon.zzz")
                 .font(.footnote.weight(.semibold)).textCase(.uppercase)
                 .foregroundStyle(RW.Palette.ink3)
-            Text("Hoje não há Sessão").font(.title2.bold()).foregroundStyle(RW.Palette.ink2)
-            Text("Próxima Sessão: \(next.title), \(next.when).")
+            Text("No Session today").font(.title2.bold()).foregroundStyle(RW.Palette.ink2)
+            Text("Next Session: \(next.title), \(next.when).")
                 .font(.subheadline).foregroundStyle(RW.Palette.ink3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -172,12 +172,12 @@ struct TodayView: View {
             Image(systemName: "calendar.badge.plus").font(.largeTitle)
                 .foregroundStyle(RW.Palette.ink3).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: RW.Space.s1) {
-                Text("Sem Plano ativo").font(.title2.bold()).foregroundStyle(RW.Palette.ink)
-                Text("Crie um Plano para ver a Sessão de hoje, ou faça um Treino livre.")
+                Text("You have no active Plan").font(.title2.bold()).foregroundStyle(RW.Palette.ink)
+                Text("Create a Plan to see today’s Session, or do a Free Workout.")
                     .font(.subheadline).foregroundStyle(RW.Palette.ink2)
             }
             Button(action: onCreatePlan) {
-                Text("Criar Plano").frame(maxWidth: .infinity)
+                Text("Create Plan").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).controlSize(.extraLarge)
             .buttonBorderShape(.capsule).tint(RW.Palette.accent)
@@ -188,16 +188,16 @@ struct TodayView: View {
 
     private func completedCard(_ p: TodayPlanSummary) -> some View {
         VStack(alignment: .leading, spacing: RW.Space.s4) {
-            Label("Plano concluído", systemImage: "flag.checkered")
+            Label("Plan completed", systemImage: "flag.checkered")
                 .font(.footnote.weight(.semibold)).textCase(.uppercase)
                 .foregroundStyle(RW.Palette.positive)
             VStack(alignment: .leading, spacing: RW.Space.s1) {
                 Text(p.name).font(.title2.bold()).foregroundStyle(RW.Palette.ink)
-                Text("\(p.weeks) semanas · Aderência: \(p.adherence)")
+                Text("\(p.weeks) weeks · Adherence: \(p.adherence)")
                     .font(.subheadline).foregroundStyle(RW.Palette.ink2)
             }
             Button(action: onCreatePlan) {
-                Text("Criar novo Plano").frame(maxWidth: .infinity)
+                Text("Create new Plan").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).controlSize(.extraLarge)
             .buttonBorderShape(.capsule).tint(RW.Palette.accent)
@@ -220,7 +220,7 @@ struct TodayView: View {
     }
 
     private var weekTitle: some View {
-        Text("Esta semana").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
+        Text("This week").font(.title3.weight(.semibold)).foregroundStyle(RW.Palette.ink)
             .accessibilityAddTraits(.isHeader)
     }
     private var adherenceText: some View {
@@ -229,7 +229,7 @@ struct TodayView: View {
 
     private var freeWorkoutButton: some View {
         Button(action: onFreeWorkout) {
-            Label("Treino livre", systemImage: "infinity").frame(maxWidth: .infinity)
+            Label("Free Workout", systemImage: "infinity").frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered).controlSize(.extraLarge)
         .buttonBorderShape(.capsule).tint(RW.Palette.ink)

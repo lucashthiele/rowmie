@@ -60,7 +60,7 @@ scripts/check_coverage.py .build/tests.xcresult
 
 A cobertura da lógica precisa ficar acima de 90%. Views, tokens de design, adaptadores do Firebase, cores, ícones e dados de exemplo ficam fora da conta; as regras estão em `scripts/check_coverage.py`. Durante os testes o app não inicia o Firebase nem a interface (`AppLaunchMode`).
 
-A [CI](.github/workflows/ci.yml) roda a cada PR e a cada push na `main`: compila e testa o app iOS, verifica a cobertura e compila o app do Watch.
+A [CI](.github/workflows/ci.yml) roda a cada PR e a cada push na `main`: compila e testa o app iOS, verifica a cobertura e as traduções, e compila o app do Watch.
 
 ## Firebase
 
@@ -73,8 +73,15 @@ Sem o plist, o app roda em modo local (arquivos JSON no aparelho). Os dados fica
 
 ## Código e idioma
 
-Interface e avisos de voz em inglês (principal) e pt-BR (secundário); hoje só pt-BR está implementado. Código em inglês.
+Interface e avisos de voz em inglês (principal) e pt-BR (secundário). O app segue o idioma do iPhone; nos demais idiomas, usa inglês. Código em inglês.
+
+- **Textos:** escreva em inglês no código (`Text("Save")` ou `String(localized: "Save")`) e traduza em `rowmie/Localizable.xcstrings`, que também atende o Watch. Os termos dos dois idiomas estão no [glossário](docs/GLOSSARY.md).
+- **Datas, números e semana:** use `RWFormat` (`rowmie/Shared/RWFormat.swift`), que segue a região do iPhone, inclusive o primeiro dia da semana.
+- **Dados gravados:** compare tipos, nunca textos exibidos. O que o app gera é traduzido ao mostrar; o que o atleta digitou fica como está.
+- **Testes:** rodam em inglês e na região EUA; `withRegion` testa outras regiões.
+
+`scripts/check_translations.py` acusa texto sem tradução e português no código. Depois de compilar o app iOS com `-derivedDataPath .build/derived`, acrescente `--build .build/derived` para achar também textos fora do catálogo.
 
 ## Apple Watch (target watchOS)
 
-O projeto tem um segundo target/scheme, `rowmie Watch` (bundle id `com.lucashthiele.rowna.watchkitapp`, watchOS 27.2, app standalone), cujo ponto de entrada é `rowmie Watch/RowmieWatchApp.swift` exibindo `AppleWatchView`. Ele compila apenas `rowmie Watch/` e `AppleWatchView.swift`/`AppleWatchModels.swift` de `rowmie/Features/AppleWatch` (membership por arquivo em `rowmie.xcodeproj/project.xcproj`); o target iOS `rowmie` continua compilando a pasta inteira, sem alterações. Para compilar: `xcodebuild -scheme "rowmie Watch" -destination 'generic/platform=watchOS Simulator' build`; para rodar, escolha o scheme `rowmie Watch` no Xcode com um simulador de Apple Watch.
+O projeto tem um segundo target/scheme, `rowmie Watch` (bundle id `com.lucashthiele.rowna.watchkitapp`, watchOS 27.2, app standalone), cujo ponto de entrada é `rowmie Watch/RowmieWatchApp.swift` exibindo `AppleWatchView`. Ele compila apenas `rowmie Watch/`, `AppleWatchView.swift`/`AppleWatchModels.swift` de `rowmie/Features/AppleWatch` e o catálogo de textos `rowmie/Localizable.xcstrings` (membership por arquivo em `rowmie.xcodeproj/project.xcproj`); o target iOS `rowmie` continua compilando a pasta inteira, sem alterações. Para compilar: `xcodebuild -scheme "rowmie Watch" -destination 'generic/platform=watchOS Simulator' build`; para rodar, escolha o scheme `rowmie Watch` no Xcode com um simulador de Apple Watch.

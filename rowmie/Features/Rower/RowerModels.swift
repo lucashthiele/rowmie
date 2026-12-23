@@ -48,11 +48,11 @@ final class RowerViewModel {
     func forget() { phase = .unpaired }
 
     nonisolated static let sampleFields: [RowerField] = [
-        .init(id: "dist", name: "Distância", status: .sent("1 240 m"), computedByApp: false),
-        .init(id: "spm", name: "Golpes por minuto", status: .sent("22"), computedByApp: false),
-        .init(id: "pace", name: "Pace", status: .missing, computedByApp: true),
-        .init(id: "pot", name: "Potência", status: .missing, computedByApp: true),
-        .init(id: "tempo", name: "Tempo decorrido", status: .sent("5:42"), computedByApp: false),
-        .init(id: "fc", name: "Frequência cardíaca", status: .missing, computedByApp: false),
+        .init(id: "dist", name: String(localized: "Distance"), status: .sent("1240 m"), computedByApp: false),
+        .init(id: "spm", name: String(localized: "Strokes per minute"), status: .sent("22"), computedByApp: false),
+        .init(id: "pace", name: String(localized: "Pace"), status: .missing, computedByApp: true),
+        .init(id: "pot", name: String(localized: "Power"), status: .missing, computedByApp: true),
+        .init(id: "tempo", name: String(localized: "Elapsed time"), status: .sent("5:42"), computedByApp: false),
+        .init(id: "fc", name: String(localized: "Heart rate"), status: .missing, computedByApp: false),
     ]
 }

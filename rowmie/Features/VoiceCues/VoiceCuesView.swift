@@ -26,7 +26,7 @@ struct VoiceCuesView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(RW.Palette.bg)
-        .navigationTitle("Avisos de voz")
+        .navigationTitle("Voice Cues")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: state) { _, new in onChange(new) }
         .animation(.default, value: state.periodicSummary)
@@ -36,8 +36,8 @@ struct VoiceCuesView: View {
         Section {
             Toggle(isOn: $state.enabled) {
                 VStack(alignment: .leading, spacing: RW.Space.s1) {
-                    Text("Avisos de voz").font(.body)
-                    Text("O app fala durante o Treino, sem precisar olhar a tela.")
+                    Text("Voice Cues").font(.body)
+                    Text("The app speaks during the Workout, so you do not need to look at the screen.")
                         .font(.footnote).foregroundStyle(RW.Palette.ink2)
                 }
             }
@@ -48,20 +48,20 @@ struct VoiceCuesView: View {
 
     private var typesSection: some View {
         Section {
-            typeToggle("Troca de Bloco", "Anuncia o próximo Bloco e o Alvo.", $state.blockChange)
-            typeToggle("Contagem regressiva", "Conta os últimos segundos do Bloco.", $state.countdown)
-            typeToggle("Desvio do Alvo", "Avisa após 10 s fora da faixa.", $state.targetDeviation)
-            typeToggle("Resumo periódico", "Distância, tempo e Pace médio.", $state.periodicSummary)
+            typeToggle(String(localized: "Block change"), String(localized: "Announces the next Block and its Target."), $state.blockChange)
+            typeToggle(String(localized: "Countdown"), String(localized: "Counts down the last seconds of the Block."), $state.countdown)
+            typeToggle(String(localized: "Off Target"), String(localized: "Alerts you after 10 s outside the range."), $state.targetDeviation)
+            typeToggle(String(localized: "Periodic summary"), String(localized: "Distance, time and average pace."), $state.periodicSummary)
             if state.periodicSummary {
-                Picker("Intervalo do resumo", selection: $state.summaryInterval) {
+                Picker("Summary interval", selection: $state.summaryInterval) {
                     ForEach(VoiceCuesSummaryInterval.allCases) { Text($0.label).tag($0) }
                 }
                 .frame(minHeight: RW.Size.tap)
                 .listRowBackground(RW.Palette.surface)
             }
-        } header: { Text("Tipos de aviso") } footer: {
+        } header: { Text("Cue types") } footer: {
             if !state.enabled {
-                Label("Os avisos estão desligados. Ligue acima para escolher os tipos.",
+                Label("Voice Cues are off. Turn them on above to choose the types.",
                       systemImage: "speaker.slash")
                     .font(.footnote).foregroundStyle(RW.Palette.ink2)
             }
@@ -85,14 +85,14 @@ struct VoiceCuesView: View {
             HStack(spacing: RW.Space.s3) {
                 Image(systemName: "music.note").foregroundStyle(RW.Palette.ink2).accessibilityHidden(true)
                 Slider(value: $state.volume, in: 0...1)
-                    .accessibilityLabel("Volume da voz em relação à música")
-                    .accessibilityValue("\(Int(state.volume * 100)) por cento")
+                    .accessibilityLabel("Voice volume relative to music")
+                    .accessibilityValue("\(Int(state.volume * 100)) percent")
                 Image(systemName: "waveform").foregroundStyle(RW.Palette.ink2).accessibilityHidden(true)
             }
             .frame(minHeight: RW.Size.tap)
             .listRowBackground(RW.Palette.surface)
-        } header: { Text("Volume em relação à música") } footer: {
-            Text("Mais à direita, a voz fica mais alta que a música.")
+        } header: { Text("Volume relative to music") } footer: {
+            Text("Further right, the voice is louder than the music.")
                 .font(.footnote).foregroundStyle(RW.Palette.ink2)
         }
         .disabled(!state.enabled)
@@ -101,7 +101,7 @@ struct VoiceCuesView: View {
     private var sampleSection: some View {
         Section {
             Button(action: playSample) {
-                Label(speaking ? "Falando…" : "Ouvir exemplo",
+                Label(speaking ? String(localized: "Speaking…") : String(localized: "Play sample"),
                       systemImage: speaking ? "speaker.wave.3.fill" : "play.circle.fill")
                     .frame(maxWidth: .infinity, minHeight: RW.Size.tap)
             }
@@ -115,8 +115,9 @@ struct VoiceCuesView: View {
 
     private func playSample() {
         if let onPlaySample { onPlaySample(); return }
-        let u = AVSpeechUtterance(string: "Próximo Bloco: quatro minutos no Alvo de dois minutos e cinco por quinhentos.")
-        u.voice = AVSpeechSynthesisVoice(language: "pt-BR")
+        let sample = VoiceCuesSpeech.sample()
+        let u = AVSpeechUtterance(string: sample.text)
+        u.voice = AVSpeechSynthesisVoice(language: sample.voice)
         u.volume = Float(max(0.3, state.volume))
         speaking = true
         synthesizer.speak(u)

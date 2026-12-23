@@ -29,7 +29,7 @@ private struct SkeletonShimmer: ViewModifier {
 extension View {
     /// Marks a skeleton screen as one accessible "loading" element.
     func skeletonAccessibility() -> some View {
-        self.accessibilityElement(children: .ignore).accessibilityLabel("Carregando")
+        self.accessibilityElement(children: .ignore).accessibilityLabel("Loading")
     }
 }
 
@@ -67,7 +67,7 @@ struct TodaySkeleton: View {
             VStack(alignment: .leading, spacing: RW.Space.s5) {
                 VStack(alignment: .leading, spacing: RW.Space.s1) {
                     SkeletonBlock(width: 140, height: 14)
-                    Text("Hoje").font(.largeTitle.bold()).foregroundStyle(RW.Palette.ink)
+                    Text("Today").font(.largeTitle.bold()).foregroundStyle(RW.Palette.ink)
                 }
                 SkeletonCard {
                     SkeletonBlock(width: 120, height: 12)
@@ -95,7 +95,7 @@ struct PlanSkeleton: View {
         ScrollView {
             VStack(alignment: .leading, spacing: RW.Space.s5) {
                 VStack(alignment: .leading, spacing: RW.Space.s1) {
-                    Text("Plano").font(.largeTitle.bold()).foregroundStyle(RW.Palette.ink)
+                    Text("Plan").font(.largeTitle.bold()).foregroundStyle(RW.Palette.ink)
                     SkeletonBlock(width: 260, height: 14)
                 }
                 SkeletonCard {
@@ -130,7 +130,7 @@ struct ProgressSkeleton: View {
             .padding(.horizontal, RW.Space.s4).padding(.vertical, RW.Space.s4)
         }
         .background(RW.Palette.bg)
-        .navigationTitle("Progresso")
+        .navigationTitle("Progress")
         .skeletonAccessibility()
     }
 }
@@ -145,7 +145,7 @@ struct SettingsSkeleton: View {
             }
         }
         .scrollDisabled(true)
-        .navigationTitle("Ajustes")
+        .navigationTitle("Settings")
         .skeletonAccessibility()
     }
 }

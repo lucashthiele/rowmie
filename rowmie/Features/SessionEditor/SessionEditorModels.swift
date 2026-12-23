@@ -6,10 +6,10 @@ enum SessionEditorKind: String, CaseIterable, Identifiable, Codable {
 
     var name: String {
         switch self {
-        case .warmup: "Aquecimento"
-        case .work: "Trabalho"
-        case .rest: "Descanso"
-        case .cooldown: "Desaquecimento"
+        case .warmup: String(localized: "Warm-up")
+        case .work: String(localized: "Work")
+        case .rest: String(localized: "Rest")
+        case .cooldown: String(localized: "Cool-down")
         }
     }
     var color: Color {
@@ -98,24 +98,21 @@ enum SessionEditorFormat {
                   : String(format: "%d:%02d", s / 60, s % 60)
     }
     static func pace(_ s: Double) -> String {
-        let total = (s * 10).rounded() / 10
-        let m = Int(total) / 60
-        let remainder = total - Double(m * 60)
-        return String(format: "%d:%04.1f", m, remainder).replacingOccurrences(of: ".", with: ",")
+        RWFormat.pace(s)
     }
     static func offset(_ d: Double) -> String {
-        (d >= 0 ? "+" : "−") + String(format: "%g", abs(d))
+        (d >= 0 ? "+" : "−") + RWFormat.decimal(abs(d), digits: d == d.rounded() ? 0 : 1)
     }
     /// Absolute Target derived from the Reference Pace (s/500 m).
     static func target(_ a: SessionEditorTarget, reference: Double) -> String {
         switch a {
         case .pace(let from, let to): "\(pace(reference + from))–\(pace(reference + to)) /500 m"
         case .strokeRate(let from, let to): "\(from)–\(to) spm"
-        case .heartRateZone(let z): "Zona \(z)"
+        case .heartRateZone(let z): String(localized: "Zone \(z)")
         }
     }
     static func targetRelative(_ a: SessionEditorTarget) -> String? {
-        if case .pace(let from, let to) = a { return "ref \(offset(from)) a \(offset(to)) s" }
+        if case .pace(let from, let to) = a { return String(localized: "ref \(offset(from)) to \(offset(to)) s") }
         return nil
     }
 }

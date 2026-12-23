@@ -32,7 +32,9 @@ extension PlanStore {
 
     private func restore(_ s: PlanSnapshot) {
         // Assigning below triggers didSet -> scheduleSave; `isRestoring` suppresses it.
-        replaceAll(plan: s.plan, sessions: s.sessions, closedPlans: s.closedPlans)
+        var plan = s.plan
+        plan?.adoptGeneratedTexts()
+        replaceAll(plan: plan, sessions: s.sessions, closedPlans: s.closedPlans)
     }
 
     /// Debounced write of the whole snapshot (one document; a personal Plan is a few KB).

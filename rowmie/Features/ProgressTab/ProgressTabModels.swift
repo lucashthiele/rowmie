@@ -62,10 +62,10 @@ extension ProgressTabData {
             ProgressTabWeekAdherence(label: "S\($0.offset + 3)", completed: $0.element.0, planned: $0.element.1)
         },
         personalBests: [
-            .init(kind: .m500, value: "1:52,8", date: "3 out", isNew: false),
-            .init(kind: .m2000, value: "8:16,0", date: "12 out", isNew: true),
-            .init(kind: .m5000, value: "21:48,3", date: "20 set", isNew: false),
-            .init(kind: .min30, value: "7.112 m", date: "27 set", isNew: false),
+            .init(kind: .m500, value: "1:52.8", date: "Oct 3", isNew: false),
+            .init(kind: .m2000, value: "8:16.0", date: "Oct 12", isNew: true),
+            .init(kind: .m5000, value: "21:48.3", date: "Sep 20", isNew: false),
+            .init(kind: .min30, value: "7,112 m", date: "Sep 27", isNew: false),
         ],
         lastWeekTotalKm: 31.0
     )
@@ -81,10 +81,7 @@ extension ProgressTabData {
     init(state: ProgressTabState = .loaded(.mock)) { self.state = state }
 
     static func formatPace(_ s: Double) -> String {
-        let t = (s * 10).rounded() / 10
-        let m = Int(t) / 60
-        let r = t - Double(m * 60)
-        return String(format: "%d:%04.1f", m, r).replacingOccurrences(of: ".", with: ",")
+        RWFormat.pace(s)
     }
-    static func formatKm(_ km: Double) -> String { String(format: "%.1f", km).replacingOccurrences(of: ".", with: ",") }
+    static func formatKm(_ km: Double) -> String { RWFormat.decimal(km) }
 }

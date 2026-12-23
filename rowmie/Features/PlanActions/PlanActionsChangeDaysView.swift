@@ -1,40 +1,38 @@
 import SwiftUI
 
-/// Sheet for "Alterar dias da semana": picks the weekdays and re-spreads the future Sessions.
+/// Sheet for "Change weekdays": picks the weekdays and re-spreads the future Sessions.
 struct PlanActionsChangeDaysView: View {
     @Environment(PlanStore.self) private var store
     var onClose: () -> Void = {}
 
     @State private var selected: Set<Int> = []
 
-    // Monday-first (Calendar weekday numbers).
-    private let days: [(weekday: Int, short: String, full: String)] = [
-        (2, "Seg", "segunda"), (3, "Ter", "terça"), (4, "Qua", "quarta"), (5, "Qui", "quinta"),
-        (6, "Sex", "sexta"), (7, "Sáb", "sábado"), (1, "Dom", "domingo"),
-    ]
+    private var days: [(weekday: Int, short: String, full: String)] {
+        RWFormat.weekdays.map { ($0, RWFormat.capitalizedFirst(RWFormat.weekdayShort($0)), RWFormat.weekdayLong($0)) }
+    }
     private var required: Int { store.plan?.daysPerWeek ?? 3 }
     private var canSave: Bool { selected.count == required }
 
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: RW.Space.s5) {
-                Text("Escolha \(required) dias por semana. As Sessões futuras serão reagendadas; as já realizadas ou puladas não mudam.")
+                Text("Choose \(required) days a week. Future Sessions will be rescheduled; completed or skipped ones do not change.")
                     .font(.subheadline).foregroundStyle(RW.Palette.ink2)
                 HStack(spacing: RW.Space.s2) {
                     ForEach(days, id: \.weekday) { day in chip(day) }
                 }
-                Text("\(selected.count) de \(required) dias selecionados")
+                Text("\(selected.count) of \(required) days selected")
                     .font(.footnote).foregroundStyle(RW.Palette.ink2)
                 Spacer()
             }
             .padding(RW.Space.s4)
             .background(RW.Palette.bg)
-            .navigationTitle("Alterar dias da semana")
+            .navigationTitle("Change weekdays")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancelar", action: onClose) }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onClose) }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Salvar") { store.changeWeekdays(selected); onClose() }.disabled(!canSave)
+                    Button("Save") { store.changeWeekdays(selected); onClose() }.disabled(!canSave)
                 }
             }
         }

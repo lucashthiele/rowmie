@@ -59,7 +59,7 @@ struct WorkoutPrepPill: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(device), \(stateWord), \(detail)")
-        .accessibilityHint(kind == .connected ? "" : "Toque para reconectar")
+        .accessibilityHint(kind == .connected ? "" : String(localized: "Tap to reconnect"))
         .accessibilityAddTraits(.isButton)
     }
 
@@ -79,9 +79,9 @@ struct WorkoutPrepPill: View {
     }
     private var stateWord: String {
         switch kind {
-        case .connected: "conectado"
-        case .connecting: "conectando"
-        case .disconnected: "desconectado"
+        case .connected: String(localized: "connected")
+        case .connecting: String(localized: "connecting")
+        case .disconnected: String(localized: "disconnected")
         }
     }
 }

@@ -7,8 +7,8 @@ enum ReferencePaceSource: String, Codable, Equatable {
 
     var label: String {
         switch self {
-        case .testSession: "Sessão de teste"
-        case .manual: "Informado manualmente"
+        case .testSession: String(localized: "Test Session")
+        case .manual: String(localized: "Entered manually")
         }
     }
 }
@@ -37,16 +37,15 @@ struct ReferencePaceExampleSession: Equatable {
 }
 
 enum ReferencePaceFormat {
-    /// "2:07,3 /500 m" without the unit: m:ss,d
+    /// "2:07.3 /500 m" without the unit
     static func pace(_ s: Double) -> String {
-        let tenths = Int((s * 10).rounded())
-        return String(format: "%d:%02d,%d", tenths / 600, (tenths / 10) % 60, tenths % 10)
+        RWFormat.pace(s)
     }
-    /// "8:29,2" — 2000 m time.
+    /// "8:29.2" — 2000 m time.
     static func time(_ s: Double) -> String { pace(s) }
     static func change(_ s: Double) -> String {
         let sign = s < 0 ? "−" : "+"
-        return "\(sign)\(String(format: "%.1f", abs(s)).replacingOccurrences(of: ".", with: ",")) s"
+        return "\(sign)\(RWFormat.decimal(abs(s))) s"
     }
     /// Accepts "8:29", "8:29,2" or "8:29.2". Returns seconds.
     static func parse(_ text: String) -> Double? {
@@ -56,7 +55,7 @@ enum ReferencePaceFormat {
               s >= 0, s < 60, parts[1].count >= 2 else { return nil }
         return Double(m) * 60 + s
     }
-    static let shortDate: Date.FormatStyle = .dateTime.day().month(.abbreviated).locale(Locale(identifier: "pt_BR"))
+    static func shortDate(_ d: Date) -> String { RWFormat.shortDate(d) }
 }
 
 enum ReferencePacePhase: Equatable {
@@ -108,7 +107,7 @@ final class ReferencePaceViewModel {
 
     func validateManual() {
         guard let t = ReferencePaceFormat.parse(manualText), t >= 360, t <= 900 else {
-            fieldError = "Informe um tempo entre 6:00 e 15:00, como 8:29."
+            fieldError = String(localized: "Enter a time between 6:00 and 15:00, such as 8:29.")
             return
         }
         fieldError = nil
@@ -137,7 +136,7 @@ extension ReferencePaceCurrent {
 }
 
 extension ReferencePaceExampleSession {
-    static let mock = ReferencePaceExampleSession(name: "Intervalado 4×500 m", offset: -2.5)
+    static let mock = ReferencePaceExampleSession(name: "Intervals 4×500 m", offset: -2.5)
 }
 
 extension Array where Element == ReferencePacePoint {

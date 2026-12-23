@@ -5,10 +5,10 @@ enum CreatePlanCustomKindBlock: String, CaseIterable {
 
     var name: String {
         switch self {
-        case .warmup: "Aquecimento"
-        case .work: "Trabalho"
-        case .rest: "Descanso"
-        case .cooldown: "Desaquecimento"
+        case .warmup: String(localized: "Warm-up")
+        case .work: String(localized: "Work")
+        case .rest: String(localized: "Rest")
+        case .cooldown: String(localized: "Cool-down")
         }
     }
     var color: Color {
@@ -38,7 +38,7 @@ struct CreatePlanCustomBlock: Identifiable, Hashable {
 struct CreatePlanCustomSession: Identifiable, Hashable {
     let id = UUID()
     var name: String
-    /// 0 = Monday … 6 = Sunday.
+    /// Position in the region's week (0...6).
     var day: Int
     var blocks: [CreatePlanCustomBlock] = []
     var isTest = false
@@ -61,8 +61,8 @@ struct CreatePlanCustomWeek: Identifiable, Hashable {
 }
 
 enum CreatePlanCustomDay {
-    static let short = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
-    static let longo = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"]
+    static var short: [String] { RWFormat.weekdays.map { RWFormat.capitalizedFirst(RWFormat.weekdayShort($0)) } }
+    static var longo: [String] { RWFormat.weekdays.map { RWFormat.capitalizedFirst(RWFormat.weekdayLong($0)) } }
 }
 
 enum CreatePlanCustomState: Equatable {
@@ -147,7 +147,7 @@ final class CreatePlanCustomViewModel {
 
     func addSession(week id: UUID, day: Int) {
         guard let i = weeks.firstIndex(where: { $0.id == id }) else { return }
-        weeks[i].sessions.append(.init(name: "Nova Sessão", day: day))
+        weeks[i].sessions.append(.init(name: String(localized: "New Session"), day: day))
         weeks[i].sessions.sort { $0.day < $1.day }
     }
 
@@ -170,7 +170,7 @@ final class CreatePlanCustomViewModel {
         state = .saving
         try? await Task.sleep(for: .milliseconds(900))
         if simulateError {
-            state = .error("Não foi possível salvar o Plano. Seus dados continuam aqui — tente de novo.")
+            state = .error(String(localized: "Could not save the Plan. Your data is still here — try again."))
         } else {
             state = .editing
             onCreate(self)
@@ -180,8 +180,8 @@ final class CreatePlanCustomViewModel {
 
     static func mock() -> CreatePlanCustomViewModel {
         let vm = CreatePlanCustomViewModel(hasPlanActive: true, paceReferenceSeconds: 127)
-        vm.name = "Rumo aos 2000 m"
-        vm.goal = "Baixar 10 s no 2000 m até dezembro"
+        vm.name = "Road to 2000 m"
+        vm.goal = "Take 10 s off the 2000 m by December"
         let intervals: [CreatePlanCustomBlock] = [
             .init(kind: .warmup, minutes: 10), .init(kind: .work, minutes: 4), .init(kind: .rest, minutes: 2),
             .init(kind: .work, minutes: 4), .init(kind: .rest, minutes: 2), .init(kind: .work, minutes: 4),
@@ -191,8 +191,8 @@ final class CreatePlanCustomViewModel {
             .init(kind: .warmup, minutes: 8), .init(kind: .work, minutes: 30), .init(kind: .cooldown, minutes: 6),
         ]
         vm.weeks = [
-            .init(sessions: [.init(name: "Intervalado", day: 1, blocks: intervals), .init(name: "Base leve", day: 4, blocks: easy)]),
-            .init(sessions: [.init(name: "Base leve", day: 1, blocks: easy), .init(name: "Nova Sessão", day: 5)]),
+            .init(sessions: [.init(name: "Intervals", day: 1, blocks: intervals), .init(name: "Easy base", day: 4, blocks: easy)]),
+            .init(sessions: [.init(name: "Easy base", day: 1, blocks: easy), .init(name: "New Session", day: 5)]),
             .init(),
         ]
         return vm

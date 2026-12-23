@@ -8,6 +8,8 @@
     "development": "en",
     "supported": [
       "Base",
+      "en",
+      "pt-BR",
     ],
   },
   "packages": [
@@ -23,6 +25,7 @@
     { "kind": "folder", "path": "rowmie", "target-membership": [ "rowmie" ] },
     { "kind": "folder", "path": "rowmie Watch", "target-membership": [ "rowmie Watch" ] },
     { "kind": "folder", "path": "rowmieTests", "target-membership": [ "rowmieTests" ] },
+    { "path": "rowmie/Localizable.xcstrings", "target-membership": [ "rowmie Watch/resources" ] },
     { "path": "rowmie/Features/AppleWatch/AppleWatchView.swift", "target-membership": [ "rowmie Watch/compile-sources" ] },
     { "path": "rowmie/Features/AppleWatch/AppleWatchModels.swift", "target-membership": [ "rowmie Watch/compile-sources" ] },
     {

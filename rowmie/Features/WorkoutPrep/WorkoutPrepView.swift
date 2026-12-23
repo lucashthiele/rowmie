@@ -34,8 +34,8 @@ struct WorkoutPrepView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Preparo do Treino").metricLabel()
-            Text(viewModel.session?.name ?? "Treino livre")
+            Text("Workout Prep").metricLabel()
+            Text(viewModel.session?.name ?? String(localized: "Free Workout"))
                 .font(.title.bold())
                 .foregroundStyle(RW.Palette.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -50,7 +50,7 @@ struct WorkoutPrepView: View {
                 .foregroundStyle(RW.Palette.ink)
                 .accessibilityElement(children: .combine)
             } else {
-                Text("Sem Sessão vinculada. Remada e FC são registradas sem Alvo.")
+                Text("No linked Session. Rowing and HR are recorded without a Target.")
                     .font(.subheadline).foregroundStyle(RW.Palette.ink2)
             }
         }
@@ -62,10 +62,10 @@ struct WorkoutPrepView: View {
 
     private var connections: some View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
-            Text("Conexões").metricLabel().accessibilityAddTraits(.isHeader)
-            WorkoutPrepPill(device: "Remadora", symbol: "figure.rower", kind: rowerKind,
+            Text("Connections").metricLabel().accessibilityAddTraits(.isHeader)
+            WorkoutPrepPill(device: String(localized: "Rower"), symbol: "figure.rower", kind: rowerKind,
                               detail: rowerDetail, action: viewModel.reconnectRower)
-            WorkoutPrepPill(device: "Apple Watch", symbol: "applewatch", kind: watchKind,
+            WorkoutPrepPill(device: String(localized: "Apple Watch"), symbol: "applewatch", kind: watchKind,
                               detail: watchDetail, action: viewModel.reconnectWatch)
         }
     }
@@ -79,12 +79,12 @@ struct WorkoutPrepView: View {
     }
     private var rowerDetail: String {
         switch viewModel.rower {
-        case .connected: "FTMS"
-        case .searching: "procurando…"
-        case .connecting: "conectando…"
-        case .notFound: "não encontrada · toque para reconectar"
-        case .inUse: "em uso · toque para reconectar"
-        case .disconnected: "toque para reconectar"
+        case .connected: String(localized: "FTMS")
+        case .searching: String(localized: "searching…")
+        case .connecting: String(localized: "connecting…")
+        case .notFound: String(localized: "not found · tap to reconnect")
+        case .inUse: String(localized: "in use · tap to reconnect")
+        case .disconnected: String(localized: "tap to reconnect")
         }
     }
     private var watchKind: WorkoutPrepPill.Kind {
@@ -97,9 +97,9 @@ struct WorkoutPrepView: View {
     private var watchDetail: String {
         switch viewModel.watch {
         case .connected(let bpm): "\(bpm) bpm"
-        case .connecting: "conectando…"
-        case .disconnected: "toque para reconectar"
-        case .appNotOpen: "Rowmie fechado · toque para reconectar"
+        case .connecting: String(localized: "connecting…")
+        case .disconnected: String(localized: "tap to reconnect")
+        case .appNotOpen: String(localized: "Rowmie closed · tap to reconnect")
         }
     }
 
@@ -110,18 +110,18 @@ struct WorkoutPrepView: View {
             switch viewModel.rower {
             case .notFound:
                 WorkoutPrepNotice(symbol: "magnifyingglass", tint: RW.Palette.caution, soft: RW.Palette.cautionSoft,
-                                    title: "Remadora não encontrada",
-                                    message: "Ligue a máquina e feche outros apps que usem a Remadora, como o Kinomap.")
+                                    title: String(localized: "Rower not found"),
+                                    message: String(localized: "Turn on the machine and close other apps that use the Rower, such as Kinomap."))
             case .inUse:
                 WorkoutPrepNotice(symbol: "exclamationmark.triangle", tint: RW.Palette.caution, soft: RW.Palette.cautionSoft,
-                                    title: "Remadora em uso por outro app",
-                                    message: "A Remadora aceita uma conexão por vez. Feche o outro app, como o Kinomap, e toque para reconectar.")
+                                    title: String(localized: "Rower in use by another app"),
+                                    message: String(localized: "The Rower accepts one connection at a time. Close the other app, such as Kinomap, and tap to reconnect."))
             default: EmptyView()
             }
             if case .appNotOpen = viewModel.watch {
                 WorkoutPrepNotice(symbol: "applewatch", tint: RW.Palette.info, soft: RW.Palette.infoSoft,
-                                    title: "Abra o Rowmie no relógio",
-                                    message: "O Apple Watch só envia a FC com o app aberto.")
+                                    title: String(localized: "Open Rowmie on the watch"),
+                                    message: String(localized: "The Apple Watch only sends HR while the app is open."))
             }
             if let note = viewModel.watchIsOptionalNote {
                 Label(note, systemImage: "info.circle")
@@ -136,16 +136,16 @@ struct WorkoutPrepView: View {
     private var footer: some View {
         VStack(spacing: RW.Space.s2) {
             Button(action: onStart) {
-                Text("Começar").frame(maxWidth: .infinity)
+                Text("Start workout").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.extraLarge)
             .buttonBorderShape(.capsule)
             .disabled(!viewModel.canStart)
-            .accessibilityHint(viewModel.canStart ? "" : "Conecte a Remadora para começar")
+            .accessibilityHint(viewModel.canStart ? "" : String(localized: "Connect the Rower to start"))
 
             Button(action: onCancel) {
-                Text("Cancelar").frame(maxWidth: .infinity)
+                Text("Cancel").frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
             .tint(RW.Palette.ink)

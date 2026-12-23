@@ -1,8 +1,16 @@
 import SwiftUI
 
 private enum TargetKind: String, CaseIterable, Identifiable {
-    case noTarget = "Nenhum", pace = "Pace", stroke = "Stroke rate", heartRateZone = "Zona de FC"
+    case noTarget, pace, stroke, heartRateZone
     var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .noTarget: String(localized: "None")
+        case .pace: String(localized: "Pace")
+        case .stroke: String(localized: "Stroke rate")
+        case .heartRateZone: String(localized: "HR Zone")
+        }
+    }
 }
 
 /// Block editor (sheet).
@@ -26,50 +34,50 @@ struct SessionEditorBlockSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Tipo") {
-                    Picker("Tipo do Bloco", selection: $block.kind) {
+                Section("Type") {
+                    Picker("Block type", selection: $block.kind) {
                         ForEach(SessionEditorKind.allCases) { Text($0.name).tag($0) }
                     }.pickerStyle(.menu)
                 }
-                Section("Duração") {
-                    Picker("Medida", selection: $byTime) {
-                        Text("Distância").tag(false); Text("Tempo").tag(true)
+                Section("Duration") {
+                    Picker("Measure", selection: $byTime) {
+                        Text("Distance").tag(false); Text("Time").tag(true)
                     }.pickerStyle(.segmented)
                     if byTime { Stepper("\(minutes) min", value: $minutes, in: 1...120) }
-                    else { Stepper("\(meters) m", value: $meters, in: 100...10000, step: 100) }
+                    else { Stepper(SessionEditorDuration.distance(meters: meters).text, value: $meters, in: 100...10000, step: 100) }
                 }
                 .disabled(targetsFrozen)
                 Section {
-                    Picker("Alvo", selection: $targetKind) {
-                        ForEach(TargetKind.allCases) { Text($0.rawValue).tag($0) }
+                    Picker("Target", selection: $targetKind) {
+                        ForEach(TargetKind.allCases) { Text($0.title).tag($0) }
                     }
                     switch targetKind {
                     case .noTarget: EmptyView()
                     case .pace:
-                        Stepper(value: $paceFrom, in: -20...30, step: 0.5) { Text("De \(SessionEditorFormat.offset(paceFrom)) s") }
-                        Stepper(value: $paceTo, in: -20...30, step: 0.5) { Text("Até \(SessionEditorFormat.offset(paceTo)) s") }
+                        Stepper(value: $paceFrom, in: -20...30, step: 0.5) { Text("From \(SessionEditorFormat.offset(paceFrom)) s") }
+                        Stepper(value: $paceTo, in: -20...30, step: 0.5) { Text("To \(SessionEditorFormat.offset(paceTo)) s") }
                         let a = SessionEditorTarget.pace(from: min(paceFrom, paceTo), to: max(paceFrom, paceTo))
                         LabeledContent(SessionEditorFormat.target(a, reference: reference), value: SessionEditorFormat.targetRelative(a) ?? "")
                             .font(.subheadline).monospacedDigit()
                     case .stroke:
-                        Stepper("De \(rateFrom) spm", value: $rateFrom, in: 12...48)
-                        Stepper("Até \(rateTo) spm", value: $rateTo, in: 12...48)
+                        Stepper("From \(rateFrom) spm", value: $rateFrom, in: 12...48)
+                        Stepper("To \(rateTo) spm", value: $rateTo, in: 12...48)
                     case .heartRateZone:
-                        Picker("Zona", selection: $heartRateZone) { ForEach(1...5, id: \.self) { Text("Zona \($0)").tag($0) } }
+                        Picker("Zone", selection: $heartRateZone) { ForEach(1...5, id: \.self) { Text("Zone \($0)").tag($0) } }
                     }
-                } header: { Text("Alvo (opcional)") } footer: {
-                    if targetsFrozen { Text("Sessão realizada: os Alvos ficam congelados.") }
+                } header: { Text("Target (optional)") } footer: {
+                    if targetsFrozen { Text("Completed Session: the Targets are frozen.") }
                 }
                 .disabled(targetsFrozen)
-                Section("Texto livre") {
-                    TextField("Ex.: resistência 5", text: $block.text, axis: .vertical).lineLimit(1...4)
+                Section("Free text") {
+                    TextField("E.g. resistance 5", text: $block.text, axis: .vertical).lineLimit(1...4)
                 }
             }
             .scrollContentBackground(.hidden)
             .background(RW.Palette.bg)
-            .navigationTitle("Bloco").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Block").navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancelar", action: onCancel) }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
                 ToolbarItem(placement: .confirmationAction) { Button("OK") { onConfirm(build()) } }
             }
             .onAppear(perform: load)
