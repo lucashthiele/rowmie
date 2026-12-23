@@ -15,6 +15,10 @@ final class WorkoutStore {
     private(set) var revision = 0
     /// False until saved Workouts have been restored (drives the skeleton loaders).
     private(set) var isLoaded = false
+    /// True while the saved Workouts could not be read (drives the error message on Progress).
+    private(set) var loadFailed = false
+    /// True while the saved checkpoint could not be read. It is not written or deleted then, so it is never lost.
+    private(set) var checkpointLoadFailed = false
     var saveError: String?
 
     @ObservationIgnored var persistence: (any DocumentStore)?
@@ -31,21 +35,34 @@ final class WorkoutStore {
 
     // MARK: Persistence
 
-    /// Connects the store to persistence and loads every saved Workout. Nothing is written while restoring.
+    /// Connects the store to persistence and loads every saved Workout and the checkpoint, each on its own:
+    /// one failing does not hide the other. Nothing is written while restoring.
     func attach(_ store: any DocumentStore) async {
         persistence = store
         isRestoring = true
+        isLoaded = false
         defer { isRestoring = false; revision += 1; isLoaded = true }
+        var failure: (any Error)?
         do {
             let loaded = try await store.loadAll(WorkoutRecord.self, in: CloudCollection.workouts)
             // Keep anything recorded while loading was in flight.
             let known = Set(records.map(\.id))
             records = (records + loaded.filter { !known.contains($0.id) }).sorted { $0.date > $1.date }
-            if !hasLiveCheckpoint { interrupted = try await store.load(WorkoutCheckpoint.self, from: Self.checkpointRef) }
-            saveError = nil
+            loadFailed = false
         } catch {
-            saveError = error.localizedDescription
+            loadFailed = true
+            failure = error
         }
+        if !hasLiveCheckpoint {
+            do {
+                interrupted = try await store.load(WorkoutCheckpoint.self, from: Self.checkpointRef)
+                checkpointLoadFailed = false
+            } catch {
+                checkpointLoadFailed = true
+                failure = error
+            }
+        }
+        saveError = failure?.localizedDescription
     }
 
     /// Stores a finished Workout (stamping the Personal Records it broke) and clears the checkpoint.
@@ -73,7 +90,7 @@ final class WorkoutStore {
     func saveCheckpoint(_ c: WorkoutCheckpoint) {
         hasLiveCheckpoint = true
         interrupted = nil
-        guard !isRestoring, Date().timeIntervalSince(lastCheckpointWrite) >= 4 else { return }
+        guard !isRestoring, !checkpointLoadFailed, Date().timeIntervalSince(lastCheckpointWrite) >= 4 else { return }
         lastCheckpointWrite = Date()
         persist { try await $0.save(c, to: Self.checkpointRef) }
     }
@@ -85,6 +102,7 @@ final class WorkoutStore {
         hasLiveCheckpoint = false
         interrupted = nil
         lastCheckpointWrite = .distantPast
+        guard !checkpointLoadFailed else { return }
         persist { try await $0.delete(Self.checkpointRef) }
     }
 

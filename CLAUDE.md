@@ -42,3 +42,5 @@ Se nenhuma servir ou houver dúvida entre duas, pergunte antes de criar.
 2. Resuma o que foi feito e o resultado dos testes.
 3. **Pare.** Só abra o PR quando eu disser explicitamente para abrir.
 4. Quando eu disser, escreva o PR com a skill `/mattpocock-skills:pr`.
+   O título menciona a issue do Linear no formato `<tipo>(LUC-XXX): descrição`
+   (ex.: `fix(LUC-124): corrige cálculo de pace`), com o mesmo tipo da branch.

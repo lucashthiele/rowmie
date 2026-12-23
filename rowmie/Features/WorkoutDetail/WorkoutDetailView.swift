@@ -76,9 +76,9 @@ struct WorkoutDetailView: View {
             title: String(localized: "Pace"), summary: data.showsTargets ? data.onTargetSummary : nil,
             points: data.pace, bands: data.bands, color: RW.Palette.ink, isInverted: true,
             target: data.showsTargets ? data.paceTargetLower...data.paceTargetUpper : nil,
-            format: { WorkoutDetailData.formatPace($0) },
-            a11yDescription: String(localized: "Pace from \(WorkoutDetailData.formatPace(data.pace.map(\.value).min() ?? 0)) to \(WorkoutDetailData.formatPace(data.pace.map(\.value).max() ?? 0)) per 500 meters")
-                + (data.showsTargets ? String(localized: ". Target between \(WorkoutDetailData.formatPace(data.paceTargetLower)) and \(WorkoutDetailData.formatPace(data.paceTargetUpper)). \(data.onTargetSummary)") : ""))
+            format: { WorkoutFormat.paceShort($0) },
+            a11yDescription: String(localized: "Pace from \(WorkoutFormat.paceShort(data.pace.map(\.value).min() ?? 0)) to \(WorkoutFormat.paceShort(data.pace.map(\.value).max() ?? 0)) per 500 meters")
+                + (data.showsTargets ? String(localized: ". Target between \(WorkoutFormat.paceShort(data.paceTargetLower)) and \(WorkoutFormat.paceShort(data.paceTargetUpper)). \(data.onTargetSummary)") : ""))
     }
 
     private var strokeChart: some View {
@@ -152,12 +152,6 @@ struct WorkoutDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .rwCard()
         }
-    }
-}
-
-extension WorkoutDetailData {
-    static func formatPace(_ s: Double) -> String {
-        String(format: "%d:%02d", Int(s) / 60, Int(s) % 60)
     }
 }
 

@@ -14,7 +14,10 @@ struct RootView: View {
         TabView(selection: $router.tab) {
             Tab("Today", systemImage: "figure.rower", value: AppTab.today) {
                 NavigationStack(path: $router.todayPath) {
-                    if !store.isLoaded { TodaySkeleton() } else {
+                    if !store.isLoaded { TodaySkeleton() } else if store.loadFailed {
+                        LoadFailedView(title: String(localized: "Today"), onRetry: retryLoading,
+                                       onFreeWorkout: { router.startWorkoutFlow(free: true) })
+                    } else {
                     TodayView(
                         content: todayContent(),
                         onStartWorkout: { router.startWorkoutFlow(free: false) },
@@ -30,7 +33,9 @@ struct RootView: View {
             }
             Tab("Plan", systemImage: "calendar", value: AppTab.plan) {
                 NavigationStack(path: $router.planPath) {
-                    if !(store.isLoaded && athlete.isLoaded) { PlanSkeleton() } else {
+                    if !(store.isLoaded && athlete.isLoaded) { PlanSkeleton() } else if store.loadFailed || athlete.loadFailed {
+                        LoadFailedView(title: String(localized: "Plan"), onRetry: retryLoading)
+                    } else {
                     PlanView(
                         state: athlete.applyingReference(to: store.planState),
                         onEditPlan: { router.push(.planEditor) },
@@ -46,7 +51,9 @@ struct RootView: View {
             }
             Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) {
                 NavigationStack(path: $router.progressPath) {
-                    if !(store.isLoaded && workouts.isLoaded) { ProgressSkeleton() } else {
+                    if !(store.isLoaded && workouts.isLoaded) { ProgressSkeleton() } else if store.loadFailed || workouts.loadFailed {
+                        LoadFailedView(title: String(localized: "Progress"), onRetry: retryLoading)
+                    } else {
                     ProgressTabView(
                         viewModel: ProgressTabViewModel(state: workouts.progressState(plan: store.sessions)),
                         onOpenPersonalBest: { router.push(.personalBest($0)) },
@@ -58,7 +65,9 @@ struct RootView: View {
             }
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 NavigationStack(path: $router.settingsPath) {
-                    if !athlete.isLoaded { SettingsSkeleton() } else {
+                    if !athlete.isLoaded { SettingsSkeleton() } else if athlete.loadFailed {
+                        LoadFailedView(title: String(localized: "Settings"), onRetry: retryLoading)
+                    } else {
                     SettingsView(state: athlete.settingsState(), appearance: $athlete.appearance, weightUnit: $athlete.weightUnit,
                                  onOpen: { open(setting: $0) })
                     .navigationDestination(for: AppRoute.self) { destination($0) }
@@ -82,11 +91,18 @@ struct RootView: View {
         .fullScreenCover(isPresented: $router.showWorkout) {
             WorkoutView(model: router.workout).preferredColorScheme(.dark)
         }
-        .fullScreenCover(isPresented: .init(get: { athlete.isLoaded && !athlete.didFinishOnboarding }, set: { _ in })) {
+        .fullScreenCover(isPresented: .init(get: { athlete.isLoaded && !athlete.loadFailed && !athlete.didFinishOnboarding }, set: { _ in })) {
             OnboardingView(onFinish: {
                 router.chain { router.present(.createPlanCatalog) }
             })
         }
+    }
+
+    /// Reads again only what failed: the other stores may still have changes waiting to be written.
+    private func retryLoading() {
+        if store.loadFailed { Task { await store.attach(cloud.store) } }
+        if athlete.loadFailed { Task { await athlete.attach(cloud.store) } }
+        if workouts.loadFailed || workouts.checkpointLoadFailed { Task { await workouts.attach(cloud.store) } }
     }
 
     // MARK: Workouts

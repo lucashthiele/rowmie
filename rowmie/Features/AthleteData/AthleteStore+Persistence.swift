@@ -3,19 +3,24 @@ import Foundation
 extension AthleteStore {
     /// Connects the store to persistence and restores saved data.
     /// Nothing saved yet keeps the current (cached) values and persists the settings.
+    /// When any document cannot be read, none is applied and nothing is written until a later `attach` succeeds.
     func attach(_ store: any DocumentStore) async {
         persistence = store
         isRestoring = true
+        isLoaded = false
         defer { isRestoring = false; isLoaded = true }
         do {
-            if let doc = try await store.load(AthleteDataProfileDocument.self, from: AthleteDataDocumentKind.profile.ref) {
-                profile = doc.profile
-            }
-            if let doc = try await store.load(AthleteDataReferencePaceDocument.self, from: AthleteDataDocumentKind.referencePace.ref) {
-                referencePace = doc
-            }
-            if let doc = try await store.load(AthleteDataSettingsDocument.self, from: AthleteDataDocumentKind.settings.ref) {
-                // Assigning below triggers didSet -> scheduleSave; `isRestoring` suppresses it.
+            // Independent documents: read them at the same time, then apply all or none.
+            async let profileDoc = store.load(AthleteDataProfileDocument.self, from: AthleteDataDocumentKind.profile.ref)
+            async let paceDoc = store.load(AthleteDataReferencePaceDocument.self, from: AthleteDataDocumentKind.referencePace.ref)
+            async let settingsDoc = store.load(AthleteDataSettingsDocument.self, from: AthleteDataDocumentKind.settings.ref)
+            let (savedProfile, savedPace, savedSettings) = try await (profileDoc, paceDoc, settingsDoc)
+            loadFailed = false
+            saveError = nil
+            // Assigning below triggers didSet -> scheduleSave; `isRestoring` suppresses it.
+            if let savedProfile { profile = savedProfile.profile }
+            if let savedPace { referencePace = savedPace }
+            if let doc = savedSettings {
                 appearance = doc.appearance
                 didFinishOnboarding = doc.didFinishOnboarding
                 voiceCues = doc.voiceCues; calendar = doc.calendar; backup = doc.backup
@@ -24,8 +29,8 @@ extension AthleteStore {
                 isRestoring = false
                 scheduleSave(.settings, immediately: true)
             }
-            saveError = nil
         } catch {
+            loadFailed = true
             saveError = error.localizedDescription
         }
     }
@@ -37,7 +42,7 @@ extension AthleteStore {
 
     /// Debounced (400 ms) write of one document.
     func scheduleSave(_ kind: AthleteDataDocumentKind, immediately: Bool = false) {
-        guard !isRestoring, let persistence else { return }
+        guard !isRestoring, !loadFailed, let persistence else { return }
         saveTasks[kind]?.cancel()
         let ref = kind.ref
         let write: @MainActor () async throws -> Void

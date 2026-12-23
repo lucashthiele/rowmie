@@ -31,6 +31,13 @@ struct PaceTests {
         #expect(WorkoutHistoryFormat.pace(121) == "2:01 /500 m")
     }
 
+    @Test("Pace without tenths rounds to the nearest second", arguments: [
+        (127.9, "2:08"), (127.5, "2:08"), (127.4, "2:07"), (119.6, "2:00"),
+    ])
+    func paceWithoutTenths(seconds: Double, text: String) {
+        #expect(WorkoutFormat.paceShort(seconds) == text)
+    }
+
     @Test("Typed 2000 m time", arguments: [("8:29", 509.0), ("8:29,2", 509.2), (" 8:29.2 ", 509.2), ("10:05", 605)])
     func parseValid(text: String, seconds: Double) throws {
         let parsed = try #require(ReferencePaceFormat.parse(text))

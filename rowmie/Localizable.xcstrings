@@ -8203,6 +8203,16 @@
         }
       }
     },
+    "Your saved data was not changed. Check your connection and try again." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus dados salvos não foram alterados. Verifique a conexão e tente de novo."
+          }
+        }
+      }
+    },
     "Z%lld" : {
       "shouldTranslate" : false
     },

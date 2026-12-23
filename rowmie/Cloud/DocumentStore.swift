@@ -34,7 +34,7 @@ final class LocalDocumentStore: DocumentStore {
     }()
 
     init(root: URL? = nil) {
-        self.root = root ?? URL.applicationSupportDirectory.appending(path: "RownaStore", directoryHint: .isDirectory)
+        self.root = root ?? URL.applicationSupportDirectory.appending(path: "RowmieStore", directoryHint: .isDirectory)
     }
 
     private func url(_ ref: DocumentRef) -> URL {
