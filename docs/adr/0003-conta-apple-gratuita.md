@@ -1,5 +1,7 @@
 # Distribuição com conta Apple gratuita (Personal Team)
 
+**Status:** substituída pela [ADR 0006](0006-conta-apple-paga.md).
+
 O app é instalado via Xcode com uma conta Apple gratuita, sem o Apple Developer Program pago (≈ R$ 500/ano), por decisão de custo para um app de uso pessoal. Isso é uma restrição de projeto que não aparece no código: o app (iPhone e Watch) expira a cada 7 dias e precisa ser reinstalado pelo Xcode, não há TestFlight, e capacidades exclusivas do programa pago (ex.: iCloud/CloudKit, push) ficam fora de alcance.
 
 ## Consequences
