@@ -136,20 +136,16 @@ struct WorkoutSummaryView: View {
             .chartYAxis {
                 AxisMarks(values: [data.targetLower, data.targetUpper]) { v in
                     AxisValueLabel {
-                        if let s = v.as(Double.self) { Text(Self.pace(s)).font(.caption).foregroundStyle(RW.Palette.ink2) }
+                        if let s = v.as(Double.self) { Text(WorkoutFormat.paceShort(s)).font(.caption).foregroundStyle(RW.Palette.ink2) }
                     }
                 }
             }
             .frame(height: 140)
             .accessibilityElement()
             .accessibilityLabel("Pace por tiro")
-            .accessibilityValue("\(data.onTargetSummary). Alvo entre \(Self.pace(data.targetLower)) e \(Self.pace(data.targetUpper))")
+            .accessibilityValue("\(data.onTargetSummary). Alvo entre \(WorkoutFormat.paceShort(data.targetLower)) e \(WorkoutFormat.paceShort(data.targetUpper))")
         }
         .rwCard()
-    }
-
-    private static func pace(_ s: Double) -> String {
-        String(format: "%d:%02d", Int(s) / 60, Int(s) % 60)
     }
 
     private var blocksList: some View {

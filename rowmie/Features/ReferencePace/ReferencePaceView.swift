@@ -230,7 +230,7 @@ struct ReferencePaceChart: View {
             .chartYAxis {
                 AxisMarks { v in
                     AxisGridLine().foregroundStyle(RW.Palette.separator)
-                    AxisValueLabel { if let s = v.as(Double.self) { Text(ReferencePaceFormat.pace(s).dropLast(2)) } }
+                    AxisValueLabel { if let s = v.as(Double.self) { Text(WorkoutFormat.paceShort(s)) } }
                 }
             }
             .frame(height: 140)
