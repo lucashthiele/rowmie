@@ -13,10 +13,12 @@ struct StoreFailure: LocalizedError {
 final class MemoryDocumentStore: DocumentStore {
     private var documents: [DocumentRef: Data] = [:]
     var failsLoading = false
+    /// Documents whose reading fails while the others still load.
+    var unreadable: Set<DocumentRef> = []
     var failsWriting = false
 
     func load<T: Codable>(_ type: T.Type, from ref: DocumentRef) async throws -> T? {
-        if failsLoading { throw StoreFailure() }
+        if failsLoading || unreadable.contains(ref) { throw StoreFailure() }
         return try documents[ref].map { try JSONDecoder().decode(T.self, from: $0) }
     }
 

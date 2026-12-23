@@ -14,18 +14,22 @@ extension PlanStore {
 
     /// Connects the store to persistence and restores the saved state.
     /// First launch (nothing saved yet) keeps the empty state (no active Plan) and persists it.
+    /// When reading fails, nothing is written until a later `attach` succeeds.
     func attach(_ store: any DocumentStore) async {
         persistence = store
         isRestoring = true
-        defer { isRestoring = false; setLoaded() }
+        isLoaded = false
+        defer { isRestoring = false; isLoaded = true }
         do {
             if let snapshot = try await store.load(PlanSnapshot.self, from: Self.snapshotRef) {
                 restore(snapshot)
             } else {
                 scheduleSave(immediately: true)
             }
+            loadFailed = false
             saveError = nil
         } catch {
+            loadFailed = true
             saveError = error.localizedDescription
         }
     }
@@ -37,7 +41,7 @@ extension PlanStore {
 
     /// Debounced write of the whole snapshot (one document; a personal Plan is a few KB).
     func scheduleSave(immediately: Bool = false) {
-        guard !isRestoring, let persistence else { return }
+        guard !isRestoring, !loadFailed, let persistence else { return }
         saveTask?.cancel()
         let snapshot = PlanSnapshot(plan: plan, sessions: sessions, closedPlans: closedPlans)
         saveTask = Task { [weak self] in
