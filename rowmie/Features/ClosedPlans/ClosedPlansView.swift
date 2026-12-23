@@ -140,11 +140,12 @@ struct ClosedPlansMessage: View {
     var body: some View {
         VStack(spacing: RW.Space.s3) {
             Image(systemName: icon).font(.largeTitle).foregroundStyle(RW.Palette.ink3).accessibilityHidden(true)
-            Text(title).font(.headline).foregroundStyle(RW.Palette.ink)
+            Text(title).font(.headline).foregroundStyle(RW.Palette.ink).multilineTextAlignment(.center)
             Text(message).font(.callout).foregroundStyle(RW.Palette.ink2).multilineTextAlignment(.center)
             if let retryTitle {
                 Button(retryTitle, action: onRetry)
                     .buttonStyle(.borderedProminent).controlSize(.large).buttonBorderShape(.capsule)
+                    .tint(RW.Palette.accent)
             }
         }
         .padding(RW.Space.s6)

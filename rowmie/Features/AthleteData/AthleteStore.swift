@@ -19,6 +19,8 @@ final class AthleteStore {
 
     /// True once persisted data has been read (or there is nothing to read).
     var isLoaded = false
+    /// True while the saved data could not be read. Nothing is written then, so it is never overwritten.
+    var loadFailed = false
     /// Last persistence error, surfaced so the UI can show a non-blocking notice.
     var saveError: String?
 
@@ -72,8 +74,10 @@ final class AthleteStore {
 
     /// Saves a new Reference Pace: becomes the current value and adds a point to the history.
     /// Persists immediately and returns whether it was written (true when there is no store attached).
+    /// Refused while the saved data could not be read: writing would replace the saved history.
     @discardableResult
     func saveReferencePace(time2000: Double, source: ReferencePaceSource = .manual, date: Date = .now) async -> Bool {
+        guard !loadFailed else { return false }
         var history = referencePace?.history ?? []
         history.append(AthleteDataPacePoint(date: date, paceSeconds: time2000 / 4))
         referencePace = AthleteDataReferencePaceDocument(time2000: time2000, date: date, source: source, history: history)
