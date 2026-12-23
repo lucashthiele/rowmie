@@ -9,7 +9,7 @@ struct OnboardingWelcomeStep: View {
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(RW.Palette.accent)
                 .accessibilityHidden(true)
-            Text("Rowna")
+            Text("Rowmie")
                 .font(.system(.largeTitle, design: .rounded).weight(.bold))
                 .foregroundStyle(RW.Palette.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -27,7 +27,7 @@ struct OnboardingHealthStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s6) {
             OnboardingHeader(symbol: "heart.text.square", title: "Apple Health",
-                             message: "O Rowna usa o Apple Health para calcular suas Zonas de FC e registrar seus Treinos.")
+                             message: "O Rowmie usa o Apple Health para calcular suas Zonas de FC e registrar seus Treinos.")
             VStack(alignment: .leading, spacing: RW.Space.s4) {
                 OnboardingInfoRow(symbol: "eye", title: "Lemos",
                                   detail: "FC de repouso, FC máxima ou idade, e peso.")
@@ -103,13 +103,13 @@ struct OnboardingRowerStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: RW.Space.s6) {
             OnboardingHeader(symbol: "antenna.radiowaves.left.and.right", title: "Remadora",
-                             message: "O Rowna usa o Bluetooth para ler pace, distância e stroke rate direto da sua Remadora.")
+                             message: "O Rowmie usa o Bluetooth para ler pace, distância e stroke rate direto da sua Remadora.")
             if !vm.bluetoothEnabled {
                 OnboardingNotice(title: "Bluetooth desligado",
                                  message: "Ligue o Bluetooth para procurar a Remadora. Você também pode conectar depois.")
             } else if vm.bluetooth == .denied {
                 OnboardingNotice(title: "Acesso ao Bluetooth negado",
-                                 message: "Sem Bluetooth, o Rowna não lê a Remadora e o Treino não registra pace nem distância. Libere nos Ajustes do iOS.")
+                                 message: "Sem Bluetooth, o Rowmie não lê a Remadora e o Treino não registra pace nem distância. Libere nos Ajustes do iOS.")
             } else if vm.isSearchingRower {
                 HStack(spacing: RW.Space.s3) {
                     ProgressView()

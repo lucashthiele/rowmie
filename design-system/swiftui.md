@@ -10,7 +10,7 @@ Cada token de cor vira um **Color Set** em `Assets.xcassets/Colors/` com aparên
 enum Appearance: String, CaseIterable { case dark, light, system }
 
 @main
-struct RownaApp: App {
+struct RowmieApp: App {
     @AppStorage("appearance") private var appearance: Appearance = .dark
 
     var body: some Scene {

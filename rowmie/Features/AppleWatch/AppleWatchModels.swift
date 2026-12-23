@@ -19,7 +19,7 @@ enum AppleWatchMock {
 }
 
 /// Local tokens (no UIKit) — mirror the dark values of `RW.Palette`,
-/// since the watchOS target does not share `rowna/Shared/RWTheme.swift` (it uses UIKit).
+/// since the watchOS target does not share `rowmie/Shared/RWTheme.swift` (it uses UIKit).
 enum AppleWatchTheme {
     static let bg = Color(red: 0x0a / 255, green: 0x0d / 255, blue: 0x0f / 255)
     static let surface = Color(red: 0x15 / 255, green: 0x19 / 255, blue: 0x1c / 255)

@@ -1,4 +1,4 @@
-# Rowna — Telas da v1
+# Rowmie — Telas da v1
 
 Inventário das telas necessárias para cobrir o [escopo da v1](escopo-v1.md). Termos em **negrito** seguem o [GLOSSARY.md](GLOSSARY.md); componentes e tokens estão em [`design-system/`](../design-system/README.md).
 
@@ -78,7 +78,7 @@ Regras vindas do design system: quatro abas (Hoje, Plano, Progresso, Ajustes); T
 
 **Passos (um por tela, pulável quando indicado):**
 
-1. **Boas-vindas**: nome "Rowna" em SF Pro Rounded Bold, uma frase do que o app faz, botão primário "Começar".
+1. **Boas-vindas**: nome "Rowmie" em SF Pro Rounded Bold, uma frase do que o app faz, botão primário "Começar".
 2. **Apple Health**: explica o que é lido (FC de repouso, FC máxima ou idade, peso) e gravado (treino de remo indoor). Botão "Permitir acesso". Se negado, o app segue com entrada manual no passo 3.
 3. **Perfil de FC**: confirma FC de repouso e FC máxima (preenchidos do Health quando houver; senão campos manuais ou idade). Mostra as **Zonas de FC** resultantes.
 4. **Remadora**: pede permissão de Bluetooth e procura a Remadora (ver tela 21). Pulável ("Conectar depois").
@@ -130,7 +130,7 @@ Regras vindas do design system: quatro abas (Hoje, Plano, Progresso, Ajustes); T
 - Botão primário "Começar" (habilitado com Remadora conectada); Watch é opcional — sem ele o Treino roda sem FC e sem Alvo de zona.
 - Botão secundário "Cancelar".
 
-**Estados:** procurando Remadora; Remadora não encontrada (dica: ligar a máquina, fechar outros apps); Watch sem app aberto (pede abrir o Rowna no relógio).
+**Estados:** procurando Remadora; Remadora não encontrada (dica: ligar a máquina, fechar outros apps); Watch sem app aberto (pede abrir o Rowmie no relógio).
 
 ---
 
@@ -257,7 +257,7 @@ Regras vindas do design system: quatro abas (Hoje, Plano, Progresso, Ajustes); T
 3. **Datas**: data de início ou data da prova (conforme o modelo); o app calcula o resto e mostra a duração resultante.
 4. **Pace de referência**: se ainda não houver, informa que a Plano começa com a **Sessão de teste** (obrigatória) ou permite entrada manual; se já houver, mostra o valor e permite remover a Sessão de teste inicial.
 5. **Prévia**: semanas coloridas por fase, primeira semana detalhada, aviso de que criar um Plano encerra o ativo atual. Botão primário "Criar Plano".
-6. **Calendário** (se ativado nos Ajustes): confirma criar eventos no calendário "Rowna".
+6. **Calendário** (se ativado nos Ajustes): confirma criar eventos no calendário "Rowmie".
 
 **Regra:** só um Plano ativo por vez; se já houver um, confirma encerrá-lo antes de criar.
 
@@ -393,7 +393,7 @@ Regras vindas do design system: quatro abas (Hoje, Plano, Progresso, Ajustes); T
 
 ### 22. Calendário e horários — Novo
 
-**Conteúdo:** interruptor de publicação no calendário "Rowna"; horário padrão geral e exceção opcional por dia da semana; texto lembrando que a sincronização é só de ida (mudanças feitas no app Calendário não reagendam a Sessão); aviso de que mudar o padrão afeta só Sessões futuras não editadas à mão.
+**Conteúdo:** interruptor de publicação no calendário "Rowmie"; horário padrão geral e exceção opcional por dia da semana; texto lembrando que a sincronização é só de ida (mudanças feitas no app Calendário não reagendam a Sessão); aviso de que mudar o padrão afeta só Sessões futuras não editadas à mão.
 
 ---
 

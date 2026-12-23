@@ -37,7 +37,7 @@ struct CalendarScheduleView: View {
             VStack(alignment: .leading, spacing: RW.Space.s3) {
                 Label("Sem acesso ao Calendário", systemImage: "exclamationmark.triangle.fill")
                     .font(.headline).foregroundStyle(RW.Palette.caution)
-                Text("Permita o acesso ao Calendário em Ajustes do iOS para publicar as Sessões no calendário “Rowna”.")
+                Text("Permita o acesso ao Calendário em Ajustes do iOS para publicar as Sessões no calendário “Rowmie”.")
                     .font(.subheadline).foregroundStyle(RW.Palette.ink)
                 Button("Abrir Ajustes do iOS", action: onOpenSystemSettings)
                     .buttonStyle(.bordered)
@@ -53,7 +53,7 @@ struct CalendarScheduleView: View {
             Toggle(isOn: $state.publishEnabled) {
                 VStack(alignment: .leading, spacing: RW.Space.s1) {
                     Text("Publicar no Calendário").font(.body)
-                    Text("Cria as Sessões do Plano no calendário “Rowna”.")
+                    Text("Cria as Sessões do Plano no calendário “Rowmie”.")
                         .font(.footnote).foregroundStyle(RW.Palette.ink2)
                 }
             }

@@ -39,7 +39,7 @@ struct WatchPairingView: View {
             VStack(spacing: 0) {
                 WatchPairingStatusRow(title: "Pareado com o iPhone", ok: viewModel.status.isPaired)
                 Divider().overlay(RW.Palette.separator)
-                WatchPairingStatusRow(title: "App Rowna instalado", ok: viewModel.status.isAppInstalled)
+                WatchPairingStatusRow(title: "App Rowmie instalado", ok: viewModel.status.isAppInstalled)
                 Divider().overlay(RW.Palette.separator)
                 WatchPairingStatusRow(title: "Watch ao alcance", ok: viewModel.status.isReachable)
             }
@@ -49,7 +49,7 @@ struct WatchPairingView: View {
                                    tint: RW.Palette.caution, background: RW.Palette.cautionSoft)
             } else if !viewModel.status.isAppInstalled {
                 WatchPairingNotice(icon: "arrow.down.app.fill", title: "Instale o app no Watch",
-                                   text: "No app Watch do iPhone, procure o Rowna e toque em Instalar.",
+                                   text: "No app Watch do iPhone, procure o Rowmie e toque em Instalar.",
                                    tint: RW.Palette.info, background: RW.Palette.infoSoft)
             }
         }
@@ -60,7 +60,7 @@ struct WatchPairingView: View {
         VStack(alignment: .leading, spacing: RW.Space.s3) {
             Text("Como abrir o app no Watch").metricLabel().accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: RW.Space.s3) {
-                WatchPairingStep(number: 1, text: "Pressione a Digital Crown e abra o app Rowna.")
+                WatchPairingStep(number: 1, text: "Pressione a Digital Crown e abra o app Rowmie.")
                 WatchPairingStep(number: 2, text: "Deixe o app aberto: ele mostra “Aguardando o iPhone”.")
                 WatchPairingStep(number: 3, text: "Inicie o Treino no iPhone. O Watch envia a FC sozinho.")
             }

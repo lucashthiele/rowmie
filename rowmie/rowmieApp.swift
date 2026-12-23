@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct rownaApp: App {
+struct rowmieApp: App {
     /// Reads the theme / onboarding flag from a synchronous UserDefaults cache, so there is no flash before loading.
     @State private var athlete = AthleteStore()
     @State private var cloud = CloudSession()

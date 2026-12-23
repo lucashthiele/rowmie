@@ -97,7 +97,7 @@ private struct RowerStatusCard: View {
         case .connected: "Pronta para o Treino. Os dados chegam a cada golpe."
         case .disconnected: "A conexão foi perdida. Remar de novo não reconecta sozinho fora de um Treino."
         case .bluetoothOff: "O Bluetooth está desligado. Ative-o em Ajustes para conectar."
-        case .noPermission: "O Rowna não tem permissão de Bluetooth. Permita em Ajustes do iPhone."
+        case .noPermission: "O Rowmie não tem permissão de Bluetooth. Permita em Ajustes do iPhone."
         }
     }
 

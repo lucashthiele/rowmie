@@ -20,24 +20,24 @@
     },
   ],
   "files": [
-    { "kind": "folder", "path": "rowna", "target-membership": [ "rowna" ] },
-    { "kind": "folder", "path": "rowna Watch", "target-membership": [ "rowna Watch" ] },
-    { "path": "rowna/Features/AppleWatch/AppleWatchView.swift", "target-membership": [ "rowna Watch/compile-sources" ] },
-    { "path": "rowna/Features/AppleWatch/AppleWatchModels.swift", "target-membership": [ "rowna Watch/compile-sources" ] },
+    { "kind": "folder", "path": "rowmie", "target-membership": [ "rowmie" ] },
+    { "kind": "folder", "path": "rowmie Watch", "target-membership": [ "rowmie Watch" ] },
+    { "path": "rowmie/Features/AppleWatch/AppleWatchView.swift", "target-membership": [ "rowmie Watch/compile-sources" ] },
+    { "path": "rowmie/Features/AppleWatch/AppleWatchModels.swift", "target-membership": [ "rowmie Watch/compile-sources" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/rowna.app", "id": "A0E6008330964EC800A2CA5D", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/rowna Watch.app", "id": "A0E6008330964EC800A2CA6D", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/rowmie.app", "id": "A0E6008330964EC800A2CA5D", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/rowmie Watch.app", "id": "A0E6008330964EC800A2CA6D", "type": "wrapper.application", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "rowna",
+      "name": "rowmie",
       "id": "A0E6008230964EC800A2CA5D",
-      "product": "Products/rowna.app",
+      "product": "Products/rowmie.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -88,9 +88,9 @@
         "TARGETED_DEVICE_FAMILY": "1,2",
       },
     }, {
-      "name": "rowna Watch",
+      "name": "rowmie Watch",
       "id": "A0E6008230964EC800A2CA6C",
-      "product": "Products/rowna Watch.app",
+      "product": "Products/rowmie Watch.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -103,7 +103,7 @@
         "DEVELOPMENT_TEAM": "H2ZZ569AL5",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "INFOPLIST_KEY_CFBundleDisplayName": "Rowna",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Rowmie",
         "INFOPLIST_KEY_WKApplication": "YES",
         "INFOPLIST_KEY_WKWatchOnly": "YES",
         "LD_RUNPATH_SEARCH_PATHS": [

@@ -10,7 +10,7 @@ O app é de uso pessoal e era local-only. Com a distribuição por conta Apple g
 
 - **Cloud Firestore** guarda os dados em `users/{uid}/…`; o cache offline do SDK mantém o app utilizável sem rede.
 - **Firebase Auth anônimo** identifica o dispositivo sem exigir login (Sign in with Apple exige conta paga).
-- Features dependem do protocolo `DocumentStore` (`rowna/Cloud/`), nunca do Firebase diretamente. Há duas implementações: `FirestoreDocumentStore` e `LocalDocumentStore` (arquivos JSON em Application Support).
+- Features dependem do protocolo `DocumentStore` (`rowmie/Cloud/`), nunca do Firebase diretamente. Há duas implementações: `FirestoreDocumentStore` e `LocalDocumentStore` (arquivos JSON em Application Support).
 - Sem `GoogleService-Info.plist` no bundle, ou se o login falhar em 5 s, o app roda em modo **local-only** com `LocalDocumentStore`.
 - Coleções: `plan/current`, `workouts/{id}`, `athlete/{profile|referencePace|settings}`. Regras em `firebase/firestore.rules`.
 

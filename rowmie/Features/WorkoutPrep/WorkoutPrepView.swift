@@ -99,7 +99,7 @@ struct WorkoutPrepView: View {
         case .connected(let bpm): "\(bpm) bpm"
         case .connecting: "conectando…"
         case .disconnected: "toque para reconectar"
-        case .appNotOpen: "Rowna fechado · toque para reconectar"
+        case .appNotOpen: "Rowmie fechado · toque para reconectar"
         }
     }
 
@@ -120,7 +120,7 @@ struct WorkoutPrepView: View {
             }
             if case .appNotOpen = viewModel.watch {
                 WorkoutPrepNotice(symbol: "applewatch", tint: RW.Palette.info, soft: RW.Palette.infoSoft,
-                                    title: "Abra o Rowna no relógio",
+                                    title: "Abra o Rowmie no relógio",
                                     message: "O Apple Watch só envia a FC com o app aberto.")
             }
             if let note = viewModel.watchIsOptionalNote {

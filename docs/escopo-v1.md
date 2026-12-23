@@ -1,4 +1,4 @@
-# Rowna — Escopo da v1
+# Rowmie — Escopo da v1
 
 App iOS de uso pessoal para treinar na remadora Bolin HCJ-CK06, no estilo do Runna. Termos em **negrito** seguem o [GLOSSARY.md](GLOSSARY.md); decisões de arquitetura estão em [adr/](adr/).
 
@@ -34,7 +34,7 @@ App iOS de uso pessoal para treinar na remadora Bolin HCJ-CK06, no estilo do Run
 ## Treino
 
 - O iPhone conecta à remadora via Bluetooth (provavelmente FTMS — **a confirmar** com nRF Connect, serviço `0x1826`/`0x2AD1`). Campos que a remadora não enviar (ex.: pace, potência) são calculados no app.
-- A remadora aceita uma conexão por vez: Kinomap e Rowna não leem simultaneamente.
+- A remadora aceita uma conexão por vez: Kinomap e Rowmie não leem simultaneamente.
 - Tela no iPhone: Bloco atual, restante, pace atual × Alvo, stroke rate, FC, próximo Bloco.
 - Avisos de voz por cima da música: troca de Bloco, contagem regressiva, desvio do Alvo, resumo periódico opcional.
 - Apple Watch apenas como sensor de FC ao vivo ([ADR 0001](adr/0001-watch-como-sensor-de-fc.md)).
@@ -56,7 +56,7 @@ App iOS de uso pessoal para treinar na remadora Bolin HCJ-CK06, no estilo do Run
 
 ## Apple Calendar
 
-- Calendário dedicado "Rowna"; cada Sessão vira um evento com resumo dos Blocos.
+- Calendário dedicado "Rowmie"; cada Sessão vira um evento com resumo dos Blocos.
 - Mão única, app → calendário ([ADR 0002](adr/0002-calendario-mao-unica.md)).
 - Horário do evento vem dos Ajustes: horário padrão geral com exceção opcional por dia da semana; ajustável por Sessão. Mudar o padrão afeta só Sessões futuras não editadas à mão.
 

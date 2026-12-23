@@ -44,14 +44,14 @@ enum BackupFailure: Equatable {
     var message: String {
         switch self {
         case .inaccessibleFolder: "Escolha a pasta de novo no app Arquivos. Seus dados continuam neste aparelho."
-        case .invalidFile: "O arquivo não parece um backup do Rowna. Seus dados atuais não foram alterados."
+        case .invalidFile: "O arquivo não parece um backup do Rowmie. Seus dados atuais não foram alterados."
         case .noSpace: "Libere espaço no local escolhido ou escolha outra pasta."
         }
     }
 }
 
 enum BackupMock {
-    static let folder = BackupFolder(name: "Rowna Backup", location: "iCloud Drive")
+    static let folder = BackupFolder(name: "Rowmie Backup", location: "iCloud Drive")
     static let lastBackup = Date(timeIntervalSinceNow: -3 * 3600)
 }
 

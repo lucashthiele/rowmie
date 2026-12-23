@@ -1,4 +1,4 @@
-Rowna é um app iOS nativo (SwiftUI, iOS 18+) para treinar na remadora indoor: monta um Plano, guia cada Treino com Avisos de voz e registra o resultado no Apple Health. Este sistema descreve a interface **nativa**. As prévias em HTML aqui são só referência visual: no app tudo é SwiftUI, com componentes do sistema sempre que existirem (`NavigationStack`, `TabView`, `List(.insetGrouped)`, `Button`, `Gauge`, Swift Charts). O mapeamento token → Swift está na seção **SwiftUI**.
+Rowmie é um app iOS nativo (SwiftUI, iOS 18+) para treinar na remadora indoor: monta um Plano, guia cada Treino com Avisos de voz e registra o resultado no Apple Health. Este sistema descreve a interface **nativa**. As prévias em HTML aqui são só referência visual: no app tudo é SwiftUI, com componentes do sistema sempre que existirem (`NavigationStack`, `TabView`, `List(.insetGrouped)`, `Button`, `Gauge`, Swift Charts). O mapeamento token → Swift está na seção **SwiftUI**.
 
 ## Princípios
 
@@ -75,7 +75,7 @@ A **tela de Treino é sempre escura**, mesmo com Claro escolhido (`.preferredCol
 - Símbolos do domínio: Remadora `figure.rowing`, FC `heart.fill`, Watch `applewatch`, conexão `antenna.radiowaves.left.and.right`, Sessão de teste `stopwatch`, Recorde pessoal `trophy`, Aviso de voz `speaker.wave.2`, Pausa automática `pause.circle`, Treino livre `infinity`, Calendário `calendar.badge.clock`, Apple Health `heart.text.square`.
 - Estados: no alvo `checkmark`, lento `arrow.up`, rápido `arrow.down`, Parcial `circle.lefthalf.filled`, Pulada `minus`, Pendente `circle`.
 - As prévias HTML deste sistema desenham aproximações simples desses símbolos; no app, use o SF Symbol nomeado.
-- Não há logotipo: o nome "Rowna" aparece em SF Pro Rounded Bold quando precisar aparecer. O ícone do app ainda não foi desenhado.
+- Não há logotipo: o nome "Rowmie" aparece em SF Pro Rounded Bold quando precisar aparecer. O ícone do app ainda não foi desenhado.
 
 ## Componentes
 

@@ -29,7 +29,7 @@ enum WatchPairingError: Equatable {
     }
     var message: String {
         switch self {
-        case .notReachable: "Abra o app Rowna no Watch e mantenha o iPhone por perto."
+        case .notReachable: "Abra o app Rowmie no Watch e mantenha o iPhone por perto."
         case .noPermission: "Permita o acesso à frequência cardíaca em Ajustes > Saúde."
         case .noReading: "Ajuste o relógio ao pulso e tente de novo."
         }
@@ -46,7 +46,7 @@ final class WatchPairingViewModel {
     /// Overall state used by the header card.
     var headline: String {
         if !status.isPaired { return "Apple Watch não pareado" }
-        if !status.isAppInstalled { return "App Rowna não instalado" }
+        if !status.isAppInstalled { return "App Rowmie não instalado" }
         return status.isReachable ? "Pronto para treinar" : "Watch fora de alcance"
     }
     var canTest: Bool { status.isPaired && status.isAppInstalled && !isTesting }

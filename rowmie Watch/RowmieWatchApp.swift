@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct RownaWatchApp: App {
+struct RowmieWatchApp: App {
     var body: some Scene {
         WindowGroup {
             AppleWatchView()

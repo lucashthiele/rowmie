@@ -1,4 +1,4 @@
-# Rowna
+# Rowmie
 
 App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do Runna: planos de treino por semana, execução guiada com métricas ao vivo e histórico de progresso.
 
@@ -24,8 +24,8 @@ App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do
 
 | Pasta | Conteúdo |
 |---|---|
-| `rowna/` | Código-fonte do app (SwiftUI) |
-| `rowna.xcodeproj/` | Projeto Xcode |
+| `rowmie/` | Código-fonte do app (SwiftUI) |
+| `rowmie.xcodeproj/` | Projeto Xcode |
 | `design-system/` | Tokens, componentes e protótipos HTML das telas ([README](design-system/README.md)) |
 | `docs/` | Escopo, telas, glossário e decisões de arquitetura |
 
@@ -38,14 +38,14 @@ App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do
 
 ## Como rodar
 
-1. Abra `rowna.xcodeproj` no Xcode.
+1. Abra `rowmie.xcodeproj` no Xcode.
 2. Selecione seu iPhone como destino e configure seu Apple ID em *Signing & Capabilities*.
 3. Rode o app (⌘R). Com conta gratuita, reinstale a cada 7 dias.
 
 ## Firebase
 
 1. No [console do Firebase](https://console.firebase.google.com), crie um projeto e adicione um app iOS com o bundle id `com.lucashthiele.rowna`.
-2. Baixe o `GoogleService-Info.plist` e coloque em `rowna/` (o arquivo é ignorado pelo git).
+2. Baixe o `GoogleService-Info.plist` e coloque em `rowmie/` (o arquivo é ignorado pelo git).
 3. *Authentication → Sign-in method*: ative **Anônimo**.
 4. *Firestore Database*: crie o banco (modo produção) e publique `firebase/firestore.rules`.
 
@@ -57,4 +57,4 @@ Interface e avisos de voz em pt-BR; código em inglês.
 
 ## Apple Watch (target watchOS)
 
-O projeto tem um segundo target/scheme, `rowna Watch` (bundle id `com.lucashthiele.rowna.watchkitapp`, watchOS 27.2, app standalone), cujo ponto de entrada é `rowna Watch/RownaWatchApp.swift` exibindo `AppleWatchView`. Ele compila apenas `rowna Watch/` e `AppleWatchView.swift`/`AppleWatchModels.swift` de `rowna/Features/AppleWatch` (membership por arquivo em `rowna.xcodeproj/project.xcproj`); o target iOS `rowna` continua compilando a pasta inteira, sem alterações. Para compilar: `xcodebuild -scheme "rowna Watch" -destination 'generic/platform=watchOS Simulator' build`; para rodar, escolha o scheme `rowna Watch` no Xcode com um simulador de Apple Watch.
+O projeto tem um segundo target/scheme, `rowmie Watch` (bundle id `com.lucashthiele.rowna.watchkitapp`, watchOS 27.2, app standalone), cujo ponto de entrada é `rowmie Watch/RowmieWatchApp.swift` exibindo `AppleWatchView`. Ele compila apenas `rowmie Watch/` e `AppleWatchView.swift`/`AppleWatchModels.swift` de `rowmie/Features/AppleWatch` (membership por arquivo em `rowmie.xcodeproj/project.xcproj`); o target iOS `rowmie` continua compilando a pasta inteira, sem alterações. Para compilar: `xcodebuild -scheme "rowmie Watch" -destination 'generic/platform=watchOS Simulator' build`; para rodar, escolha o scheme `rowmie Watch` no Xcode com um simulador de Apple Watch.

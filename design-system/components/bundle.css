@@ -1,4 +1,4 @@
-/* Rowna — estilos de referência das prévias HTML. No app, cada classe corresponde a uma View SwiftUI. */
+/* Rowmie — estilos de referência das prévias HTML. No app, cada classe corresponde a uma View SwiftUI. */
 * { box-sizing: border-box; }
 body { margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
 .metricHero, .metricXL, .metricLG, .metricMD, .rw-num { font-variant-numeric: tabular-nums; }

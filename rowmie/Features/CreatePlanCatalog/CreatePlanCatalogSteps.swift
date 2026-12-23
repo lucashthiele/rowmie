@@ -115,7 +115,7 @@ struct CreatePlanCatalogDatesStep: View {
         let race = vm.template?.dateKind == .race
         CreatePlanCatalogStepLayout {
             CreatePlanCatalogHeader(step: .dates, title: race ? "Quando é a prova?" : "Quando você começa?",
-                                        subtitle: race ? "O Rowna calcula o início para chegar preparado." : "O Rowna calcula o fim a partir do início.")
+                                        subtitle: race ? "O Rowmie calcula o início para chegar preparado." : "O Rowmie calcula o fim a partir do início.")
             DatePicker(race ? "Data da prova" : "Data de início", selection: $vm.date, displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .environment(\.locale, CreatePlanCatalogFormat.locale)
@@ -302,7 +302,7 @@ struct CreatePlanCatalogCalendarStep: View {
                                         subtitle: "Quer ver as Sessões no seu calendário?")
             HStack(alignment: .top, spacing: RW.Space.s3) {
                 Image(systemName: "calendar.badge.clock").font(.title2).foregroundStyle(RW.Palette.accent).accessibilityHidden(true)
-                Text("O Rowna cria um evento para cada Sessão no calendário \"Rowna\". Você pode apagar o calendário a qualquer momento.")
+                Text("O Rowmie cria um evento para cada Sessão no calendário \"Rowmie\". Você pode apagar o calendário a qualquer momento.")
                     .font(.body).foregroundStyle(RW.Palette.ink)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

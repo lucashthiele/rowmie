@@ -1,4 +1,4 @@
-# Rowna
+# Rowmie
 
 App iOS pessoal de treino em remadora indoor: monta planos de treino, guia e registra as sessões lendo os dados da remadora, no estilo do Runna.
 

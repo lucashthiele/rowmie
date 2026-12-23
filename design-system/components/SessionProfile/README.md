@@ -1,6 +1,6 @@
 # SessionProfile
 
-O Perfil da Sessão: uma barra por Bloco, largura = duração, altura = intensidade, cor = tipo de Bloco. É a assinatura visual do Rowna.
+O Perfil da Sessão: uma barra por Bloco, largura = duração, altura = intensidade, cor = tipo de Bloco. É a assinatura visual do Rowmie.
 
 **SwiftUI:** `GeometryReader` + `HStack(alignment: .bottom, spacing: 2)` de `UnevenRoundedRectangle(topLeadingRadius: 6, topTrailingRadius: 6, …)`, ou um `Chart` com `RectangleMark(xStart:xEnd:yEnd:)`. `accessibilityLabel` lista os Blocos em texto ("Aquecimento 10 min, 4 vezes 1000 m trabalho e 3 min descanso, desaquecimento 8 min").
 
