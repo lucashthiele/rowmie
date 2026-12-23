@@ -2,8 +2,10 @@ name: CI
 
 on:
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'design-system', 'firebase/**']
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'design-system', 'firebase/**']
 
 permissions:
   contents: read
@@ -25,9 +27,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6
+        # Keeps Firebase compiled. The app itself is always rebuilt: a checkout makes its files newer than the cache.
         with:
-          path: ${{ env.PACKAGES }}
-          key: spm-${{ runner.os }}-${{ hashFiles('rowmie.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          path: |
+            ${{ env.PACKAGES }}
+            .build/derived/Build
+          key: ios-xcode27.2-${{ hashFiles('rowmie.xcodeproj/project.xcproj', 'rowmie.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
       # Built before any simulator starts: a booted simulator can overload this runner (actions/runner-images#15553).
       - name: Build
         run: |
