@@ -3,17 +3,20 @@ import SwiftUI
 @main
 struct rowmieApp: App {
     /// Reads the theme / onboarding flag from a synchronous UserDefaults cache, so there is no flash before loading.
-    @State private var athlete = AthleteStore()
+    /// nil while the app hosts the unit tests, which must not read saved preferences.
+    @State private var athlete: AthleteStore?
     @State private var cloud = CloudSession()
 
     init() {
         // Must run before any Firebase API; no-op (local-only mode) when GoogleService-Info.plist is absent.
-        if AppLaunchMode.current == .app { _ = CloudSession.configureFirebaseIfPossible() }
+        guard AppLaunchMode.current == .app else { return }
+        _ = CloudSession.configureFirebaseIfPossible()
+        _athlete = State(initialValue: AthleteStore())
     }
 
     var body: some Scene {
         WindowGroup {
-            if AppLaunchMode.current == .app {
+            if let athlete {
                 // Shown immediately: tabs render skeletons until `CloudSession` is ready and the stores have restored.
                 RootView()
                     .environment(cloud)
@@ -25,10 +28,10 @@ struct rowmieApp: App {
     }
 
     private var scheme: ColorScheme? {
-        switch athlete.appearance {
+        switch athlete?.appearance {
         case .dark: .dark
         case .light: .light
-        case .system: nil
+        case .system, nil: nil
         }
     }
 }

@@ -4,9 +4,9 @@ import Testing
 
 @Suite("Create a Plan from the catalog")
 struct CreatePlanCatalogTests {
-    private let vm = CreatePlanCatalogViewModel(hasPlanActive: false, calendarEnabled: false)
+    private let vm = CreatePlanCatalogViewModel(hasPlanActive: false, calendarEnabled: false, clock: { day(2026, 10, 12).addingTimeInterval(23 * 3600) })
     private let beginner = CreatePlanCatalogTemplate.catalog[0], race = CreatePlanCatalogTemplate.catalog[1]
-    private func inDays(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: Calendar.current.startOfDay(for: .now))! }
+    private func inDays(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: day(2026, 10, 12))! }
 
     @Test("Choosing a template brings its default frequency and days")
     func choose() {
@@ -40,6 +40,8 @@ struct CreatePlanCatalogTests {
         #expect(!vm.datesValid)
         #expect(vm.errorDates == nil)
         #expect(vm.start == vm.date && vm.end == vm.date)
+        // The suggested date is tomorrow.
+        #expect(Calendar.current.isDate(vm.date, inSameDayAs: inDays(1)))
         vm.choose(beginner)
         vm.date = inDays(0)
         #expect(vm.next(from: .dates))
