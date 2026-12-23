@@ -76,9 +76,9 @@ struct WorkoutDetailView: View {
             title: "Pace", summary: data.showsTargets ? data.onTargetSummary : nil,
             points: data.pace, bands: data.bands, color: RW.Palette.ink, isInverted: true,
             target: data.showsTargets ? data.paceTargetLower...data.paceTargetUpper : nil,
-            format: { WorkoutDetailData.formatPace($0) },
-            a11yDescription: "Pace de \(WorkoutDetailData.formatPace(data.pace.map(\.value).min() ?? 0)) a \(WorkoutDetailData.formatPace(data.pace.map(\.value).max() ?? 0)) por 500 metros"
-                + (data.showsTargets ? ". Alvo entre \(WorkoutDetailData.formatPace(data.paceTargetLower)) e \(WorkoutDetailData.formatPace(data.paceTargetUpper)). \(data.onTargetSummary)" : ""))
+            format: { WorkoutFormat.paceShort($0) },
+            a11yDescription: "Pace de \(WorkoutFormat.paceShort(data.pace.map(\.value).min() ?? 0)) a \(WorkoutFormat.paceShort(data.pace.map(\.value).max() ?? 0)) por 500 metros"
+                + (data.showsTargets ? ". Alvo entre \(WorkoutFormat.paceShort(data.paceTargetLower)) e \(WorkoutFormat.paceShort(data.paceTargetUpper)). \(data.onTargetSummary)" : ""))
     }
 
     private var strokeChart: some View {
@@ -152,12 +152,6 @@ struct WorkoutDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .rwCard()
         }
-    }
-}
-
-extension WorkoutDetailData {
-    static func formatPace(_ s: Double) -> String {
-        String(format: "%d:%02d", Int(s) / 60, Int(s) % 60)
     }
 }
 
