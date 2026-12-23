@@ -42,5 +42,3 @@ Se nenhuma servir ou houver dúvida entre duas, pergunte antes de criar.
 2. Resuma o que foi feito e o resultado dos testes.
 3. **Pare.** Só abra o PR quando eu disser explicitamente para abrir.
 4. Quando eu disser, escreva o PR com a skill `/mattpocock-skills:pr`.
-5. Logo depois de abrir o PR, comente `@coderabbitai review` nele. O CodeRabbit
-   não revisa sozinho repositórios públicos com menos de 10 estrelas.
