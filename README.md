@@ -25,6 +25,7 @@ App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do
 | Pasta | Conteúdo |
 |---|---|
 | `rowmie/` | Código-fonte do app (SwiftUI) |
+| `rowmieTests/` | Testes automatizados (Swift Testing) |
 | `rowmie.xcodeproj/` | Projeto Xcode |
 | `design-system/` | Tokens, componentes e protótipos HTML das telas ([README](design-system/README.md)). Submódulo do repo [rowmie-design-system](https://github.com/lucashthiele/rowmie-design-system) |
 | `docs/` | Escopo, telas, glossário e decisões de arquitetura |
@@ -43,6 +44,22 @@ Antes de tudo, baixe o design system: `git submodule update --init`.
 1. Abra `rowmie.xcodeproj` no Xcode.
 2. Selecione seu iPhone como destino e configure seu Apple ID em *Signing & Capabilities*.
 3. Rode o app (⌘R). Com conta gratuita, reinstale a cada 7 dias.
+
+## Testes
+
+No Xcode, ⌘U com o scheme `rowmie`. No terminal, com verificação de cobertura:
+
+```sh
+rm -rf .build/tests.xcresult
+xcodebuild test -project rowmie.xcodeproj -scheme rowmie \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+  -parallel-testing-worker-count 1 -resultBundlePath .build/tests.xcresult
+scripts/check_coverage.py .build/tests.xcresult
+```
+
+A cobertura da lógica precisa ficar acima de 90%. Views, tokens de design, adaptadores do Firebase, cores, ícones e dados de exemplo ficam fora da conta; as regras estão em `scripts/check_coverage.py`. Durante os testes o app não inicia o Firebase nem a interface (`AppLaunchMode`).
+
+A [CI](.github/workflows/ci.yml) roda a cada PR e a cada push na `main`: compila e testa o app iOS, verifica a cobertura e compila o app do Watch.
 
 ## Firebase
 

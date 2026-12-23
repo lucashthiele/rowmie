@@ -8,17 +8,19 @@ struct rowmieApp: App {
 
     init() {
         // Must run before any Firebase API; no-op (local-only mode) when GoogleService-Info.plist is absent.
-        _ = CloudSession.configureFirebaseIfPossible()
+        if AppLaunchMode.current == .app { _ = CloudSession.configureFirebaseIfPossible() }
     }
 
     var body: some Scene {
         WindowGroup {
-            // Shown immediately: tabs render skeletons until `CloudSession` is ready and the stores have restored.
-            RootView()
-                .environment(cloud)
-                .environment(athlete)
-                .preferredColorScheme(scheme)
-            .task { await cloud.bootstrap() }
+            if AppLaunchMode.current == .app {
+                // Shown immediately: tabs render skeletons until `CloudSession` is ready and the stores have restored.
+                RootView()
+                    .environment(cloud)
+                    .environment(athlete)
+                    .preferredColorScheme(scheme)
+                    .task { await cloud.bootstrap() }
+            }
         }
     }
 

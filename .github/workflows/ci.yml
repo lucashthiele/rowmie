@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The app targets iOS and watchOS 27.2, only available on the xcode-27 image.
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  PACKAGES: ${{ github.workspace }}/.build/packages
+
+jobs:
+  ios:
+    name: iOS (build and test)
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.PACKAGES }}
+          key: spm-${{ runner.os }}-${{ hashFiles('rowmie.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+      # Built before any simulator starts: a booted simulator can overload this runner (actions/runner-images#15553).
+      - name: Build
+        run: |
+          xcodebuild build-for-testing -project rowmie.xcodeproj -scheme rowmie \
+            -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+            -derivedDataPath .build/derived -clonedSourcePackagesDirPath "$PACKAGES" \
+            -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO
+      - name: Test
+        timeout-minutes: 25
+        run: |
+          xcodebuild test-without-building -project rowmie.xcodeproj -scheme rowmie \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' -destination-timeout 600 \
+            -derivedDataPath .build/derived -clonedSourcePackagesDirPath "$PACKAGES" \
+            -parallel-testing-worker-count 1 -resultBundlePath .build/tests.xcresult CODE_SIGNING_ALLOWED=NO
+      - name: Coverage
+        run: scripts/check_coverage.py .build/tests.xcresult --min 90
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: tests.xcresult
+          path: .build/tests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
+  watch:
+    name: watchOS (build)
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.PACKAGES }}
+          key: spm-${{ runner.os }}-${{ hashFiles('rowmie.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+      - name: Build
+        run: |
+          xcodebuild build -project rowmie.xcodeproj -scheme 'rowmie Watch' \
+            -destination 'generic/platform=watchOS Simulator' ARCHS=arm64 \
+            -derivedDataPath .build/derived -clonedSourcePackagesDirPath "$PACKAGES" \
+            -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO
