@@ -1,6 +1,6 @@
 # 0004 — Firebase (Firestore + Auth anônimo) como camada de persistência
 
-**Status:** aceito (substitui a decisão original de "sem backend/nuvem" e de SwiftData como armazenamento).
+**Status:** aceito (substitui a decisão original de "sem backend/nuvem" e de SwiftData como armazenamento). O login anônimo e o modo local-only foram substituídos pela [ADR 0007](0007-login-obrigatorio.md); o Firestore continua.
 
 ## Contexto
 
