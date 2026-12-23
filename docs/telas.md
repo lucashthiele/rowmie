@@ -74,7 +74,9 @@ Regras vindas do design system: quatro abas (Hoje, Plano, Progresso, Ajustes); T
 
 ### 1. Onboarding
 
-**Objetivo:** deixar o app pronto para o primeiro Treino: permissões, dados de FC, Remadora e **Plano**.
+**Objetivo:** deixar o app pronto para o primeiro Treino: permissões, dados de FC, Remadora, login e **Plano**.
+
+**Em revisão (LUC-150):** os passos abaixo são os do app pessoal. Já está decidido que o login é obrigatório antes do Primeiro Plano, com entrada antecipada para quem já tem conta ([ADR 0007](adr/0007-login-obrigatorio.md)), e que a unidade de peso é sugerida e editável.
 
 **Passos (um por tela, pulável quando indicado):**
 
@@ -124,7 +126,7 @@ Regras vindas do design system: quatro abas (Hoje, Plano, Progresso, Ajustes); T
 **Conteúdo:**
 
 - Nome da Sessão (ou "Treino livre") e `SessionProfile`.
-- Duas `ConnectionPill`: Remadora (FTMS) e Apple Watch (FC), cada uma com estado conectado / conectando / desconectado e toque para reconectar.
+- Duas `ConnectionPill`: Remadora (FTMS ou PM5) e Apple Watch (FC), cada uma com estado conectado / conectando / desconectado e toque para reconectar.
 - Instrução em texto da Sessão (ex.: "Remadora na resistência 6").
 - Aviso quando a Remadora estiver em uso por outro app (aceita uma conexão por vez, ex.: Kinomap).
 - Botão primário "Começar" (habilitado com Remadora conectada); Watch é opcional — sem ele o Treino roda sem FC e sem Alvo de zona.
@@ -371,9 +373,7 @@ Regras vindas do design system: quatro abas (Hoje, Plano, Progresso, Ajustes); T
 | Integrações | Apple Health (status das permissões), Calendário e horários (22) |
 | Dados | Backup (23), Exportar e importar |
 | Aparência | Escuro (padrão) · Claro · Igual ao sistema |
-| Sobre | Versão, dias até o app expirar (conta gratuita), link para reinstalar |
-
-**Observação:** o item "dias até expirar" decorre do [ADR 0003](adr/0003-conta-apple-gratuita.md); ver Questões abertas.
+| Sobre | Versão |
 
 ---
 
@@ -385,9 +385,9 @@ Regras vindas do design system: quatro abas (Hoje, Plano, Progresso, Ajustes); T
 
 ### 21. Remadora (conexão) — Novo
 
-**Conteúdo:** estado da conexão (`ConnectionPill`), nome do aparelho pareado (Bolin HCJ-CK06), "Procurar Remadora" / "Esquecer", campos que a máquina envia (diagnóstico para o risco de FTMS), aviso de conexão única.
+**Conteúdo:** estado da conexão (`ConnectionPill`), nome e protocolo do aparelho pareado, aviso quando o modelo não é uma **Remadora compatível**, "Procurar Remadora" / "Esquecer", campos que a máquina envia (diagnóstico para o risco de FTMS), aviso de conexão única.
 
-**Observação:** o suporte FTMS e os campos disponíveis estão **a confirmar** com nRF Connect (risco 1 do escopo). Esta tela deve incluir um modo de diagnóstico simples para isso.
+**Observação:** os campos enviados variam entre fabricantes ([ADR 0005](adr/0005-suporte-ftms-e-pm5.md)), e os da Bolin, o remo de teste, estão **a confirmar** (LUC-125). Esta tela deve incluir um modo de diagnóstico simples para isso.
 
 ---
 
@@ -401,7 +401,7 @@ Regras vindas do design system: quatro abas (Hoje, Plano, Progresso, Ajustes); T
 
 **Conteúdo:** pasta escolhida no app Arquivos (seleção única), data do último backup automático (a cada Treino concluído), "Fazer backup agora", "Importar backup" com confirmação (substitui os dados atuais).
 
-**Observação:** como apagar o app apaga tudo, esta tela também aparece como aviso no Onboarding e no estado "sem backup configurado" em Ajustes.
+**Observação:** os dados ficam na conta do atleta e voltam ao entrar de novo; o backup é uma cópia independente. O estado "sem backup configurado" aparece em Ajustes.
 
 ---
 
@@ -445,9 +445,23 @@ Não existem no design system hoje e as telas acima precisam deles:
 
 ## 6. Questões abertas
 
-1. **Aviso de expiração (7 dias)**: mostrar um banner em Hoje quando faltarem 2 dias para o app expirar? O ADR 0003 trata como restrição de projeto, e o app não tem como saber a data de expiração com certeza; sugestão: guardar a data de instalação e estimar.
-2. **Treino livre**: pede configuração prévia (aberto, por tempo, por distância) ou começa direto no Preparo? Proposta: começa direto, aberto.
-3. **Remarcar Sessão de teste**: pode ir para fora da semana? O escopo diz que sempre gera sugestão de remarcar, sem limite de semana; a tela 12 assume que sim.
-4. **Edição de Sessão realizada**: só texto, ou permite corrigir o status? Proposta: só texto na v1.
-5. **Prioridades**: o Editor de Bloco e o Plano Personalizado (P1) podem ficar para depois do Catálogo (P0) se o prazo apertar, desde que o Editor de Sessão simples exista para ajustes pontuais.
-6. **Ordem de construção sugerida**: confirmar os dois riscos do escopo (FTMS e HealthKit/Watch na conta gratuita) com um protótipo das telas 21, 4 e 25 antes de construir o restante.
+1. **Treino livre**: pede configuração prévia (aberto, por tempo, por distância) ou começa direto no Preparo? Proposta: começa direto, aberto.
+2. **Remarcar Sessão de teste**: pode ir para fora da semana? O escopo diz que sempre gera sugestão de remarcar, sem limite de semana; a tela 12 assume que sim.
+3. **Edição de Sessão realizada**: só texto, ou permite corrigir o status? Proposta: só texto na v1.
+4. **Prioridades**: o Editor de Bloco e o Plano Personalizado (P1) podem ficar para depois do Catálogo (P0) se o prazo apertar, desde que o Editor de Sessão simples exista para ajustes pontuais.
+5. **Ordem de construção sugerida**: confirmar os riscos técnicos do escopo (FTMS, PM5 e HealthKit/Watch no aparelho real) com um protótipo das telas 21, 4 e 25 antes de construir o restante.
+
+### Telas e fluxos a especificar
+
+Surgiram com o [novo escopo](escopo-v1.md) e serão definidos na issue de cada recurso:
+
+| Tela ou fluxo | Issue |
+|---|---|
+| Passos do Onboarding | LUC-150 |
+| Login (Google, Apple, código por e-mail), sair e excluir conta | LUC-138 |
+| Assinatura: oferta, teste grátis e restauração | LUC-142 |
+| Proposta de **Ajuste do Plano** por desempenho | LUC-137 |
+| Retorno após ausência: readequar ou começar um Plano novo | LUC-137 |
+| Marcar a data final como **Prova** ao criar o Plano (telas 9 e 10) | LUC-137 |
+| Unidade de peso nos Ajustes (tela 19) | LUC-136 |
+| Lista de remos encontrados e aviso de modelo não testado (tela 21) | LUC-130 |

@@ -1,6 +1,6 @@
 # Rowmie
 
-App iOS pessoal de treino em remadora indoor: monta planos de treino, guia e registra as sessões lendo os dados da remadora, no estilo do Runna.
+App iOS de treino em remadora indoor, para quem rema por condicionamento e quer um plano pronto: monta planos que se adaptam ao atleta, guia e registra as sessões lendo os dados da remadora.
 
 ## Linguagem
 
@@ -46,6 +46,14 @@ _Evitar_: zona de treino, zona de esforço
 Golpes por minuto (spm).
 _Evitar_: cadência, ritmo de remada, SPM
 
+**Ajuste do Plano** (Plan Adjustment):
+Uma mudança nas Sessões futuras proposta pelo app a partir do desempenho ou de uma ausência do atleta, que pode recusá-la. Nunca altera o Pace de referência.
+_Evitar_: recalibração (reservado à mudança do Pace de referência), adaptação automática
+
+**Prova** (Race):
+Um evento em data fixa para o qual o Plano prepara o atleta; a data final do Plano não passa dela.
+_Evitar_: competição, meta, data final
+
 ### Execução
 
 **Treino** (Workout):
@@ -75,5 +83,9 @@ _Evitar_: consistência, compliance
 ### Equipamento
 
 **Remadora** (Rower):
-A máquina de remo indoor (Bolin HCJ-CK06), fonte dos dados de distância, golpes e ritmo.
+A máquina de remo indoor do atleta, conectada por Bluetooth, fonte dos dados de distância, golpes e ritmo.
 _Evitar_: ergômetro, erg, máquina
+
+**Remadora compatível** (Supported Rower):
+Um modelo de Remadora testado e garantido pelo Rowmie. Outros modelos podem conectar, sem garantia.
+_Evitar_: remadora suportada, homologada

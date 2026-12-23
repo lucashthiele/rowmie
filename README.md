@@ -1,14 +1,15 @@
 # Rowmie
 
-App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do Runna: planos de treino por semana, execução guiada com métricas ao vivo e histórico de progresso.
+App iOS de treino em remadora indoor, no estilo do Runna: planos que se adaptam ao atleta, execução guiada com métricas ao vivo e histórico de progresso, em remos FTMS e Concept2 (PM5).
 
-> Projeto pessoal, em fase de protótipo. Os dados persistem no Firebase (Firestore + login anônimo); sem o `GoogleService-Info.plist` o app roda em modo local ([ADR 0004](docs/adr/0004-firebase-como-persistencia.md)).
+> Em fase de protótipo: parte dos recursos abaixo ainda é só interface ou está planejada. Hoje os dados persistem no Firebase (Firestore + login anônimo); sem o `GoogleService-Info.plist` o app roda em modo local ([ADR 0004](docs/adr/0004-firebase-como-persistencia.md)). O login obrigatório está planejado ([ADR 0007](docs/adr/0007-login-obrigatorio.md)).
 
 ## Principais recursos (v1)
 
 - **Planos** gerados a partir de um catálogo (5000 m, 2000 m, resistência) ou montados do zero, com periodização e semanas de recuperação.
+- **Plano adaptativo**: o app propõe ajustes por desempenho e após ausências, e o atleta decide.
 - **Sessões** compostas por Blocos (aquecimento, trabalho, descanso, desaquecimento) com alvos de pace, stroke rate ou zona de FC.
-- **Treino ao vivo** conectado à remadora via Bluetooth (FTMS), com avisos de voz em pt-BR, pausa automática e retomada.
+- **Treino ao vivo** conectado à remadora via Bluetooth (FTMS e PM5), com avisos de voz em inglês e pt-BR, pausa automática e retomada.
 - **Apple Watch** como sensor de frequência cardíaca.
 - **Histórico e progresso**: gráficos, aderência semanal e recordes pessoais.
 - Integração com **Apple Health** e **Apple Calendar**, e backup em JSON no app Arquivos.
@@ -17,8 +18,8 @@ App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do
 
 - SwiftUI, iOS 18+
 - Firebase: Cloud Firestore + Auth anônimo (persistência, com cache offline); fallback local em JSON
-- CoreBluetooth (FTMS), HealthKit, EventKit
-- Distribuição via Xcode com conta Apple gratuita (reinstalação a cada 7 dias)
+- CoreBluetooth (FTMS e PM5), HealthKit, EventKit
+- Distribuição planejada pela App Store, com conta Apple paga ([ADR 0006](docs/adr/0006-conta-apple-paga.md)); até ela ser ativada, via Xcode com conta gratuita
 
 ## Estrutura
 
@@ -34,7 +35,7 @@ App iOS de uso pessoal para treinar na remadora **Bolin HCJ-CK06**, no estilo do
 - [Escopo da v1](docs/escopo-v1.md)
 - [Inventário de telas](docs/telas.md)
 - [Glossário](docs/GLOSSARY.md)
-- ADRs: [Watch como sensor de FC](docs/adr/0001-watch-como-sensor-de-fc.md) · [Calendário de mão única](docs/adr/0002-calendario-mao-unica.md) · [Conta Apple gratuita](docs/adr/0003-conta-apple-gratuita.md)
+- ADRs: [Watch como sensor de FC](docs/adr/0001-watch-como-sensor-de-fc.md) · [Calendário de mão única](docs/adr/0002-calendario-mao-unica.md) · [Conta Apple gratuita](docs/adr/0003-conta-apple-gratuita.md) (substituída) · [Firebase como persistência](docs/adr/0004-firebase-como-persistencia.md) · [Suporte a FTMS e PM5](docs/adr/0005-suporte-ftms-e-pm5.md) · [Conta Apple paga](docs/adr/0006-conta-apple-paga.md) · [Login obrigatório](docs/adr/0007-login-obrigatorio.md)
 
 ## Como rodar
 
@@ -42,7 +43,7 @@ Antes de tudo, baixe o design system: `git submodule update --init`.
 
 1. Abra `rowmie.xcodeproj` no Xcode.
 2. Selecione seu iPhone como destino e configure seu Apple ID em *Signing & Capabilities*.
-3. Rode o app (⌘R). Com conta gratuita, reinstale a cada 7 dias.
+3. Rode o app (⌘R). Enquanto a conta paga não estiver ativa, reinstale a cada 7 dias.
 
 ## Firebase
 
@@ -55,7 +56,7 @@ Sem o plist, o app roda em modo local (arquivos JSON no aparelho). Os dados fica
 
 ## Código e idioma
 
-Interface e avisos de voz em pt-BR; código em inglês.
+Interface e avisos de voz em inglês (principal) e pt-BR (secundário); hoje só pt-BR está implementado. Código em inglês.
 
 ## Apple Watch (target watchOS)
 
