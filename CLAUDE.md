@@ -4,6 +4,19 @@ App iOS (SwiftUI) de treino para remadora, com target watchOS. Stack e estrutura
 no [README](README.md); termos do domínio no [glossário](docs/GLOSSARY.md);
 decisões de arquitetura em `docs/adr/`.
 
+## Ao criar issues no Linear
+
+Toda issue nova leva a tag que corresponde ao que ela pede. Use só estas, com o
+nome exato (sem acento):
+
+- `Feature`: funcionalidade nova ou melhoria visível para o usuário.
+- `Bug`: algo que não funciona como deveria.
+- `Tecnico`: trabalho interno, como refatoração, testes, config e dependências.
+- `Decisao`: escolha a ser tomada antes de seguir.
+- `Pesquisa`: investigação para levantar informação, sem implementação.
+
+Se nenhuma servir ou houver dúvida entre duas, pergunte antes de criar.
+
 ## Implementação
 
 - Implemente com a skill `/mattpocock-skills:tdd`. Os pontos de teste (seams) que
