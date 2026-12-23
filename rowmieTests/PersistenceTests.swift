@@ -62,15 +62,21 @@ struct LocalDocumentStoreTests {
 struct PlanPersistenceTests {
     private let documents = MemoryDocumentStore()
 
-    // The initial state is not saved yet: LUC-148.
-    @Test("First launch has no Plan")
-    func firstLaunch() async {
+    @Test("First launch has no Plan and saves nothing until one is created")
+    func firstLaunch() async throws {
         let store = PlanStore()
         #expect(!store.isLoaded)
         await store.attach(documents)
         #expect(store.isLoaded)
         #expect(store.plan == nil)
         #expect(store.saveError == nil)
+        await store.saveTask?.value
+        #expect(try await documents.load(PlanSnapshot.self, from: PlanStore.snapshotRef) == nil)
+
+        store.createCustomPlan(name: "Meu plano", goal: "", start: day(2026, 10, 12), weeks: [.init(sessions: [
+            .init(name: "Tiros", day: 0, blocks: [.init(kind: .work, minutes: 4)])])], referenceSeconds: 120, includeTest: true)
+        await store.saveTask?.value
+        #expect(try await documents.load(PlanSnapshot.self, from: PlanStore.snapshotRef)?.plan?.name == "Meu plano")
     }
 
     @Test("Changes are saved and restored, closed Plans included")
